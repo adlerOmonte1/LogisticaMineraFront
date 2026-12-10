@@ -9,6 +9,7 @@ import {
 } from '@shared/components/dialogo-confirmacion/dialogo-confirmacion.component';
 
 const ANCHO_DIALOGO = '560px';
+const ANCHO_PANEL = '460px';
 
 /** Apertura uniforme de diálogos: mismo ancho, foco y cierre en toda la aplicación. */
 @Injectable({ providedIn: 'root' })
@@ -22,6 +23,26 @@ export class DialogosService {
         data: datos,
         width: ANCHO_DIALOGO,
         maxWidth: '96vw',
+        autoFocus: 'first-tabbable',
+        injector: this.injector,
+      })
+      .afterClosed();
+  }
+
+  /**
+   * Panel lateral, como `.overlay.side` de la maqueta: entra por la derecha a toda la altura y,
+   * en el teléfono, ocupa el ancho de la pantalla. Para elegir de una lista larga.
+   */
+  abrirLateral<C, D, R>(componente: ComponentType<C>, datos: D): Observable<R | undefined> {
+    return this.dialogo
+      .open<C, D, R>(componente, {
+        data: datos,
+        width: ANCHO_PANEL,
+        maxWidth: '100vw',
+        height: '100%',
+        maxHeight: '100vh',
+        position: { right: '0', top: '0' },
+        panelClass: 'panel-lateral',
         autoFocus: 'first-tabbable',
         injector: this.injector,
       })

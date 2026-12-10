@@ -353,6 +353,30 @@ describe('ListadoIngresosPage (HU-M07-02)', () => {
     ]);
   });
 
+  it('el estado se elige con el control segmentado, con la cantidad de cada uno', () => {
+    const { fixture, raiz } = pagina();
+    const registrados = raiz.querySelector<HTMLButtonElement>('[data-prueba="segmento-REGISTRADO"]');
+    expect(registrados?.textContent?.replace(/\s+/g, ' ').trim()).toMatch(/^Registrados \d+$/);
+    raiz.querySelector<HTMLButtonElement>('[data-prueba="segmento-ANULADO"]')?.click();
+    estabilizar(fixture);
+    expect(api.listar.calls.mostRecent().args[0].estado).toBe('ANULADO');
+    expect(raiz.querySelector('[data-prueba="segmento-ANULADO"]')?.getAttribute('aria-selected')).toBe(
+      'true',
+    );
+    expect(textos(raiz, 'filtros-activos')).toEqual(['1']);
+  });
+
+  it('el mineral y el vehículo se eligen en listas de la barra', () => {
+    const { fixture, raiz } = pagina();
+    const vehiculo = raiz.querySelector<HTMLSelectElement>('[data-prueba="titularidad"]');
+    if (vehiculo) {
+      vehiculo.selectedIndex = 2;
+      vehiculo.dispatchEvent(new Event('change'));
+    }
+    estabilizar(fixture);
+    expect(api.listar.calls.mostRecent().args[0].titularidad).not.toBeNull();
+  });
+
   it('el texto libre busca por placa o código (CA10) y «Limpiar» quita todo', () => {
     const { fixture, raiz } = pagina();
     const texto = raiz.querySelector<HTMLInputElement>('[data-prueba="texto"]');

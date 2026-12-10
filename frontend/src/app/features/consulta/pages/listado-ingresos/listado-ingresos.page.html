@@ -25,69 +25,79 @@
   iconoVacio="inbox"
   (cambioPagina)="listado.irAPagina($event)"
 >
-  <ng-container filtros>
-    <mat-form-field>
-      <mat-label>Desde</mat-label>
+  <app-barra-filtros filtros [activos]="activos()" (limpiar)="limpiar()">
+    <app-control-segmentado
+      segmentos
+      etiqueta="Estado del ingreso"
+      [opciones]="opcionesEstado()"
+      [valor]="listado.filtro().estado"
+      (cambio)="filtrar({ estado: $event })"
+    />
+    <label class="campo-filtro">
+      <span class="campo-filtro__etiqueta">Desde</span>
       <input
-        matInput
+        class="entrada"
         type="date"
         [ngModel]="listado.filtro().fecha_desde"
         (ngModelChange)="filtrar({ fecha_desde: $event ?? '' })"
         data-prueba="desde"
       />
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Hasta</mat-label>
+    </label>
+    <label class="campo-filtro">
+      <span class="campo-filtro__etiqueta">Hasta</span>
       <input
-        matInput
+        class="entrada"
         type="date"
         [ngModel]="listado.filtro().fecha_hasta"
         (ngModelChange)="filtrar({ fecha_hasta: $event ?? '' })"
         data-prueba="hasta"
       />
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Mineral</mat-label>
-      <mat-select
+    </label>
+    <label class="campo-filtro">
+      <span class="campo-filtro__etiqueta">Tipo de mineral</span>
+      <select
+        class="entrada"
         [ngModel]="listado.filtro().tipo_mineral"
         (ngModelChange)="filtrar({ tipo_mineral: $event })"
+        data-prueba="mineral"
       >
-        <mat-option [value]="null">Todos</mat-option>
+        <option [ngValue]="null">Todos</option>
         @for (mineral of minerales(); track mineral.id) {
-          <mat-option [value]="mineral.id">{{ mineral.nombre }}</mat-option>
+          <option [ngValue]="mineral.id">{{ mineral.nombre }}</option>
         }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Vehículo</mat-label>
-      <mat-select [ngModel]="listado.filtro().titularidad" (ngModelChange)="filtrar({ titularidad: $event })">
-        <mat-option [value]="null">Todos</mat-option>
+      </select>
+    </label>
+    <label class="campo-filtro">
+      <span class="campo-filtro__etiqueta">Vehículo</span>
+      <select
+        class="entrada"
+        [ngModel]="listado.filtro().titularidad"
+        (ngModelChange)="filtrar({ titularidad: $event })"
+        data-prueba="titularidad"
+      >
+        <option [ngValue]="null">Todos</option>
         @for (opcion of titularidades; track opcion[0]) {
-          <mat-option [value]="opcion[0]">{{ opcion[1] }}</mat-option>
+          <option [ngValue]="opcion[0]">{{ opcion[1] }}</option>
         }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Estado</mat-label>
-      <mat-select [ngModel]="listado.filtro().estado" (ngModelChange)="filtrar({ estado: $event })">
-        <mat-option [value]="null">Todos</mat-option>
-        @for (opcion of estados; track opcion[0]) {
-          <mat-option [value]="opcion[0]">{{ opcion[1] }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Placa o código</mat-label>
-      <input
-        matInput
-        [value]="listado.filtro().q"
-        (change)="filtrarPorTexto($event)"
-        autocomplete="off"
-        data-prueba="texto"
-      />
-    </mat-form-field>
-    <button mat-button type="button" data-prueba="limpiar" (click)="limpiar()">Limpiar filtros</button>
-  </ng-container>
+      </select>
+    </label>
+    <label class="campo-filtro campo-filtro--busqueda">
+      <span class="campo-filtro__etiqueta">Placa o código</span>
+      <span class="entrada-con-icono">
+        <mat-icon aria-hidden="true">search</mat-icon>
+        <input
+          class="entrada"
+          type="search"
+          [value]="listado.filtro().q"
+          (change)="filtrarPorTexto($event)"
+          placeholder="Ej. C9K741 o 00012"
+          autocomplete="off"
+          autocapitalize="characters"
+          data-prueba="texto"
+        />
+      </span>
+    </label>
+  </app-barra-filtros>
 
   @if (resultado(); as resultado) {
     <div class="resumen" data-prueba="resumen">

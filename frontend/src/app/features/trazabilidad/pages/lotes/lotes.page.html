@@ -1,4 +1,7 @@
-<app-encabezado-pagina titulo="Trazabilidad" subtitulo="Lotes de proceso y su recorrido por las etapas">
+<app-encabezado-pagina
+  titulo="Lotes de proceso"
+  subtitulo="Agrupe los ingresos que se procesan juntos y siga su recorrido: secado, zarandeo y, según el caso, molienda y ensacado"
+>
   <a
     *appSiPuede="'COMPONER_LOTE'"
     mat-flat-button
@@ -21,45 +24,48 @@
   iconoVacio="account_tree"
   (cambioPagina)="listado.irAPagina($event)"
 >
-  <ng-container filtros>
-    <mat-form-field>
-      <mat-label>Estado</mat-label>
-      <mat-select [ngModel]="listado.filtro().estado" (ngModelChange)="filtrarPorEstado($event)">
-        <mat-option [value]="null">Todos</mat-option>
-        @for (estado of estados; track estado) {
-          <mat-option [value]="estado">{{ etiquetaEstado[estado] }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Mineral</mat-label>
-      <mat-select [ngModel]="listado.filtro().tipo_mineral" (ngModelChange)="filtrarPorMineral($event)">
-        <mat-option [value]="null">Todos</mat-option>
+  <app-barra-filtros filtros [columnas]="4" [activos]="activos()" (limpiar)="limpiar()">
+    <app-control-segmentado
+      segmentos
+      etiqueta="Estado del lote"
+      [opciones]="opcionesEstado"
+      [valor]="listado.filtro().estado"
+      (cambio)="filtrarPorEstado($event)"
+    />
+    <label class="campo-filtro">
+      <span class="campo-filtro__etiqueta">Tipo de mineral</span>
+      <select
+        class="entrada"
+        [ngModel]="listado.filtro().tipo_mineral"
+        (ngModelChange)="filtrarPorMineral($event)"
+        data-prueba="mineral"
+      >
+        <option [ngValue]="null">Todos</option>
         @for (mineral of minerales(); track mineral.id) {
-          <mat-option [value]="mineral.id">{{ mineral.nombre }}</mat-option>
+          <option [ngValue]="mineral.id">{{ mineral.nombre }}</option>
         }
-      </mat-select>
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Apertura desde</mat-label>
+      </select>
+    </label>
+    <label class="campo-filtro">
+      <span class="campo-filtro__etiqueta">Apertura desde</span>
       <input
-        matInput
+        class="entrada"
         type="date"
         [ngModel]="listado.filtro().desde"
         (ngModelChange)="filtrarPorFechas({ desde: $event ?? '' })"
         data-prueba="desde"
       />
-    </mat-form-field>
-    <mat-form-field>
-      <mat-label>Apertura hasta</mat-label>
+    </label>
+    <label class="campo-filtro">
+      <span class="campo-filtro__etiqueta">Apertura hasta</span>
       <input
-        matInput
+        class="entrada"
         type="date"
         [ngModel]="listado.filtro().hasta"
         (ngModelChange)="filtrarPorFechas({ hasta: $event ?? '' })"
         data-prueba="hasta"
       />
-    </mat-form-field>
-  </ng-container>
-  <app-tabla-lotes [lotes]="listado.filas()" />
+    </label>
+  </app-barra-filtros>
+  <app-tabla-lotes [lotes]="listado.filas()" [rutas]="rutas()" />
 </app-marco-listado>

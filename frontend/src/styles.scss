@@ -119,11 +119,19 @@ $tema: mat.define-light-theme(
   --blue: #1f5fa8;
   --blue-b: #2f74c0;
   --gray: #5e5a53;
+  --purple: #7a4f24;
+  --purple-b: #9a6835;
+  --stroke: #cfc9be;
+  --gold-h: #d39731;
+  --ink: #1c1a17;
+  --hover: #f6f4f0;
+  --accent-tint: rgba(228, 168, 68, 0.16);
   --sidebar: #1c1a17;
   --side-text: #dad5ca;
   --side-muted: #8e887c;
   --side-hover: rgba(255, 255, 255, 0.06);
   --font: 'Barlow', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-d: 'Barlow Semi Condensed', 'Barlow', -apple-system, 'Segoe UI', Arial, sans-serif;
   --radio: 14px;
   --altura-toque: 44px;
 }
@@ -281,4 +289,184 @@ a {
   --mdc-outlined-text-field-hover-outline-color: var(--orange);
   --mdc-outlined-text-field-outline-width: 2px;
   --mdc-outlined-text-field-label-text-color: var(--orange);
+}
+
+// Banda de aviso a lo ancho, como `.banner` de la maqueta: icono, texto y borde del color del tono.
+.banda {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 4px;
+  border-left: 3px solid currentColor;
+  font-size: 0.9rem;
+  font-weight: 500;
+
+  mat-icon {
+    flex: none;
+  }
+
+  &--info {
+    color: var(--link);
+    background: color-mix(in srgb, var(--gold) 12%, var(--surface));
+  }
+
+  &--exito {
+    color: var(--green);
+    background: color-mix(in srgb, var(--green) 9%, var(--surface));
+  }
+
+  &--aviso {
+    color: var(--orange);
+    background: color-mix(in srgb, var(--orange-b) 10%, var(--surface));
+  }
+
+  &--neutro {
+    color: var(--label-2);
+    background: var(--surface-2);
+  }
+}
+
+// Par etiqueta y valor, como `.kv` de la maqueta.
+.dato {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+
+  &__etiqueta {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--label-3);
+  }
+
+  &__valor {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__valor--grande {
+    font: 700 1.5rem/1.1 var(--font-d);
+  }
+}
+
+// Panel lateral (DialogosService.abrirLateral), como `.overlay.side` de la maqueta.
+.panel-lateral {
+  --mdc-dialog-container-shape: 0;
+
+  .mat-mdc-dialog-surface {
+    border-left: 3px solid var(--gold);
+    animation: entrar-panel 0.2s ease-out;
+  }
+
+  @media (max-width: 760px) {
+    width: 100vw !important;
+
+    .mat-mdc-dialog-surface {
+      border-left: 0;
+      border-top: 3px solid var(--gold);
+    }
+  }
+}
+
+@keyframes entrar-panel {
+  from {
+    transform: translateX(24px);
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-lateral .mat-mdc-dialog-surface {
+    animation: none;
+  }
+}
+
+// Campo de filtro, como `.field` de la maqueta: etiqueta arriba y entrada de 40 px.
+.campo-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  &__etiqueta {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--label-2);
+  }
+
+  // En el teléfono ocupa toda la fila (la búsqueda).
+  &--busqueda {
+    @media (max-width: 760px) {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &--ancho {
+    grid-column: span 2;
+
+    @media (max-width: 760px) {
+      grid-column: 1 / -1;
+    }
+  }
+}
+
+// Entrada nativa con la forma de `.input` de la maqueta (texto, fecha, lista).
+.entrada {
+  box-sizing: border-box;
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  background: var(--surface);
+  font: 15px var(--font);
+  color: var(--label);
+  outline: none;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+
+  &:hover {
+    border-color: var(--label-3);
+  }
+
+  &:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--accent-tint);
+  }
+
+  &::placeholder {
+    color: var(--label-3);
+  }
+}
+
+select.entrada {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238B867D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+
+// Entrada con icono delante (lupa de búsqueda).
+.entrada-con-icono {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  mat-icon {
+    position: absolute;
+    left: 10px;
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--label-3);
+    pointer-events: none;
+  }
+
+  .entrada {
+    padding-left: 36px;
+  }
 }

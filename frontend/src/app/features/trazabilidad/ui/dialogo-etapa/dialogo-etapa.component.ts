@@ -2,17 +2,19 @@ import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 
 import {
+  CodigoEtapa,
   CodigoRuta,
   CuerpoBigbags,
+  EtapaCatalogo,
   FraccionParte,
   ParteLote,
+  PasoRecorrido,
   RespuestaLote,
   RutaCatalogo,
   SiguientePaso,
@@ -20,8 +22,12 @@ import {
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { DatosDialogoEnvio, DialogoEnvioBase } from '@shared/dialogos/dialogo-envio.base';
 import { normalizarDecimal } from '@shared/formularios/validadores';
+import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
+import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
 import { aIsoLima, separarFechaYHoraLima } from '@shared/utils/fecha-hora';
 import { sumarFracciones, textoSuma } from '@shared/utils/fraccion';
+import { describirEtapas } from '../../domain/flujo-lote';
+import { CalculoBigbagsComponent, crearGrupoBigbags } from '../calculo-bigbags/calculo-bigbags.component';
 
 /** Lo que el usuario llenó para registrar un paso; la página lo convierte en la llamada. */
 export interface ValorEtapa {
@@ -40,14 +46,33 @@ export interface DatosDialogoEtapa extends DatosDialogoEnvio<ValorEtapa, Respues
   nombreEtapa: string;
   rutas: readonly RutaCatalogo[];
   partes: readonly ParteLote[];
+  etapas?: readonly EtapaCatalogo[];
+  /** Toneladas de la carga, para decirlas y estimar los bigbags. */
+  toneladas?: string | null;
+  /** La etapa registrada antes en esa carga, solo para informarla. */
+  anterior?: PasoRecorrido | null;
+  /** Lo ya ensacado (≈) de esa carga. */
+  ensacadoPrevio?: number;
 }
 
+interface OpcionRuta {
+  codigo: CodigoRuta;
+  primera: string;
+  descripcion: string;
+  empiezaConMolienda: boolean;
+}
+
+const FECHA = new FechaLimaPipe();
+const TONELADAS = new ToneladasPipe();
+
 /**
- * Registrar el paso que ofrece «Siguiente paso». Solo pregunta lo que esa etapa necesita: la
- * ruta tras el secado (HU-M06-02 CA02), las horas en la molienda (CA10), los bigbags en el
- * ensacado (CA11) y el reparto entre partes en el secado de un tardío (CA14). La fecha viene en
- * «ahora»: registrar suele ser dos toques (RNF-M06-06). Fechas futuras o anteriores a la etapa
- * previa las rechaza el servidor con su mensaje (CA06 a CA08).
+ * Registrar el paso que ofrece el servidor, como «Registrar paso» de la maqueta. Arriba, la
+ * carga con sus toneladas y la etapa anterior. Solo pregunta lo que esa etapa necesita: qué
+ * sigue después del secado, en tarjetas por ruta (HU-M06-02 CA02); las horas en la molienda
+ * (CA10); los bigbags en el ensacado, con la cuenta del peso a la vista (CA11) y el reparto
+ * entre partes en el secado de un tardío (CA14). La fecha viene en «ahora»: registrar suele ser
+ * dos toques (RNF-M06-06). Fechas futuras o anteriores a la etapa previa las rechaza el
+ * servidor con su mensaje (CA06 a CA08).
  */
 @Component({
   selector: 'app-dialogo-etapa',
@@ -55,103 +80,109 @@ export interface DatosDialogoEtapa extends DatosDialogoEnvio<ValorEtapa, Respues
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
-    MatCheckboxModule,
     MatDialogModule,
     MatFormFieldModule,
+    MatIconModule,
     MatInputModule,
-    MatSelectModule,
     AvisoErrorComponent,
+    CalculoBigbagsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>{{ titulo }}</h2>
-    <p class="carga texto-secundario" data-prueba="carga">{{ datos.siguiente.carga }}</p>
+    <p class="contexto" data-prueba="carga">{{ contexto }}</p>
     <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
       <mat-dialog-content>
         <app-aviso-error [error]="envio.error()" />
 
         @if (eligeRuta) {
-          <mat-form-field class="campo">
-            <mat-label>Ruta</mat-label>
-            <mat-select formControlName="ruta" data-prueba="ruta">
-              @for (ruta of datos.rutas; track ruta.codigo) {
-                <mat-option [value]="ruta.codigo">{{ ruta.nombre }}</mat-option>
-              }
-            </mat-select>
-          </mat-form-field>
+          <fieldset class="rutas" data-prueba="ruta">
+            <legend class="etiqueta">¿Qué etapa sigue después del secado? *</legend>
+            @for (opcion of opciones; track opcion.codigo) {
+              <label class="opcion" [class.opcion--elegida]="rutaElegida() === opcion.codigo">
+                <input
+                  type="radio"
+                  formControlName="ruta"
+                  [value]="opcion.codigo"
+                  [attr.data-prueba]="'ruta-' + opcion.codigo"
+                />
+                <span>
+                  <strong class="opcion__titulo">{{ opcion.primera }}</strong>
+                  <span class="opcion__detalle">Ruta: {{ opcion.descripcion }}</span>
+                </span>
+              </label>
+            }
+          </fieldset>
         }
 
         <mat-form-field class="campo">
-          <mat-label>Fecha y hora</mat-label>
+          <mat-label>Fecha y hora en que terminó</mat-label>
           <input matInput type="datetime-local" formControlName="fecha_hora" data-prueba="fecha-hora" />
         </mat-form-field>
 
-        @if (esMolienda) {
+        @if (esMolienda()) {
           <mat-form-field class="campo">
-            <mat-label>Horas de molienda</mat-label>
+            <mat-label>Horas de molienda (opcional)</mat-label>
             <input
               matInput
               formControlName="horas_molienda"
               inputmode="decimal"
               autocomplete="off"
+              placeholder="Ej. 4"
               data-prueba="horas"
             />
+            <span matTextSuffix>h</span>
+            <mat-hint
+              >Tiempo de uso del molino. Con él se calcula cuántas toneladas por hora se molieron.</mat-hint
+            >
           </mat-form-field>
         }
 
         @if (esEnsacado) {
-          <div [formGroup]="formulario.controls.bigbags">
-            <mat-form-field class="campo">
-              <mat-label>Bigbags (opcional)</mat-label>
-              <input
-                matInput
-                formControlName="cantidad"
-                inputmode="numeric"
-                autocomplete="off"
-                data-prueba="bigbags"
-              />
-            </mat-form-field>
-            <mat-form-field class="campo">
-              <mat-label>Peso aproximado por bigbag (t), opcional</mat-label>
-              <input
-                matInput
-                formControlName="peso"
-                inputmode="decimal"
-                autocomplete="off"
-                data-prueba="peso"
-              />
-            </mat-form-field>
-            <mat-checkbox formControlName="recalcular" data-prueba="recalcular">
-              Recalcular el peso aproximado
-            </mat-checkbox>
-          </div>
+          <app-calculo-bigbags
+            [grupo]="formulario.controls.bigbags"
+            [toneladas]="datos.toneladas ?? null"
+            [previo]="datos.ensacadoPrevio ?? 0"
+            [opcional]="true"
+          />
         }
 
         @if (repartir) {
-          <h3 class="subtitulo">Reparto entre las partes</h3>
-          @for (parte of datos.partes; track parte.id; let i = $index) {
-            <mat-form-field class="campo">
-              <mat-label>{{ parte.nombre }}</mat-label>
-              <input
-                matInput
-                [formControl]="fracciones.controls[i]"
-                autocomplete="off"
-                data-prueba="reparto"
-              />
-            </mat-form-field>
-          }
-          <p class="suma" [class.suma--aviso]="!suma().completa" role="status" data-prueba="suma">
-            Suma: <strong>{{ textoSuma(suma().suma) }}</strong> de 1
-          </p>
+          <fieldset class="reparto">
+            <legend class="etiqueta">Reparto entre las partes</legend>
+            @for (parte of datos.partes; track parte.id; let i = $index) {
+              <mat-form-field class="campo">
+                <mat-label>{{ parte.nombre }}</mat-label>
+                <input
+                  matInput
+                  [formControl]="fracciones.controls[i]"
+                  autocomplete="off"
+                  data-prueba="reparto"
+                />
+              </mat-form-field>
+            }
+            <p class="suma" [class.suma--aviso]="!suma().completa" role="status" data-prueba="suma">
+              Suma: <strong>{{ textoSuma(suma().suma) }}</strong> de 1
+              @if (suma().completa) {
+                <mat-icon class="suma__ok" aria-label="Correcto">check</mat-icon>
+              }
+            </p>
+          </fieldset>
         }
 
         <mat-form-field class="campo">
-          <mat-label>Observación (opcional)</mat-label>
-          <textarea matInput rows="2" formControlName="observacion" data-prueba="observacion"></textarea>
+          <mat-label>Observación</mat-label>
+          <textarea
+            matInput
+            rows="2"
+            formControlName="observacion"
+            placeholder="Opcional. Ej. cancha 2, secado al sol"
+            data-prueba="observacion"
+          ></textarea>
         </mat-form-field>
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="cerrar()">Cancelar</button>
+        <button mat-stroked-button type="button" (click)="cerrar()">Cancelar</button>
         <button
           mat-flat-button
           color="primary"
@@ -160,7 +191,7 @@ export interface DatosDialogoEtapa extends DatosDialogoEnvio<ValorEtapa, Respues
           [disabled]="envio.enviando()"
           data-prueba="enviar"
         >
-          Confirmar
+          Registrar paso
         </button>
       </mat-dialog-actions>
     </form>
@@ -169,15 +200,66 @@ export interface DatosDialogoEtapa extends DatosDialogoEnvio<ValorEtapa, Respues
     .campo {
       width: 100%;
     }
-    .carga {
-      margin: -8px 24px 8px;
+    .contexto {
+      margin: -8px 24px 12px;
+      font-size: 13.5px;
+      color: var(--label-2);
     }
-    .subtitulo {
-      margin: 8px 0;
-      font-size: 1rem;
+    .etiqueta {
+      margin-bottom: 8px;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--label-2);
+    }
+    .rutas,
+    .reparto {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 0 0 16px;
+      padding: 0;
+      border: 0;
+    }
+    .opcion {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--stroke);
+      border-radius: 4px;
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .opcion input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: var(--gold-h);
+    }
+    .opcion--elegida {
+      border-color: var(--gold-h);
+      background: var(--accent-tint);
+    }
+    .opcion__titulo {
+      display: block;
+      font-size: 14px;
+    }
+    .opcion__detalle {
+      font-size: 12px;
+      color: var(--label-2);
+    }
+    .suma {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0;
     }
     .suma--aviso {
       color: var(--orange);
+    }
+    .suma__ok {
+      color: var(--green);
     }
     .confirmar {
       min-height: var(--altura-toque);
@@ -188,13 +270,26 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
   protected readonly textoSuma = textoSuma;
 
   protected readonly eligeRuta = this.datos.siguiente.elegir_ruta;
-  protected readonly esMolienda = this.datos.siguiente.etapa === 'MOLIENDA';
   protected readonly esEnsacado = this.datos.siguiente.etapa === 'ENSACADO';
   /** El secado de un tardío se reparte entre las partes cuando el lote ya está dividido. */
   protected readonly repartir =
     this.datos.siguiente.ingreso !== null &&
     this.datos.siguiente.etapa === 'SECADO' &&
     this.datos.partes.length > 0;
+
+  protected readonly opciones: readonly OpcionRuta[] = this.datos.rutas.map((ruta) => {
+    const etapas = ruta.etapas.filter((e) => e !== 'SECADO');
+    const nombres = etapas.map((e) => this.nombreEtapa(e));
+    return {
+      codigo: ruta.codigo,
+      primera: nombres[0] ?? ruta.nombre,
+      descripcion: describirEtapas(nombres).toLowerCase(),
+      empiezaConMolienda: etapas[0] === 'MOLIENDA',
+    };
+  });
+
+  /** «Lote A, 13,20 t. Etapa anterior: Secado, 03/11/2026 09:00.» */
+  protected readonly contexto = this.armarContexto();
 
   protected readonly fracciones = new FormArray(
     this.datos.partes.map((p) => new FormControl(p.fraccion, { nonNullable: true })),
@@ -205,12 +300,19 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
     fecha_hora: new FormControl(ahoraLocal(), { nonNullable: true }),
     horas_molienda: new FormControl('', { nonNullable: true }),
     observacion: new FormControl('', { nonNullable: true }),
-    bigbags: new FormGroup({
-      cantidad: new FormControl('', { nonNullable: true }),
-      peso: new FormControl('', { nonNullable: true }),
-      recalcular: new FormControl(false, { nonNullable: true }),
-    }),
+    bigbags: crearGrupoBigbags(),
   });
+
+  protected readonly rutaElegida = toSignal(this.formulario.controls.ruta.valueChanges, {
+    initialValue: null,
+  });
+
+  /** La molienda, o la ruta elegida tras el secado si empieza moliendo (se registra con ella). */
+  protected readonly esMolienda = computed(
+    () =>
+      this.datos.siguiente.etapa === 'MOLIENDA' ||
+      (this.eligeRuta && this.opciones.some((o) => o.codigo === this.rutaElegida() && o.empiezaConMolienda)),
+  );
 
   private readonly valoresReparto = toSignal(this.fracciones.valueChanges, {
     initialValue: this.fracciones.getRawValue(),
@@ -226,7 +328,7 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
       // anterior del mismo minuto. Si el usuario no la tocó, la pone el servidor.
       fecha_hora: this.formulario.controls.fecha_hora.dirty ? aIsoLima(valor.fecha_hora) : null,
       horas_molienda:
-        this.esMolienda && valor.horas_molienda.trim()
+        this.esMolienda() && valor.horas_molienda.trim()
           ? normalizarDecimal(valor.horas_molienda.trim())
           : null,
       observacion: valor.observacion.trim(),
@@ -235,9 +337,10 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
           ? {
               cantidad,
               recalcular: valor.bigbags.recalcular,
-              peso_aproximado_tn: valor.bigbags.peso.trim()
-                ? normalizarDecimal(valor.bigbags.peso.trim())
-                : null,
+              peso_aproximado_tn:
+                valor.bigbags.recalcular && valor.bigbags.peso.trim()
+                  ? normalizarDecimal(valor.bigbags.peso.trim())
+                  : null,
             }
           : null,
       fracciones: this.repartir
@@ -247,6 +350,24 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
           }))
         : [],
     });
+  }
+
+  private nombreEtapa(codigo: CodigoEtapa): string {
+    const nombre = this.datos.etapas?.find((e) => e.codigo === codigo)?.nombre;
+    return nombre ?? codigo.charAt(0) + codigo.slice(1).toLowerCase();
+  }
+
+  private armarContexto(): string {
+    const { siguiente, toneladas, anterior } = this.datos;
+    const carga = toneladas
+      ? `${siguiente.carga}, ${TONELADAS.transform(toneladas)}.`
+      : `${siguiente.carga}.`;
+    const previa = anterior
+      ? `Etapa anterior: ${anterior.etapa_texto}, ${FECHA.transform(anterior.fecha_hora)}.`
+      : siguiente.etapa === 'SECADO'
+        ? 'Primera etapa del proceso.'
+        : '';
+    return [carga, previa].filter(Boolean).join(' ');
   }
 }
 

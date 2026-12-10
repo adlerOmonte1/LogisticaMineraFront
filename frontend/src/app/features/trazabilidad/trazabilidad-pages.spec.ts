@@ -39,6 +39,14 @@ const CATALOGO: CatalogoRecorrido = {
   ],
 };
 
+function catalogoSimulado(): jasmine.SpyObj<CatalogoRecorridoApiService> {
+  const catalogo = jasmine.createSpyObj<CatalogoRecorridoApiService>('CatalogoRecorridoApiService', [
+    'catalogo',
+  ]);
+  catalogo.catalogo.and.returnValue(of(CATALOGO));
+  return catalogo;
+}
+
 function pagina<T>(results: T[]): Pagina<T> {
   return { count: results.length, next: null, previous: null, results };
 }
@@ -86,6 +94,7 @@ describe('LotesPage (HU-M06-01)', () => {
     return montarPagina(LotesPage, rol, [
       { provide: LotesApiService, useValue: api },
       { provide: TiposMineralApiService, useValue: minerales },
+      { provide: CatalogoRecorridoApiService, useValue: catalogoSimulado() },
     ]);
   };
 
@@ -103,6 +112,51 @@ describe('LotesPage (HU-M06-01)', () => {
     expect(hay(montar('ADMINISTRATIVO').raiz, 'abrir-lote')).toBeTrue();
     expect(hay(montar('ADMINISTRADOR').raiz, 'abrir-lote')).toBeTrue();
     expect(hay(montar('SUPERVISOR').raiz, 'abrir-lote')).toBeFalse();
+  });
+
+  it('cada fila dice el nombre de la ruta del catálogo o que está por definir', () => {
+    const api2 = jasmine.createSpyObj<LotesApiService>('LotesApiService', ['listar']);
+    api2.listar.and.returnValue(
+      of(pagina([crearLoteFila({ ruta: 'ZARANDEO_ENSACADO' }), crearLoteFila({ id: 2, estado: 'ABIERTO' })])),
+    );
+    const minerales = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
+      'listarVigentes',
+    ]);
+    minerales.listarVigentes.and.returnValue(of([]));
+    const { raiz } = montarPagina(LotesPage, 'SUPERVISOR', [
+      { provide: LotesApiService, useValue: api2 },
+      { provide: TiposMineralApiService, useValue: minerales },
+      { provide: CatalogoRecorridoApiService, useValue: catalogoSimulado() },
+    ]);
+    expect(raiz.textContent).toContain('Zaranda');
+    expect(raiz.textContent).toContain('Por definir');
+  });
+
+  it('el control segmentado filtra por estado', () => {
+    const { fixture, raiz } = montar('SUPERVISOR');
+    raiz.querySelector<HTMLButtonElement>('[data-prueba="segmento-CERRADO"]')?.click();
+    estabilizar(fixture);
+    expect(api.listar.calls.mostRecent().args[0].estado).toBe('CERRADO');
+    expect(raiz.querySelector('[data-prueba="segmento-CERRADO"]')?.getAttribute('aria-selected')).toBe(
+      'true',
+    );
+  });
+
+  it('«Limpiar filtros» dice cuántos hay y los quita todos', () => {
+    const { fixture, raiz } = montar('SUPERVISOR');
+    fixture.componentInstance['filtrarPorEstado']('ABIERTO');
+    fixture.componentInstance['filtrarPorFechas']({ desde: '2026-11-01' });
+    estabilizar(fixture);
+    expect(textos(raiz, 'filtros-activos')).toEqual(['2']);
+    raiz.querySelector<HTMLButtonElement>('[data-prueba="limpiar"]')?.click();
+    estabilizar(fixture);
+    expect(api.listar.calls.mostRecent().args[0]).toEqual({
+      estado: null,
+      tipo_mineral: null,
+      desde: '',
+      hasta: '',
+    });
+    expect(hay(raiz, 'filtros-activos')).toBeFalse();
   });
 
   it('filtrar vuelve a la primera página con el filtro elegido', () => {
@@ -126,6 +180,7 @@ describe('LotesPage (HU-M06-01)', () => {
     const { raiz } = montarPagina(LotesPage, 'ADMINISTRADOR', [
       { provide: LotesApiService, useValue: api },
       { provide: TiposMineralApiService, useValue: minerales },
+      { provide: CatalogoRecorridoApiService, useValue: catalogoSimulado() },
     ]);
     expect(raiz.querySelector('[role="status"]')?.textContent).toContain('No hay lotes');
   });
@@ -214,8 +269,13 @@ describe('LoteDetallePage', () => {
       'disponibles',
     ]);
     api.obtener.and.returnValue(of(lote));
-    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['abrir', 'confirmar']);
+    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', [
+      'abrir',
+      'abrirLateral',
+      'confirmar',
+    ]);
     dialogos.abrir.and.returnValue(of(undefined));
+    dialogos.abrirLateral.and.returnValue(of(undefined));
     dialogos.confirmar.and.returnValue(of(true));
     notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
       'exito',
@@ -258,13 +318,15 @@ describe('LoteDetallePage', () => {
     expect(textos(raiz, 'pendientes')[0]).toContain('Falta registrar el secado');
   });
 
-  it('el Administrador compone, divide y cierra un lote en recorrido', () => {
-    expect(acciones(montar('ADMINISTRADOR').raiz)).toEqual([
-      'agregar-mineral',
-      'asignar',
-      'dividir',
-      'cerrar',
-    ]);
+  it('el Administrador compone y divide un lote en recorrido; con pendientes no se ofrece cerrar', () => {
+    expect(acciones(montar('ADMINISTRADOR').raiz)).toEqual(['agregar-mineral', 'asignar', 'dividir']);
+  });
+
+  it('sin pendientes dice «Listo para cerrar» y el Administrador puede cerrarlo (HU-M06-05)', () => {
+    const { raiz } = montar('ADMINISTRADOR', crearLote({ siguientes: [], pendientes: [] }));
+    expect(acciones(raiz)).toEqual(['agregar-mineral', 'dividir', 'cerrar']);
+    expect(textos(raiz, 'listo')[0]).toContain('Puede cerrarlo con su destino');
+    expect(raiz.textContent).toContain('Listo para cerrar');
   });
 
   it('el Administrativo compone y divide, pero no cierra (HU-M06-05 CA05)', () => {
@@ -420,7 +482,7 @@ describe('LoteDetallePage', () => {
         guardar: (v: unknown) => unknown;
         titulo: string;
       };
-      expect(datos.titulo).toBe('Elegir la ruta');
+      expect(datos.titulo).toBe('Registrar siguiente paso');
       datos.guardar({
         ruta: 'ZARANDEO_ENSACADO',
         fecha_hora: null,
@@ -516,7 +578,10 @@ describe('LoteDetallePage', () => {
       api.disponibles.and.returnValue(of({ ingresos: [], otros_minerales: [] }));
       raiz.querySelector<HTMLButtonElement>('[data-prueba="asignar"]')?.click();
       expect(api.disponibles).toHaveBeenCalledOnceWith(12);
-      expect(dialogos.abrir).toHaveBeenCalled();
+      const datos = dialogos.abrirLateral.calls.mostRecent().args[1] as { titulo: string; aviso: string };
+      expect(datos.titulo).toBe('Agregar ingresos a Lote prueba');
+      // En recorrido y sin secado: los tardíos se secan con el lote.
+      expect(datos.aviso).toContain('se secarán junto con el resto del lote');
     });
 
     it('iniciar el recorrido pide confirmación (CA10)', () => {

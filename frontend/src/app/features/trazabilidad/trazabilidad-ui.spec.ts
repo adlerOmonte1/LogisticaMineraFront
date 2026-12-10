@@ -7,24 +7,26 @@ import { of, throwError } from 'rxjs';
 
 import { ErrorApi } from '@models/error-api.model';
 import {
+  CatalogoRecorrido,
   DisponiblesLote,
   EtapaCatalogo,
   Lote,
   ParteLote,
+  PasoRecorrido,
   RutaCatalogo,
   SiguientePaso,
 } from '@models/lote.model';
 import { estabilizar } from '../../testing/estabilizar';
 import { crearLote } from '../../testing/fabricas';
+import { construirFlujo, describirEtapas, pasoAnterior, toneladasDeCarga } from './domain/flujo-lote';
+import { BigbagsLoteComponent } from './ui/bigbags-lote/bigbags-lote.component';
 import { ComposicionLoteComponent } from './ui/composicion-lote/composicion-lote.component';
 import { DialogoAsignarComponent } from './ui/dialogo-asignar/dialogo-asignar.component';
 import { DialogoBigbagsComponent } from './ui/dialogo-bigbags/dialogo-bigbags.component';
 import { DialogoDivisionComponent } from './ui/dialogo-division/dialogo-division.component';
 import { DialogoEtapaComponent } from './ui/dialogo-etapa/dialogo-etapa.component';
 import { DialogoMineralComponent } from './ui/dialogo-mineral/dialogo-mineral.component';
-import { PartesLoteComponent } from './ui/partes-lote/partes-lote.component';
-import { RecorridoLoteComponent } from './ui/recorrido-lote/recorrido-lote.component';
-import { SiguientePasoComponent } from './ui/siguiente-paso/siguiente-paso.component';
+import { FlujoLoteComponent } from './ui/flujo-lote/flujo-lote.component';
 
 const ETAPAS: EtapaCatalogo[] = [
   { codigo: 'SECADO', nombre: 'Secado', orden: 1 },
@@ -37,6 +39,24 @@ const RUTAS: RutaCatalogo[] = [
   { codigo: 'ZARANDEO_ENSACADO', nombre: 'Zaranda', etapas: ['ZARANDEO', 'ENSACADO'] },
   { codigo: 'MOLIENDA_ENSACADO', nombre: 'Molido', etapas: ['MOLIENDA', 'ENSACADO'] },
 ];
+
+const CATALOGO: CatalogoRecorrido = { etapas: ETAPAS, rutas: RUTAS, destinos: [] };
+
+function registrado(cambios: Partial<PasoRecorrido> = {}): PasoRecorrido {
+  return {
+    id: 1,
+    etapa: 'SECADO',
+    etapa_texto: 'Secado',
+    carga: 'Lote prueba',
+    parte: null,
+    ingreso_tardio: null,
+    fecha_hora: '2026-11-03T09:00:00-05:00',
+    usuario: 'sup.prueba',
+    horas_molienda: null,
+    observacion: '',
+    ...cambios,
+  };
+}
 
 function paso(cambios: Partial<SiguientePaso> = {}): SiguientePaso {
   return {
@@ -77,37 +97,207 @@ function textos(raiz: HTMLElement, prueba: string): string[] {
   return [...raiz.querySelectorAll(`[data-prueba="${prueba}"]`)].map((e) => e.textContent?.trim() ?? '');
 }
 
-describe('SiguientePasoComponent (RNF-M06-07)', () => {
-  it('ofrece un botón por cada carga que trae `siguientes`, y nada más', () => {
-    const { raiz } = montar(SiguientePasoComponent, {
-      siguientes: [paso(), paso({ carga: 'Parte A', parte: 1, etapa: 'ZARANDEO' })],
-      etapas: ETAPAS,
+describe('construirFlujo (RNF-M06-07)', () => {
+  it('el secado común es la «siguiente etapa» solo porque el servidor lo ofrece', () => {
+    const flujo = construirFlujo(crearLote(), CATALOGO);
+    expect(flujo.secado.estado).toBe('siguiente');
+    expect(flujo.secado.siguiente).toEqual(crearLote().siguientes[0]);
+    expect(construirFlujo(crearLote({ siguientes: [] }), CATALOGO).secado.estado).toBe('pendiente');
+  });
+
+  it('con el lote abierto las etapas esperan el inicio del recorrido', () => {
+    const flujo = construirFlujo(crearLote({ estado: 'ABIERTO', siguientes: [] }), CATALOGO);
+    expect(flujo.secado.estado).toBe('espera');
+  });
+
+  it('sin ruta, la línea queda «por definir» y toma el «elegir ruta» del servidor (HU-M06-02 CA02)', () => {
+    const elegir = paso({ etapa: null, elegir_ruta: true });
+    const flujo = construirFlujo(crearLote({ recorrido: [registrado()], siguientes: [elegir] }), CATALOGO);
+    expect(flujo.secado.estado).toBe('hecha');
+    expect(flujo.lineas.length).toBe(1);
+    expect(flujo.lineas[0].ruta).toBeNull();
+    expect(flujo.lineas[0].elegirRuta).toBe(elegir);
+    expect(flujo.sueltos).toEqual([]);
+  });
+
+  it('cada parte lleva las etapas de su ruta, hechas, siguiente o pendientes (HU-M06-04 CA08)', () => {
+    const zarandeo = paso({ carga: 'Parte A', parte: 1, etapa: 'ZARANDEO' });
+    const flujo = construirFlujo(
+      crearLote({
+        partes: [
+          parte(),
+          parte({ id: 2, nombre: 'Parte B', ruta: 'MOLIENDA_ENSACADO', ruta_texto: 'Molido' }),
+        ],
+        recorrido: [
+          registrado(),
+          registrado({ id: 2, etapa: 'MOLIENDA', etapa_texto: 'Molienda', parte: 2, horas_molienda: '4.00' }),
+        ],
+        siguientes: [zarandeo, paso({ carga: 'Parte B', parte: 2, etapa: 'ENSACADO' })],
+      }),
+      CATALOGO,
+    );
+    expect(flujo.dividido).toBeTrue();
+    expect(flujo.lineas.map((l) => l.etapas.map((e) => `${e.codigo}:${e.estado}`))).toEqual([
+      ['ZARANDEO:siguiente', 'ENSACADO:pendiente'],
+      ['MOLIENDA:hecha', 'ENSACADO:siguiente'],
+    ]);
+    expect(flujo.lineas[0].estimacion).toBeTrue();
+    expect(flujo.lineas[0].rutaDescripcion).toBe('Zarandeo y ensacado');
+    expect(flujo.lineas[0].etapas[0].siguiente).toBe(zarandeo);
+    expect(flujo.avance).toEqual({ hechas: 2, total: 5 });
+  });
+
+  it('un tardío con secado propio va aparte, con su secado y sus porciones', () => {
+    const base = crearLote();
+    const lote = crearLote({
+      ruta: 'ZARANDEO_ENSACADO',
+      composicion: [
+        {
+          ...base.composicion[0],
+          ingresos: [
+            ...base.composicion[0].ingresos,
+            {
+              ...base.composicion[0].ingresos[0],
+              id: 400,
+              codigo: 'ING-400',
+              tardio: true,
+              secado_propio: true,
+            },
+          ],
+        },
+      ],
+      recorrido: [registrado(), registrado({ id: 3, ingreso_tardio: 400, carga: 'ING-400' })],
+      siguientes: [paso({ carga: 'ING-400', ingreso: 400, etapa: 'ZARANDEO' })],
     });
-    const botones = textos(raiz, 'siguiente').map((texto) => texto.replace(/^arrow_forward\s*/, ''));
-    expect(botones).toEqual(['Registrar secado', 'Registrar zarandeo']);
-    expect(textos(raiz, 'carga')).toEqual(['Lote prueba', 'Parte A']);
+    const flujo = construirFlujo(lote, CATALOGO);
+    expect(flujo.tardios.length).toBe(1);
+    expect(flujo.tardios[0].secado.estado).toBe('hecha');
+    expect(flujo.tardios[0].estado).toBe('en-proceso');
+    expect(flujo.tardios[0].porciones[0].etapas.map((e) => e.estado)).toEqual(['siguiente', 'pendiente']);
+    expect(flujo.sueltos).toEqual([]);
   });
 
-  it('tras el secado pide la ruta en lugar de una etapa (HU-M06-02 CA02)', () => {
-    const { raiz } = montar(SiguientePasoComponent, {
-      siguientes: [paso({ etapa: null, elegir_ruta: true })],
-      etapas: ETAPAS,
+  it('una parte espera el secado común aunque el servidor ya ofrezca su primera etapa', () => {
+    const molienda = paso({ carga: 'Parte A', parte: 1, etapa: 'ZARANDEO' });
+    const flujo = construirFlujo(crearLote({ partes: [parte()], siguientes: [paso(), molienda] }), CATALOGO);
+    expect(flujo.secado.estado).toBe('siguiente');
+    expect(flujo.lineas[0].etapas[0].estado).toBe('pendiente');
+    expect(flujo.lineas[0].etapas[0].siguiente).toBeNull();
+    expect(flujo.sueltos).toEqual([]);
+    expect(flujo.lineas[0].detalle).toBe('Zarandeo y ensacado, 1/2 del lote, ≈ 6.60 t');
+  });
+
+  it('lo que no encaja en ninguna tarjeta queda en `sueltos` para poder registrarlo igual', () => {
+    const raro = paso({ carga: 'Otra', parte: 99, etapa: 'ZARANDEO' });
+    expect(construirFlujo(crearLote({ siguientes: [raro] }), CATALOGO).sueltos).toEqual([raro]);
+  });
+
+  it('la etapa anterior y las toneladas de la carga salen de lo que dio el servidor', () => {
+    const lote = crearLote({
+      partes: [parte()],
+      recorrido: [registrado()],
     });
-    expect(textos(raiz, 'siguiente')[0]).toContain('Elegir la ruta');
+    const siguiente = paso({ carga: 'Parte A', parte: 1, etapa: 'ZARANDEO' });
+    expect(pasoAnterior(lote, siguiente)?.etapa).toBe('SECADO');
+    expect(toneladasDeCarga(lote, siguiente)).toBe('6.60');
+    expect(toneladasDeCarga(lote, paso())).toBe('13.20');
   });
 
-  it('con la ruta completa no dibuja nada (CA09)', () => {
-    const { raiz } = montar(SiguientePasoComponent, { siguientes: [], etapas: ETAPAS });
-    expect(raiz.querySelector('[data-prueba="siguiente"]')).toBeNull();
-    expect(raiz.querySelector('section')).toBeNull();
+  it('describe las etapas de una ruta en castellano', () => {
+    expect(describirEtapas(['Zarandeo', 'Molienda', 'Ensacado'])).toBe('Zarandeo, molienda y ensacado');
+    expect(describirEtapas(['Molienda', 'Ensacado'])).toBe('Molienda y ensacado');
+  });
+});
+
+describe('FlujoLoteComponent (HU-M06-02)', () => {
+  it('dibuja una tarjeta por etapa con su estado en texto', () => {
+    const { raiz } = montar(FlujoLoteComponent, {
+      flujo: construirFlujo(crearLote({ ruta: 'ZARANDEO_ENSACADO' }), CATALOGO),
+    });
+    expect(textos(raiz, 'etapa-nombre')).toEqual(['Secado', 'Zarandeo', 'Ensacado']);
+    expect(textos(raiz, 'etapa-estado')).toEqual(['Siguiente etapa', 'Pendiente', 'Pendiente']);
   });
 
-  it('al pulsar emite la carga elegida', () => {
-    const { fixture, raiz } = montar(SiguientePasoComponent, { siguientes: [paso()], etapas: ETAPAS });
+  it('el botón de registrar aparece solo en la tarjeta que ofrece el servidor y emite su carga', () => {
+    const { fixture, raiz } = montar(FlujoLoteComponent, { flujo: construirFlujo(crearLote(), CATALOGO) });
     const emitidos: SiguientePaso[] = [];
     fixture.componentInstance.registrar.subscribe((p) => emitidos.push(p));
-    raiz.querySelector<HTMLButtonElement>('[data-prueba="siguiente"]')?.click();
-    expect(emitidos).toEqual([paso()]);
+    const botones = raiz.querySelectorAll<HTMLButtonElement>('[data-prueba="siguiente"]');
+    expect(botones.length).toBe(1);
+    expect(botones[0].textContent?.trim()).toBe('Registrar secado');
+    botones[0].click();
+    expect(emitidos).toEqual([crearLote().siguientes[0]]);
+  });
+
+  it('sin registrable no ofrece ningún botón', () => {
+    const { raiz } = montar(FlujoLoteComponent, {
+      flujo: construirFlujo(crearLote(), CATALOGO),
+      registrable: false,
+    });
+    expect(raiz.querySelector('[data-prueba="siguiente"]')).toBeNull();
+  });
+
+  it('tras el secado, la ruta por definir ofrece «Registrar siguiente paso» (CA02)', () => {
+    const { raiz } = montar(FlujoLoteComponent, {
+      flujo: construirFlujo(
+        crearLote({ recorrido: [registrado()], siguientes: [paso({ etapa: null, elegir_ruta: true })] }),
+        CATALOGO,
+      ),
+    });
+    expect(raiz.querySelector('[data-prueba="ruta-por-definir"]')).not.toBeNull();
+    expect(textos(raiz, 'siguiente')).toEqual(['Registrar siguiente paso']);
+  });
+
+  it('muestra quién registró cada etapa, cuándo y las horas de molienda', () => {
+    const { raiz } = montar(FlujoLoteComponent, {
+      flujo: construirFlujo(
+        crearLote({
+          ruta: 'MOLIENDA_ENSACADO',
+          recorrido: [
+            registrado(),
+            registrado({ id: 2, etapa: 'MOLIENDA', etapa_texto: 'Molienda', horas_molienda: '4.00' }),
+          ],
+          siguientes: [],
+        }),
+        CATALOGO,
+      ),
+    });
+    expect(textos(raiz, 'etapa-usuario')).toEqual(['sup.prueba', 'sup.prueba']);
+    expect(textos(raiz, 'horas')[0]).toContain('4.00 h');
+  });
+
+  it('las toneladas de una parte se señalan como estimación (HU-M06-04 CA08)', () => {
+    const { raiz } = montar(FlujoLoteComponent, {
+      flujo: construirFlujo(crearLote({ partes: [parte(), parte({ id: 2, nombre: 'Parte B' })] }), CATALOGO),
+    });
+    expect(textos(raiz, 'linea-nombre')).toEqual(['Parte A', 'Parte B']);
+    const detalle = textos(raiz, 'linea-detalle')[0];
+    expect(detalle).toContain('1/2 del lote');
+    expect(detalle).toContain('≈');
+    expect(detalle).toContain('(estimación)');
+  });
+
+  it('«Asociar bigbags» aparece tras el ensacado y solo si se puede (CA13)', () => {
+    const lote = crearLote({
+      ruta: 'ZARANDEO_ENSACADO',
+      recorrido: [
+        registrado(),
+        registrado({ id: 2, etapa: 'ZARANDEO', etapa_texto: 'Zarandeo' }),
+        registrado({ id: 3, etapa: 'ENSACADO', etapa_texto: 'Ensacado' }),
+      ],
+      siguientes: [],
+    });
+    const sinPermiso = montar(FlujoLoteComponent, { flujo: construirFlujo(lote, CATALOGO) });
+    expect(sinPermiso.raiz.querySelector('[data-prueba="ensacado"]')).not.toBeNull();
+    expect(sinPermiso.raiz.querySelector('[data-prueba="asociar-bigbags"]')).toBeNull();
+    const conPermiso = montar(FlujoLoteComponent, {
+      flujo: construirFlujo(lote, CATALOGO),
+      puedeAsociar: true,
+    });
+    const emitidos: (number | null)[] = [];
+    conPermiso.fixture.componentInstance.asociarBigbags.subscribe((p) => emitidos.push(p));
+    conPermiso.raiz.querySelector<HTMLButtonElement>('[data-prueba="asociar-bigbags"]')?.click();
+    expect(emitidos).toEqual([null]);
   });
 });
 
@@ -149,6 +339,11 @@ describe('ComposicionLoteComponent (HU-M06-01 CA04, CA12, CA13, CA16, CA17, CA21
     expect(textos(raiz, 'autorizacion')).toEqual(['Autorización: Autoriza el gerente']);
   });
 
+  it('cada código lleva al detalle del ingreso en Consulta', () => {
+    const { raiz } = montar(ComposicionLoteComponent, { composicion: composicion(), total });
+    expect(raiz.querySelector('[data-prueba="codigo"]')?.getAttribute('href')).toBe('/consulta/ingresos/1');
+  });
+
   it('muestra el total de ingresos y toneladas, y el de cada mineral', () => {
     const { raiz } = montar(ComposicionLoteComponent, { composicion: composicion(), total });
     expect(textos(raiz, 'total')[0]).toContain('3 ingresos registrados');
@@ -159,7 +354,7 @@ describe('ComposicionLoteComponent (HU-M06-01 CA04, CA12, CA13, CA16, CA17, CA21
   it('un mineral agregado sin ingresos aparece con su grupo vacío (CA17)', () => {
     const { raiz } = montar(ComposicionLoteComponent, { composicion: composicion(), total });
     expect(raiz.querySelectorAll('[data-prueba="grupo-mineral"]').length).toBe(2);
-    expect(textos(raiz, 'grupo-vacio')).toEqual(['Sin ingresos todavía']);
+    expect(textos(raiz, 'grupo-vacio')).toEqual(['Sin ingresos de este mineral todavía.']);
   });
 
   it('solo ofrece retirar y quitar cuando es editable, y emite lo elegido', () => {
@@ -183,34 +378,7 @@ describe('ComposicionLoteComponent (HU-M06-01 CA04, CA12, CA13, CA16, CA17, CA21
   });
 });
 
-describe('PartesLoteComponent (HU-M06-04 CA08)', () => {
-  it('las toneladas de cada parte se señalan como estimación', () => {
-    const { raiz } = montar(PartesLoteComponent, { partes: [parte(), parte({ id: 2, nombre: 'Parte B' })] });
-    expect(raiz.querySelectorAll('[data-prueba="parte"]').length).toBe(2);
-    const toneladas = textos(raiz, 'toneladas')[0];
-    expect(toneladas).toContain('≈');
-    expect(toneladas).toContain('6.60 t');
-    expect(toneladas).toContain('(estimación)');
-    expect(textos(raiz, 'fraccion')[0]).toBe('Fracción 1/2');
-    expect(textos(raiz, 'ruta')[0]).toBe('Zaranda');
-  });
-});
-
-describe('RecorridoLoteComponent', () => {
-  const pasos = [
-    {
-      id: 1,
-      etapa: 'MOLIENDA' as const,
-      etapa_texto: 'Molienda',
-      carga: 'Lote prueba',
-      parte: null,
-      ingreso_tardio: null,
-      fecha_hora: '2026-11-03T09:00:00-05:00',
-      usuario: 'sup.prueba',
-      horas_molienda: '4.00',
-      observacion: '',
-    },
-  ];
+describe('BigbagsLoteComponent (HU-M06-02 CA11)', () => {
   const bigbags = [
     {
       id: 1,
@@ -221,40 +389,24 @@ describe('RecorridoLoteComponent', () => {
       es_estimacion: true,
       fecha_hora: '2026-11-03T10:00:00-05:00',
     },
+    {
+      id: 2,
+      parte: null,
+      cantidad: 1,
+      peso_aproximado_tn: '0.50',
+      recalculado: true,
+      es_estimacion: true,
+      fecha_hora: '2026-11-03T11:00:00-05:00',
+    },
   ];
 
-  it('muestra quién registró cada paso, cuándo y las horas de molienda', () => {
-    const { raiz } = montar(RecorridoLoteComponent, { recorrido: pasos, bigbags: [] });
-    expect(textos(raiz, 'etapa')).toEqual(['Molienda']);
-    expect(textos(raiz, 'usuario')).toEqual(['sup.prueba']);
-    expect(textos(raiz, 'horas')).toEqual(['4.00 h de molienda']);
-  });
-
-  it('el peso de cada bigbag es una estimación (CA11)', () => {
-    const { raiz } = montar(RecorridoLoteComponent, { recorrido: pasos, bigbags });
-    expect(textos(raiz, 'peso-bigbag')[0]).toContain('≈ 1.47 t c/u');
-    expect(textos(raiz, 'peso-bigbag')[0]).toContain('(estimación)');
-  });
-
-  it('sin pasos ni bigbags lo dice', () => {
-    const { raiz } = montar(RecorridoLoteComponent, { recorrido: [], bigbags: [] });
-    expect(raiz.querySelector('[data-prueba="sin-pasos"]')).not.toBeNull();
-    expect(raiz.querySelector('[data-prueba="sin-bigbags"]')).not.toBeNull();
-  });
-
-  it('«Asociar bigbags» solo se ofrece cuando se puede (CA13)', () => {
-    expect(
-      montar(RecorridoLoteComponent, { recorrido: pasos, bigbags: [] }).raiz.querySelector(
-        '[data-prueba="asociar-bigbags"]',
-      ),
-    ).toBeNull();
-    expect(
-      montar(RecorridoLoteComponent, {
-        recorrido: pasos,
-        bigbags: [],
-        puedeAsociar: true,
-      }).raiz.querySelector('[data-prueba="asociar-bigbags"]'),
-    ).not.toBeNull();
+  it('el peso de cada bigbag es una estimación y se dice cómo se calculó', () => {
+    const { raiz } = montar(BigbagsLoteComponent, { bigbags, nombreLote: 'Lote prueba' });
+    expect(textos(raiz, 'peso-bigbag')[0]).toBe('≈ 1.47 t');
+    expect(textos(raiz, 'bigbags')[0]).toContain('Calculado por el sistema');
+    expect(textos(raiz, 'bigbags')[1]).toContain('Recalculado');
+    expect(textos(raiz, 'total-bigbags')).toEqual(['10 en total']);
+    expect(raiz.textContent).toContain('estimaciones');
   });
 });
 
@@ -352,15 +504,67 @@ describe('diálogos de envío', () => {
       sin.enviar();
       expect(guardar.calls.mostRecent().args[0].bigbags).toBeNull();
 
+      // Sin «Recalcular», el peso lo calcula el servidor: no se envía.
       const con = abrir(DialogoEtapaComponent, datos);
       con.escribir('bigbags', '9');
-      con.escribir('peso', '1,5');
       con.enviar();
       expect(guardar.calls.mostRecent().args[0].bigbags).toEqual({
         cantidad: 9,
         recalcular: false,
+        peso_aproximado_tn: null,
+      });
+
+      const recalculado = abrir(DialogoEtapaComponent, datos);
+      recalculado.raiz.querySelector<HTMLInputElement>('[data-prueba="recalcular"] input')?.click();
+      recalculado.escribir('bigbags', '9');
+      recalculado.escribir('peso', '1,5');
+      recalculado.enviar();
+      expect(guardar.calls.mostRecent().args[0].bigbags).toEqual({
+        cantidad: 9,
+        recalcular: true,
         peso_aproximado_tn: '1.5',
       });
+    });
+
+    it('mientras se escribe la cantidad, muestra el peso que calculará el sistema', () => {
+      const guardar = jasmine.createSpy('guardar').and.returnValue(of(crearLote()));
+      const { fixture, raiz, escribir } = abrir(DialogoEtapaComponent, {
+        titulo: 'Registrar ensacado',
+        siguiente: paso({ etapa: 'ENSACADO' }),
+        nombreEtapa: 'Ensacado',
+        rutas: RUTAS,
+        partes: [],
+        toneladas: '13.20',
+        ensacadoPrevio: 0,
+        guardar,
+      });
+      escribir('bigbags', '6');
+      estabilizar(fixture);
+      expect(textos(raiz, 'cuenta-bigbags')[0]).toContain('2.20 t');
+    });
+
+    it('dice la carga, sus toneladas y la etapa anterior', () => {
+      const guardar = jasmine.createSpy('guardar').and.returnValue(of(crearLote()));
+      const { raiz } = abrir(DialogoEtapaComponent, {
+        titulo: 'Registrar zarandeo',
+        siguiente: paso({ carga: 'Parte A', parte: 1, etapa: 'ZARANDEO' }),
+        nombreEtapa: 'Zarandeo',
+        rutas: RUTAS,
+        partes: [],
+        toneladas: '6.60',
+        anterior: registrado(),
+        guardar,
+      });
+      expect(textos(raiz, 'carga')[0]).toBe('Parte A, 6.60 t. Etapa anterior: Secado, 03/11/2026 09:00.');
+    });
+
+    it('si la ruta elegida empieza moliendo, pide las horas de molienda', () => {
+      const { datos } = datosEtapa(paso({ etapa: null, elegir_ruta: true }));
+      const { fixture, raiz } = abrir(DialogoEtapaComponent, datos);
+      expect(raiz.querySelector('[data-prueba="horas"]')).toBeNull();
+      raiz.querySelector<HTMLInputElement>('[data-prueba="ruta-MOLIENDA_ENSACADO"]')?.click();
+      estabilizar(fixture);
+      expect(raiz.querySelector('[data-prueba="horas"]')).not.toBeNull();
     });
 
     it('el secado propio de un tardío propone el reparto de las partes y lo envía (CA14, HU-M06-04 CA09)', () => {
@@ -396,6 +600,23 @@ describe('diálogos de envío', () => {
       const guardar = jasmine.createSpy('guardar').and.returnValue(of(crearLote()));
       return { guardar, ...abrir(DialogoDivisionComponent, { titulo: 'Dividir', rutas: RUTAS, guardar }) };
     }
+
+    it('con el nombre del lote propone dos mitades, molido y zaranda, con su estimación', () => {
+      const guardar = jasmine.createSpy('guardar').and.returnValue(of(crearLote()));
+      const { raiz } = abrir(DialogoDivisionComponent, {
+        titulo: 'Dividir',
+        rutas: RUTAS,
+        nombreLote: 'Lote X',
+        toneladas: '10.00',
+        guardar,
+      });
+      const nombres = [...raiz.querySelectorAll<HTMLInputElement>('[data-prueba="nombre"]')].map(
+        (i) => i.value,
+      );
+      expect(nombres).toEqual(['Lote X Molido', 'Lote X Zaranda']);
+      expect(textos(raiz, 'estimada')).toEqual(['≈ 5.00 t', '≈ 5.00 t']);
+      expect(textos(raiz, 'suma')[0]).toContain('1 de 1');
+    });
 
     it('empieza con dos partes y no deja quitar por debajo de dos (CA05)', () => {
       const { raiz } = dividir();
@@ -504,15 +725,41 @@ describe('diálogos de envío', () => {
     const marcar = (raiz: HTMLElement, id: number): void =>
       raiz.querySelector<HTMLInputElement>(`[data-prueba="ingreso-${id}"] input`)?.click();
 
-    it('agrupa los de otro mineral bajo «Agregar de otro tipo de mineral» y dice dónde está cada uno (CA05, CA08)', () => {
+    const verOtros = (fixture: { detectChanges(): void }, raiz: HTMLElement): void => {
+      raiz.querySelector<HTMLButtonElement>('[data-prueba="ver-otros"]')?.click();
+      estabilizar(fixture as never);
+    };
+
+    it('cada ingreso se reconoce por su placa, la fecha y la hora del pesaje y su peso', () => {
       const { raiz } = asignar();
+      expect(textos(raiz, 'placa')).toEqual(['ABC-123', 'DEF-456']);
+      const fila = raiz.querySelector('[data-prueba="ingreso-1"]')?.textContent?.replace(/\s+/g, ' ');
+      expect(fila).toContain('01/11/2026 · 10:00');
+      expect(fila).toContain('10.00 t');
+      expect(fila).toContain('ING-1');
+    });
+
+    it('los de otro mineral se muestran al pedirlos, agrupados, y dice dónde está cada uno (CA05, CA08)', () => {
+      const { fixture, raiz } = asignar();
+      expect(raiz.textContent).not.toContain('Plomo');
+      expect(textos(raiz, 'ver-otros')[0]).toContain('Agregar de otro tipo de mineral (1)');
+      verOtros(fixture, raiz);
       expect(textos(raiz, 'otros-minerales')).toEqual(['Agregar de otro tipo de mineral']);
       expect(raiz.textContent).toContain('Plomo');
-      expect(textos(raiz, 'lote-actual')).toEqual(['· hoy en LOT-2026-0007']);
+      expect(textos(raiz, 'lote-actual')).toEqual(['Ahora en LOT-2026-0007: se trasladará']);
+    });
+
+    it('dice cuántos se eligieron y cuánto suman', () => {
+      const { fixture, raiz } = asignar();
+      marcar(raiz, 1);
+      marcar(raiz, 2);
+      estabilizar(fixture);
+      expect(textos(raiz, 'seleccion')[0].replace(/\s+/g, ' ')).toBe('2 elegidos · 21.00 t');
     });
 
     it('el campo de autorización aparece solo al elegir uno de otro mineral, antes de enviar (CA20)', () => {
       const { fixture, raiz } = asignar();
+      verOtros(fixture, raiz);
       marcar(raiz, 1);
       estabilizar(fixture);
       expect(raiz.querySelector('[data-prueba="autorizacion"]')).toBeNull();
@@ -526,6 +773,7 @@ describe('diálogos de envío', () => {
 
     it('envía los ingresos elegidos y la autorización solo cuando corresponde', () => {
       const { fixture, raiz, guardar, escribir, enviar } = asignar();
+      verOtros(fixture, raiz);
       marcar(raiz, 1);
       marcar(raiz, 9);
       estabilizar(fixture);
@@ -555,17 +803,41 @@ describe('diálogos de envío', () => {
   });
 
   describe('DialogoBigbagsComponent', () => {
-    it('normaliza el peso con coma y envía la cantidad como número', () => {
+    it('con «Recalcular» normaliza el peso con coma y envía la cantidad como número', () => {
       const guardar = jasmine.createSpy('guardar').and.returnValue(of({}));
-      const { escribir, enviar } = abrir(DialogoBigbagsComponent, { titulo: 'Bigbags', partes: [], guardar });
-      escribir('cantidad', '12');
+      const { raiz, escribir, enviar } = abrir(DialogoBigbagsComponent, {
+        titulo: 'Bigbags',
+        partes: [],
+        guardar,
+      });
+      raiz.querySelector<HTMLInputElement>('[data-prueba="recalcular"] input')?.click();
+      escribir('bigbags', '12');
       escribir('peso', '1,45');
       enviar();
       expect(guardar.calls.mostRecent().args[0]).toEqual({
         parte: null,
         cantidad: 12,
-        recalcular: false,
+        recalcular: true,
         peso_aproximado_tn: '1.45',
+      });
+    });
+
+    it('abierto desde una parte, la envía sin preguntarla', () => {
+      const guardar = jasmine.createSpy('guardar').and.returnValue(of({}));
+      const { raiz, escribir, enviar } = abrir(DialogoBigbagsComponent, {
+        titulo: 'B',
+        partes: [parte()],
+        parte: 1,
+        guardar,
+      });
+      expect(raiz.querySelector('[data-prueba="parte"]')).toBeNull();
+      escribir('bigbags', '3');
+      enviar();
+      expect(guardar.calls.mostRecent().args[0]).toEqual({
+        parte: 1,
+        cantidad: 3,
+        recalcular: false,
+        peso_aproximado_tn: null,
       });
     });
 

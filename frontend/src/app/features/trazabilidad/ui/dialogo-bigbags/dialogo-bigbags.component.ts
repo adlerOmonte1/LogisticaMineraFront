@@ -1,25 +1,30 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
 import { CuerpoBigbags, ParteLote, RespuestaBigbags } from '@models/lote.model';
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { DatosDialogoEnvio, DialogoEnvioBase } from '@shared/dialogos/dialogo-envio.base';
 import { normalizarDecimal } from '@shared/formularios/validadores';
+import { CalculoBigbagsComponent, crearGrupoBigbags } from '../calculo-bigbags/calculo-bigbags.component';
 
 export interface DatosDialogoBigbags extends DatosDialogoEnvio<CuerpoBigbags, RespuestaBigbags> {
   partes: readonly ParteLote[];
+  /** La parte desde cuya tarjeta se abrió; sin ella, se elige (lote dividido). */
+  parte?: number | null;
+  nombreCarga?: string;
+  toneladas?: string | null;
+  ensacadoPrevio?: number;
 }
 
 /**
- * Asociar bigbags al ensacado (HU-M06-02 CA11 a CA13). El peso que resulta por bigbag es
- * aproximado y el servidor lo calcula; «Recalcular» solo se marca cuando ya se había asociado
- * todo el ensacado y se quiere corregir (el servidor lo exige con su mensaje, CA12).
+ * Asociar bigbags al ensacado (HU-M06-02 CA11 a CA13), como en la maqueta: la carga, la
+ * cantidad y la cuenta del peso aproximado por bigbag, que calcula el servidor repartiendo lo
+ * pendiente de ensacar; con «Recalcular» el usuario indica el peso (el servidor lo exige con su
+ * mensaje, CA12). Todo peso de bigbag es estimación.
  */
 @Component({
   selector: 'app-dialogo-bigbags',
@@ -27,49 +32,39 @@ export interface DatosDialogoBigbags extends DatosDialogoEnvio<CuerpoBigbags, Re
   imports: [
     ReactiveFormsModule,
     MatButtonModule,
-    MatCheckboxModule,
     MatDialogModule,
     MatFormFieldModule,
-    MatInputModule,
     MatSelectModule,
     AvisoErrorComponent,
+    CalculoBigbagsComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>{{ titulo }}</h2>
-    <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+    @if (datos.nombreCarga) {
+      <p class="contexto">{{ datos.nombreCarga }}. Bigbags llenados en el ensacado.</p>
+    }
+    <form [formGroup]="bigbags" (ngSubmit)="enviar()" novalidate>
       <mat-dialog-content>
         <app-aviso-error [error]="envio.error()" />
-        @if (datos.partes.length > 0) {
+        @if (eligeParte) {
           <mat-form-field class="campo">
             <mat-label>Parte</mat-label>
-            <mat-select formControlName="parte" data-prueba="parte">
-              @for (parte of datos.partes; track parte.id) {
-                <mat-option [value]="parte.id">{{ parte.nombre }}</mat-option>
+            <mat-select [formControl]="parte" data-prueba="parte">
+              @for (opcion of datos.partes; track opcion.id) {
+                <mat-option [value]="opcion.id">{{ opcion.nombre }}</mat-option>
               }
             </mat-select>
           </mat-form-field>
         }
-        <mat-form-field class="campo">
-          <mat-label>Cantidad de bigbags</mat-label>
-          <input
-            matInput
-            formControlName="cantidad"
-            inputmode="numeric"
-            autocomplete="off"
-            data-prueba="cantidad"
-          />
-        </mat-form-field>
-        <mat-form-field class="campo">
-          <mat-label>Peso aproximado por bigbag (t), opcional</mat-label>
-          <input matInput formControlName="peso" inputmode="decimal" autocomplete="off" data-prueba="peso" />
-        </mat-form-field>
-        <mat-checkbox formControlName="recalcular" data-prueba="recalcular">
-          Recalcular el peso aproximado
-        </mat-checkbox>
+        <app-calculo-bigbags
+          [grupo]="bigbags"
+          [toneladas]="datos.toneladas ?? null"
+          [previo]="datos.ensacadoPrevio ?? 0"
+        />
       </mat-dialog-content>
       <mat-dialog-actions align="end">
-        <button mat-button type="button" (click)="cerrar()">Cancelar</button>
+        <button mat-stroked-button type="button" (click)="cerrar()">Cancelar</button>
         <button
           mat-flat-button
           color="primary"
@@ -77,7 +72,7 @@ export interface DatosDialogoBigbags extends DatosDialogoEnvio<CuerpoBigbags, Re
           [disabled]="envio.enviando()"
           data-prueba="enviar"
         >
-          Asociar
+          Asociar bigbags
         </button>
       </mat-dialog-actions>
     </form>
@@ -86,6 +81,11 @@ export interface DatosDialogoBigbags extends DatosDialogoEnvio<CuerpoBigbags, Re
     .campo {
       width: 100%;
     }
+    .contexto {
+      margin: -8px 24px 12px;
+      font-size: 13.5px;
+      color: var(--label-2);
+    }
   `,
 })
 export class DialogoBigbagsComponent extends DialogoEnvioBase<
@@ -93,21 +93,19 @@ export class DialogoBigbagsComponent extends DialogoEnvioBase<
   RespuestaBigbags,
   DatosDialogoBigbags
 > {
-  protected readonly formulario = new FormGroup({
-    parte: new FormControl<number | null>(null),
-    cantidad: new FormControl('', { nonNullable: true }),
-    peso: new FormControl('', { nonNullable: true }),
-    recalcular: new FormControl(false, { nonNullable: true }),
-  });
+  /** Se pregunta la parte solo si el lote está dividido y no se abrió desde una de ellas. */
+  protected readonly eligeParte = this.datos.partes.length > 0 && (this.datos.parte ?? null) === null;
+  protected readonly parte = new FormControl<number | null>(this.datos.parte ?? null);
+  protected readonly bigbags = crearGrupoBigbags();
 
   protected enviar(): void {
-    const { parte, cantidad, peso, recalcular } = this.formulario.getRawValue();
+    const { cantidad, peso, recalcular } = this.bigbags.getRawValue();
     const numero = Number.parseInt(cantidad.trim(), 10);
     this.guardar({
-      parte,
+      parte: this.parte.value,
       cantidad: Number.isNaN(numero) ? null : numero,
       recalcular,
-      peso_aproximado_tn: peso.trim() ? normalizarDecimal(peso.trim()) : null,
+      peso_aproximado_tn: recalcular && peso.trim() ? normalizarDecimal(peso.trim()) : null,
     });
   }
 }

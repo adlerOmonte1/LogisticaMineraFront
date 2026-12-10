@@ -49,3 +49,9 @@ export interface TrazabilidadIngreso {
   etapas_totales: number | null;
   proceso_completo: boolean;
 }
+
+/**
+ * Cómo se presenta una etapa en su tarjeta: hecha, la que el servidor ofrece registrar ahora,
+ * en espera del inicio del recorrido, o pendiente.
+ */
+export type EstadoEtapa = 'hecha' | 'siguiente' | 'espera' | 'pendiente';

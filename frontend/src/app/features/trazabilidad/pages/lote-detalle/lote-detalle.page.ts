@@ -34,9 +34,18 @@ import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.
 import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/encabezado-pagina.component';
 import { InsigniaEstadoComponent } from '@shared/components/insignia-estado/insignia-estado.component';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
-import { PresentacionEstado, presentarEstadoLote } from '@shared/utils/presentacion-lote';
+import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { PresentacionEstado, presentarEstadoDetalle } from '@shared/utils/presentacion-lote';
 import { CatalogoRecorridoApiService } from '../../data-access/catalogo-recorrido-api.service';
 import { LotesApiService } from '../../data-access/lotes-api.service';
+import {
+  FlujoLote,
+  construirFlujo,
+  ensacadoDe,
+  pasoAnterior,
+  toneladasDeCarga,
+} from '../../domain/flujo-lote';
+import { BigbagsLoteComponent } from '../../ui/bigbags-lote/bigbags-lote.component';
 import { ComposicionLoteComponent } from '../../ui/composicion-lote/composicion-lote.component';
 import {
   DatosDialogoAsignar,
@@ -55,20 +64,21 @@ import {
   DatosDialogoMineral,
   DialogoMineralComponent,
 } from '../../ui/dialogo-mineral/dialogo-mineral.component';
-import { PartesLoteComponent } from '../../ui/partes-lote/partes-lote.component';
-import { RecorridoLoteComponent } from '../../ui/recorrido-lote/recorrido-lote.component';
-import { SiguientePasoComponent } from '../../ui/siguiente-paso/siguiente-paso.component';
+import { FlujoLoteComponent } from '../../ui/flujo-lote/flujo-lote.component';
+
+const FECHA = new FechaLimaPipe();
 
 function esRespuestaEtapa(respuesta: RespuestaLote): respuesta is RespuestaEtapa {
   return 'paso' in respuesta;
 }
 
 /**
- * Detalle de un lote: estado, composición con sus tardíos, partes, recorrido, bigbags y el
- * «Siguiente paso». Es la pantalla del Supervisor en planta: registrar una etapa son dos o tres
- * toques (RNF-M06-06). Lo que se ofrece registrar lo dice `siguientes` (RNF-M06-07); las
- * acciones de composición son de gestión y desaparecen con el lote cerrado (HU-M06-05 CA07). Lo
- * que el servidor rechaza se muestra con su mensaje literal.
+ * Detalle de un lote, como la maqueta: estado y avance, cifras del lote, avisos según su
+ * momento, el recorrido del mineral en tarjetas por etapa (secado común, partes y tardíos), los
+ * bigbags y la composición por mineral. Es la pantalla del Supervisor en planta: registrar una
+ * etapa es tocar su tarjeta y confirmar (RNF-M06-06). Lo que se ofrece registrar lo dice
+ * `siguientes` (RNF-M06-07); las acciones de composición son de gestión y desaparecen con el
+ * lote cerrado (HU-M06-05 CA07). Lo que el servidor rechaza se muestra con su mensaje literal.
  */
 @Component({
   selector: 'app-lote-detalle',
@@ -82,10 +92,10 @@ function esRespuestaEtapa(respuesta: RespuestaLote): respuesta is RespuestaEtapa
     EncabezadoPaginaComponent,
     InsigniaEstadoComponent,
     FechaLimaPipe,
+    ToneladasPipe,
+    BigbagsLoteComponent,
     ComposicionLoteComponent,
-    PartesLoteComponent,
-    RecorridoLoteComponent,
-    SiguientePasoComponent,
+    FlujoLoteComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './lote-detalle.page.html',
@@ -110,7 +120,40 @@ export class LoteDetallePage {
 
   protected readonly estado = computed<PresentacionEstado | null>(() => {
     const lote = this.lote();
-    return lote ? presentarEstadoLote(lote.estado) : null;
+    return lote ? presentarEstadoDetalle(lote) : null;
+  });
+
+  protected readonly flujo = computed<FlujoLote | null>(() => {
+    const lote = this.lote();
+    return lote ? construirFlujo(lote, this.catalogo()) : null;
+  });
+
+  /** «LOT-2026-0001, Mineral A y Mineral B, abierto el 02/11/2026». */
+  protected readonly subtitulo = computed(() => {
+    const lote = this.lote();
+    if (!lote) {
+      return '';
+    }
+    const minerales = lote.composicion.map((g) => g.tipo_mineral.nombre);
+    const texto =
+      minerales.length > 1 ? `${minerales.slice(0, -1).join(', ')} y ${minerales.at(-1)}` : minerales[0];
+    return [lote.codigo, texto, `abierto el ${FECHA.transform(lote.fecha_apertura, 'fecha')}`]
+      .filter(Boolean)
+      .join(', ');
+  });
+
+  protected readonly tardios = computed(
+    () =>
+      this.lote()
+        ?.composicion.flatMap((g) => g.ingresos)
+        .filter((i) => i.tardio).length ?? 0,
+  );
+
+  protected readonly bigbags = computed(() => this.lote()?.bigbags.reduce((s, b) => s + b.cantidad, 0) ?? 0);
+
+  protected readonly listoParaCerrar = computed(() => {
+    const lote = this.lote();
+    return lote?.estado === 'EN_RECORRIDO' && lote.pendientes.length === 0;
   });
 
   private readonly noCerrado = computed(() => this.lote()?.estado !== 'CERRADO');
@@ -123,9 +166,11 @@ export class LoteDetallePage {
     const lote = this.lote();
     return this.puedeComponer() && lote?.estado === 'EN_RECORRIDO' && lote.partes.length === 0;
   });
+  /** Como en la maqueta, «Cerrar lote» aparece cuando ya no hay pendientes (HU-M06-05). */
   protected readonly puedeCerrar = computed(
-    () => this.lote()?.estado === 'EN_RECORRIDO' && this.autorizacion.puede('CERRAR_LOTE'),
+    () => this.listoParaCerrar() && this.autorizacion.puede('CERRAR_LOTE'),
   );
+  protected readonly esAdministrador = computed(() => this.autorizacion.puede('CERRAR_LOTE'));
   /** Los bigbags se asocian al ensacado: la acción aparece cuando ya hay uno (HU-M06-02 CA13). */
   protected readonly puedeAsociarBigbags = computed(
     () =>
@@ -140,11 +185,6 @@ export class LoteDetallePage {
       const id = Number(this.id());
       untracked(() => this.cargar(id));
     });
-  }
-
-  protected nombreRuta(lote: Lote): string {
-    const ruta = this.catalogo()?.rutas.find((r) => r.codigo === lote.ruta);
-    return ruta?.nombre ?? '';
   }
 
   /* Composición (gestión) */
@@ -184,11 +224,17 @@ export class LoteDetallePage {
     }
     this.api.disponibles(lote.id).subscribe({
       next: (disponibles) =>
-        this.abrir<DialogoAsignarComponent, DatosDialogoAsignar>(DialogoAsignarComponent, {
-          titulo: 'Asignar ingresos',
-          disponibles,
-          guardar: (cuerpo) => this.api.asignar(lote.id, cuerpo),
-        }),
+        this.abrir<DialogoAsignarComponent, DatosDialogoAsignar>(
+          DialogoAsignarComponent,
+          {
+            titulo: `Agregar ingresos a ${lote.nombre}`,
+            disponibles,
+            minerales: lote.composicion.map((g) => g.tipo_mineral.nombre).join(', '),
+            aviso: this.avisoTardios(lote),
+            guardar: (cuerpo) => this.api.asignar(lote.id, cuerpo),
+          },
+          true,
+        ),
       error: (error: unknown) => this.notificacion.rechazo(error),
     });
   }
@@ -223,8 +269,10 @@ export class LoteDetallePage {
     const catalogo = this.catalogo();
     if (lote && catalogo) {
       this.abrir<DialogoDivisionComponent, DatosDialogoDivision>(DialogoDivisionComponent, {
-        titulo: 'Dividir el lote',
+        titulo: `Dividir ${lote.nombre}`,
         rutas: catalogo.rutas,
+        nombreLote: lote.nombre,
+        toneladas: lote.total.toneladas,
         guardar: (partes) => this.api.dividir(lote.id, partes),
       });
     }
@@ -242,11 +290,15 @@ export class LoteDetallePage {
     const idIngreso = siguiente.ingreso;
     const esSecadoPropio = idIngreso !== null && siguiente.etapa === 'SECADO';
     this.abrir<DialogoEtapaComponent, DatosDialogoEtapa>(DialogoEtapaComponent, {
-      titulo: siguiente.elegir_ruta ? 'Elegir la ruta' : `Registrar ${nombreEtapa.toLowerCase()}`,
+      titulo: siguiente.elegir_ruta ? 'Registrar siguiente paso' : `Registrar ${nombreEtapa.toLowerCase()}`,
       siguiente,
       nombreEtapa,
+      etapas: catalogo.etapas,
       rutas: catalogo.rutas,
       partes: lote.partes,
+      toneladas: toneladasDeCarga(lote, siguiente),
+      anterior: pasoAnterior(lote, siguiente),
+      ensacadoPrevio: ensacadoDe(lote, siguiente.parte),
       guardar: (valor) =>
         esSecadoPropio
           ? this.api.secadoPropio(lote.id, idIngreso, {
@@ -267,12 +319,17 @@ export class LoteDetallePage {
     });
   }
 
-  protected asociarBigbags(): void {
+  protected asociarBigbags(parte: number | null = null): void {
     const lote = this.lote();
     if (lote) {
+      const elegida = lote.partes.find((p) => p.id === parte);
       this.abrir<DialogoBigbagsComponent, DatosDialogoBigbags>(DialogoBigbagsComponent, {
         titulo: 'Asociar bigbags',
         partes: lote.partes,
+        parte,
+        nombreCarga: elegida?.nombre ?? lote.nombre,
+        toneladas: elegida ? elegida.toneladas_aproximadas : lote.total.toneladas,
+        ensacadoPrevio: ensacadoDe(lote, parte),
         guardar: (cuerpo) => this.api.bigbags(lote.id, cuerpo),
       });
     }
@@ -297,10 +354,25 @@ export class LoteDetallePage {
     });
   }
 
+  /** Qué pasa con lo que se agrega según el momento del lote (maqueta); en abierto, nada. */
+  private avisoTardios(lote: Lote): string | null {
+    if (lote.estado !== 'EN_RECORRIDO') {
+      return null;
+    }
+    const secado = lote.recorrido.some(
+      (p) => p.etapa === 'SECADO' && p.parte === null && p.ingreso_tardio === null,
+    );
+    return secado
+      ? 'El secado del lote ya se registró. Cada ingreso que agregue tendrá su propio secado; al registrarlo, sus toneladas se reparten entre las partes del lote y siguen sus etapas.'
+      : 'El lote ya inició su recorrido. Los ingresos tardíos que agregue se secarán junto con el resto del lote.';
+  }
+
   /** Abre un diálogo de envío y, si se guardó, refleja el lote que devolvió el servidor. */
-  private abrir<C, D>(componente: ComponentType<C>, datos: D): void {
-    this.dialogos
-      .abrir<C, D, RespuestaLote>(componente, datos)
+  private abrir<C, D>(componente: ComponentType<C>, datos: D, lateral = false): void {
+    (lateral
+      ? this.dialogos.abrirLateral<C, D, RespuestaLote>(componente, datos)
+      : this.dialogos.abrir<C, D, RespuestaLote>(componente, datos)
+    )
       .pipe(filter((respuesta): respuesta is RespuestaLote => respuesta !== undefined))
       .subscribe((respuesta) => this.aplicar(respuesta));
   }

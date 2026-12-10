@@ -4,15 +4,28 @@
 }
 
 @if (lote(); as lote) {
-  <app-encabezado-pagina [titulo]="lote.nombre" [subtitulo]="lote.codigo">
+  <app-encabezado-pagina
+    [titulo]="lote.nombre"
+    [subtitulo]="subtitulo()"
+    volver="/lotes"
+    textoVolver="Lotes de proceso"
+  >
+    @if (puedeComponer() && !listoParaCerrar()) {
+      <button mat-stroked-button type="button" data-prueba="asignar" (click)="asignar()">
+        <mat-icon>add</mat-icon>
+        Agregar ingresos
+      </button>
+    }
     @if (puedeComponer()) {
       <button mat-stroked-button type="button" data-prueba="agregar-mineral" (click)="agregarMineral()">
         <mat-icon>add</mat-icon>
         Agregar otro mineral
       </button>
-      <button mat-stroked-button type="button" data-prueba="asignar" (click)="asignar()">
-        <mat-icon>playlist_add</mat-icon>
-        Asignar ingresos
+    }
+    @if (puedeDividir()) {
+      <button mat-stroked-button type="button" data-prueba="dividir" (click)="dividir()">
+        <mat-icon>call_split</mat-icon>
+        Dividir lote
       </button>
     }
     @if (puedeIniciar()) {
@@ -27,12 +40,6 @@
         Iniciar recorrido
       </button>
     }
-    @if (puedeDividir()) {
-      <button mat-stroked-button type="button" data-prueba="dividir" (click)="dividir()">
-        <mat-icon>call_split</mat-icon>
-        Dividir
-      </button>
-    }
     @if (puedeCerrar()) {
       <a mat-flat-button color="primary" [routerLink]="['/lotes', lote.id, 'cerrar']" data-prueba="cerrar">
         <mat-icon>task_alt</mat-icon>
@@ -42,53 +49,130 @@
   </app-encabezado-pagina>
 
   <div class="pagina">
-    <section class="tarjeta" aria-label="Estado del lote">
-      <dl class="datos">
-        <dt>Estado</dt>
-        <dd>
-          @if (estado(); as estado) {
-            <app-insignia-estado [texto]="estado.texto" [tono]="estado.tono" />
+    <div class="insignias" data-prueba="estado">
+      @if (estado(); as estado) {
+        <app-insignia-estado [texto]="estado.texto" [tono]="estado.tono" />
+      }
+      @if (flujo(); as flujo) {
+        <app-insignia-estado
+          [texto]="flujo.avance.hechas + ' de ' + flujo.avance.total + ' etapas'"
+          tono="neutro"
+          icono="timeline"
+          data-prueba="avance"
+        />
+      }
+      @if (lote.partes.length > 0) {
+        <app-insignia-estado
+          [texto]="'Dividido en ' + lote.partes.length + ' partes'"
+          tono="neutro"
+          icono="call_split"
+        />
+      }
+    </div>
+
+    <section class="tarjeta cifras" aria-label="Cifras del lote">
+      <div class="dato">
+        <span class="dato__etiqueta">Toneladas netas</span>
+        <strong class="dato__valor dato__valor--grande monoespaciado" data-prueba="toneladas">
+          {{ lote.total.toneladas | toneladas }}
+        </strong>
+      </div>
+      <div class="dato">
+        <span class="dato__etiqueta">Ingresos</span>
+        <strong class="dato__valor">
+          {{ lote.total.ingresos }}
+          @if (tardios() > 0) {
+            ({{ tardios() }} {{ tardios() === 1 ? 'tardío' : 'tardíos' }})
           }
-        </dd>
-        <dt>Apertura</dt>
-        <dd data-prueba="apertura">{{ lote.fecha_apertura | fechaLima: 'fecha' }}</dd>
-        <dt>Inicio del recorrido</dt>
-        <dd data-prueba="inicio">{{ lote.fecha_inicio_recorrido | fechaLima }}</dd>
-        @if (nombreRuta(lote); as ruta) {
-          <dt>Ruta</dt>
-          <dd data-prueba="ruta">{{ ruta }}</dd>
-        }
-        @if (lote.estado === 'CERRADO') {
-          <dt>Destino</dt>
-          <dd data-prueba="destino">{{ lote.destino_texto }}</dd>
-          <dt>Cierre</dt>
-          <dd data-prueba="cierre">{{ lote.fecha_cierre | fechaLima }} · {{ lote.usuario_cierre }}</dd>
-          @if (lote.observacion_cierre) {
-            <dt>Observación</dt>
-            <dd>{{ lote.observacion_cierre }}</dd>
+        </strong>
+      </div>
+      <div class="dato">
+        <span class="dato__etiqueta">Bigbags producidos</span>
+        <strong class="dato__valor">{{ bigbags() }}</strong>
+      </div>
+      <div class="dato">
+        <span class="dato__etiqueta">Inicio del recorrido</span>
+        <strong class="dato__valor monoespaciado" data-prueba="inicio">
+          @if (lote.fecha_inicio_recorrido) {
+            {{ lote.fecha_inicio_recorrido | fechaLima }}
+          } @else {
+            Aún abierto
           }
-        }
-      </dl>
+        </strong>
+      </div>
     </section>
 
-    @if (lote.estado === 'EN_RECORRIDO' && lote.pendientes.length > 0) {
-      <section class="tarjeta pendientes" aria-label="Pendientes para el cierre" data-prueba="pendientes">
-        <h2 class="titulo">Falta para poder cerrar</h2>
-        <ul>
-          @for (pendiente of lote.pendientes; track pendiente) {
-            <li>{{ pendiente }}</li>
+    @if (lote.estado === 'CERRADO') {
+      <p class="banda banda--neutro" data-prueba="cerrado">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        <span>
+          Cerrado con destino <strong data-prueba="destino">{{ lote.destino_texto }}</strong> el
+          <span data-prueba="cierre">{{ lote.fecha_cierre | fechaLima }} por {{ lote.usuario_cierre }}</span
+          >. El lote está cerrado: no admite más ingresos ni etapas.
+          @if (lote.observacion_cierre) {
+            Observación: {{ lote.observacion_cierre }}
           }
-        </ul>
-      </section>
+        </span>
+      </p>
+    } @else if (listoParaCerrar()) {
+      <p class="banda banda--exito" data-prueba="listo">
+        <mat-icon aria-hidden="true">check_circle</mat-icon>
+        <span>
+          Todo el mineral está ensacado.
+          {{
+            esAdministrador()
+              ? 'Puede cerrarlo con su destino.'
+              : 'Solo el Administrador puede cerrarlo con su destino.'
+          }}
+        </span>
+      </p>
     }
 
-    <app-siguiente-paso
-      [siguientes]="lote.siguientes"
-      [etapas]="catalogo()?.etapas ?? []"
-      (registrar)="registrar($event)"
-    />
+    @if (lote.estado === 'ABIERTO') {
+      <p class="banda banda--info">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        <span>
+          Mientras el lote está abierto reúne ingresos. Al iniciar el recorrido empieza el secado; desde
+          entonces el lote admite ingresos tardíos, y un ingreso agregado por error puede retirarse hasta que
+          su mineral pase por zarandeo o molienda.
+        </span>
+      </p>
+    } @else if (lote.estado === 'EN_RECORRIDO' && lote.pendientes.length > 0) {
+      <div class="banda banda--aviso" data-prueba="pendientes">
+        <mat-icon aria-hidden="true">schedule</mat-icon>
+        <span>
+          <strong>Falta para poder cerrar:</strong>
+          @for (pendiente of lote.pendientes; track pendiente; let ultimo = $last) {
+            {{ pendiente }}{{ ultimo ? '.' : ';' }}
+          }
+        </span>
+      </div>
+    }
+
+    <div class="seccion">
+      <h2 class="seccion__titulo">Recorrido del mineral</h2>
+      @if (listoParaCerrar() || lote.estado === 'CERRADO') {
+        <app-insignia-estado texto="Todo el mineral ensacado" tono="exito" />
+      }
+    </div>
     @if (rendimiento(); as texto) {
-      <p class="rendimiento" role="status" data-prueba="rendimiento">{{ texto }}</p>
+      <p class="banda banda--exito" role="status">
+        <mat-icon aria-hidden="true">speed</mat-icon>
+        <span data-prueba="rendimiento">{{ texto }}</span>
+      </p>
+    }
+    @if (flujo(); as flujo) {
+      <app-flujo-lote
+        [flujo]="flujo"
+        [registrable]="lote.estado === 'EN_RECORRIDO'"
+        [puedeAsociar]="puedeAsociarBigbags()"
+        (registrar)="registrar($event)"
+        (asociarBigbags)="asociarBigbags($event)"
+      />
+    }
+
+    @if (lote.bigbags.length > 0) {
+      <app-bigbags-lote [bigbags]="lote.bigbags" [partes]="lote.partes" [nombreLote]="lote.nombre" />
     }
 
     <app-composicion-lote
@@ -97,18 +181,7 @@
       [editable]="puedeComponer()"
       (retirar)="retirar($event)"
       (quitarMineral)="quitarMineral($event)"
-    />
-
-    @if (lote.partes.length > 0) {
-      <app-partes-lote [partes]="lote.partes" />
-    }
-
-    <app-recorrido-lote
-      [recorrido]="lote.recorrido"
-      [bigbags]="lote.bigbags"
-      [partes]="lote.partes"
-      [puedeAsociar]="puedeAsociarBigbags()"
-      (asociarBigbags)="asociarBigbags()"
+      (agregar)="asignar()"
     />
   </div>
 }

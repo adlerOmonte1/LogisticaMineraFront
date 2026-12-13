@@ -1,6 +1,6 @@
 ---
 name: frontend-http-sesion
-description: Implementa la capa HTTP y de sesión del frontend Angular — servicio de sesión con signals y matriz de permisos, interceptor JWT con un único refresh, interceptor de errores que normaliza el cuerpo uniforme codigo/mensaje/detalles en sus cuatro formas, guards de sesión, rol y contraseña temporal, descargas con errores dentro de Blob. Úsala al escribir o modificar algo en core/interceptors, core/guards o core/services/sesion, al tratar login, logout, refresh, expiración, 401, 403, 409, 423, contraseña temporal, manejo de errores de la API o control de acceso por rol.
+description: Implementa la capa HTTP y de sesión del frontend Angular — servicio de sesión con signals y matriz de permisos, interceptor JWT con un único refresh, interceptor de errores que normaliza el cuerpo uniforme codigo/mensaje/detalles en sus cuatro formas, guards de sesión, rol y contraseña temporal, descargas con errores dentro de Blob. Úsala al escribir o modificar algo en core/sesion, core/errores, core/guards o core/autorizacion, al tratar login, logout, refresh, expiración, 401, 403, 409, 423, contraseña temporal, manejo de errores de la API o control de acceso por rol.
 ---
 
 # HTTP y sesión

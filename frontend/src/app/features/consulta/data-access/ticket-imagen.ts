@@ -28,7 +28,7 @@ export class TicketImagen {
     }
     this.liberar();
     this.solicitadoDe = id;
-    this.api.ticketIngreso(id).subscribe({
+    this.api.obtenerImagenDelTicket(id).subscribe({
       next: (imagen) => {
         this.urlObjeto = URL.createObjectURL(imagen);
         this.url.set(this.urlObjeto);

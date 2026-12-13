@@ -42,3 +42,40 @@ export function separarFechaYHoraLima(iso: string): FechaYHora {
     hora: `${partes['hour']}:${partes['minute']}`,
   };
 }
+
+/**
+ * Nombres de los meses tal como se muestran en pantalla. Los usan el calendario y el selector
+ * de periodo de la consolidación. La posición 0 es enero y la 11 es diciembre.
+ * `readonly`: ninguna pantalla puede cambiar la lista por error.
+ */
+export const NOMBRES_DE_LOS_MESES: readonly string[] = [
+  'Enero',
+  'Febrero',
+  'Marzo',
+  'Abril',
+  'Mayo',
+  'Junio',
+  'Julio',
+  'Agosto',
+  'Septiembre',
+  'Octubre',
+  'Noviembre',
+  'Diciembre',
+];
+
+/** Encabezados cortos de las columnas de una semana. La semana empieza en lunes. */
+export const NOMBRES_CORTOS_DE_LOS_DIAS: readonly string[] = [
+  'Lun',
+  'Mar',
+  'Mié',
+  'Jue',
+  'Vie',
+  'Sáb',
+  'Dom',
+];
+
+/** Nombre del mes a partir de su número. Ejemplos: 1 → 'Enero'; 12 → 'Diciembre'. */
+export function obtenerNombreDelMes(mes: number): string {
+  const posicionEnLaLista = mes - 1; // la lista empieza en 0: enero está en la posición 0
+  return NOMBRES_DE_LOS_MESES[posicionEnLaLista];
+}

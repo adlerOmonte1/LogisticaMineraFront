@@ -28,9 +28,9 @@ describe('ConsultaApiService', () => {
     const api = TestBed.inject(ConsultaApiService);
     const controlador = TestBed.inject(HttpTestingController);
 
-    api.detalleIngreso(331).subscribe();
+    api.obtenerDetalleDelIngreso(331).subscribe();
     controlador.expectOne({ method: 'GET', url: '/api/v1/consulta/ingresos/331/' }).flush({});
-    api.ticketIngreso(331).subscribe();
+    api.obtenerImagenDelTicket(331).subscribe();
     const ticket = controlador.expectOne('/api/v1/consulta/ingresos/331/ticket/');
     expect(ticket.request.responseType).toBe('blob');
     ticket.flush(new Blob(['x']));
@@ -215,9 +215,12 @@ describe('DetalleIngresoPage', () => {
   let api: jasmine.SpyObj<ConsultaApiService>;
 
   beforeEach(() => {
-    api = jasmine.createSpyObj<ConsultaApiService>('ConsultaApiService', ['detalleIngreso', 'ticketIngreso']);
-    api.detalleIngreso.and.returnValue(of(crearDetalle()));
-    api.ticketIngreso.and.returnValue(of(new Blob(['imagen'], { type: 'image/jpeg' })));
+    api = jasmine.createSpyObj<ConsultaApiService>('ConsultaApiService', [
+      'obtenerDetalleDelIngreso',
+      'obtenerImagenDelTicket',
+    ]);
+    api.obtenerDetalleDelIngreso.and.returnValue(of(crearDetalle()));
+    api.obtenerImagenDelTicket.and.returnValue(of(new Blob(['imagen'], { type: 'image/jpeg' })));
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideNoopAnimations(), { provide: ConsultaApiService, useValue: api }],
     });
@@ -236,7 +239,7 @@ describe('DetalleIngresoPage', () => {
 
   it('carga el detalle una sola vez y abre en Datos por defecto', () => {
     const { raiz } = montar();
-    expect(api.detalleIngreso).toHaveBeenCalledOnceWith(331);
+    expect(api.obtenerDetalleDelIngreso).toHaveBeenCalledOnceWith(331);
     expect(raiz.querySelector('app-pestana-datos')).not.toBeNull();
     expect(raiz.querySelector('[data-prueba="codigo"]')?.textContent).toBe('ING-2026-00331');
   });
@@ -253,7 +256,7 @@ describe('DetalleIngresoPage', () => {
 
   it('la imagen se descarga solo al abrir la pestaña del ticket, y una vez', () => {
     const { fixture, raiz } = montar();
-    expect(api.ticketIngreso).not.toHaveBeenCalled();
+    expect(api.obtenerImagenDelTicket).not.toHaveBeenCalled();
 
     fixture.componentRef.setInput('pestana', 'ticket');
     estabilizar(fixture);
@@ -262,19 +265,19 @@ describe('DetalleIngresoPage', () => {
     fixture.componentRef.setInput('pestana', 'ticket');
     estabilizar(fixture);
 
-    expect(api.ticketIngreso).toHaveBeenCalledOnceWith(331);
+    expect(api.obtenerImagenDelTicket).toHaveBeenCalledOnceWith(331);
     expect(raiz.querySelector('app-visor-imagen img')?.getAttribute('src')).toMatch(/^blob:/);
   });
 
   it('si la imagen no se puede traer, lo dice y el resto del detalle sigue disponible (RNF-M07-09)', () => {
-    api.ticketIngreso.and.returnValue(throwError(() => new ErrorApi(0, 'SIN_CONEXION', 'sin red')));
+    api.obtenerImagenDelTicket.and.returnValue(throwError(() => new ErrorApi(0, 'SIN_CONEXION', 'sin red')));
     const { raiz } = montar('ticket');
     expect(raiz.textContent).toContain('No se pudo cargar la imagen');
     expect(raiz.querySelector('[data-prueba="codigo"]')).not.toBeNull();
   });
 
   it('un ingreso sin foto no pide ninguna imagen', () => {
-    api.detalleIngreso.and.returnValue(
+    api.obtenerDetalleDelIngreso.and.returnValue(
       of(
         crearDetalle({
           respaldo: { tipo: 'SIN_RESPALDO_FOTOGRAFICO', url: null, motivo: 'Ticket extraviado' },
@@ -282,11 +285,13 @@ describe('DetalleIngresoPage', () => {
       ),
     );
     montar('ticket');
-    expect(api.ticketIngreso).not.toHaveBeenCalled();
+    expect(api.obtenerImagenDelTicket).not.toHaveBeenCalled();
   });
 
   it('si el ingreso no existe, muestra el error literal y ninguna pestaña', () => {
-    api.detalleIngreso.and.returnValue(throwError(() => new ErrorApi(404, 'ERROR', 'No encontrado')));
+    api.obtenerDetalleDelIngreso.and.returnValue(
+      throwError(() => new ErrorApi(404, 'ERROR', 'No encontrado')),
+    );
     const { raiz } = montar();
     expect(raiz.querySelector('[role=alert]')?.textContent).toContain('No encontrado');
     expect(raiz.querySelector('app-pestana-datos')).toBeNull();

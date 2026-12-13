@@ -79,7 +79,9 @@ export class ListadoIngresosPage implements OnInit {
 
   protected readonly listado = crearListadoPaginado<FilaIngreso, FiltroListado>(
     (filtro, pagina) =>
-      this.api.listar(filtro, pagina).pipe(tap((respuesta) => this.resultado.set(respuesta))),
+      this.api
+        .listarIngresosConFiltros(filtro, pagina)
+        .pipe(tap((respuesta) => this.resultado.set(respuesta))),
     FILTRO_INICIAL,
   );
 
@@ -130,7 +132,7 @@ export class ListadoIngresosPage implements OnInit {
   protected exportar(): void {
     this.exportando.set(true);
     this.api
-      .exportar(this.listado.filtro())
+      .exportarIngresosEnCsv(this.listado.filtro())
       .pipe(finalize(() => this.exportando.set(false)))
       .subscribe({
         next: (archivo) => this.descarga.guardar(archivo),

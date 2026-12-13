@@ -81,7 +81,7 @@ export class ConsultaPlacaFechaPage {
   /** Aún no se buscó nada: no se muestra «sin resultados» antes de tiempo. */
   protected readonly buscado = signal(false);
   protected readonly listado = crearListadoPaginado<FilaIngreso, FiltroBusqueda>(
-    (filtro, pagina) => this.api.buscar(filtro, pagina),
+    (filtro, pagina) => this.api.buscarIngresosPorPlacaYFecha(filtro, pagina),
     BUSQUEDA_VACIA,
   );
 
@@ -126,7 +126,7 @@ export class ConsultaPlacaFechaPage {
     this.errorDetalle.set(null);
     this.cargandoDetalle.set(true);
     this.ticket.liberar();
-    this.api.detalleIngreso(fila.id).subscribe({
+    this.api.obtenerDetalleDelIngreso(fila.id).subscribe({
       next: (detalle) => {
         this.detalle.set(detalle);
         this.cargandoDetalle.set(false);

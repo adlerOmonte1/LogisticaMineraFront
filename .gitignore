@@ -6,8 +6,14 @@ dist/
 # Dependencias
 node_modules/
 
-# Entorno local
+# Entorno local (secretos y valores de cada máquina; solo se versiona el ejemplo)
 .env
+.env.*
+!.env.example
+
+# Acuerdos y ajustes personales de trabajo con Claude Code (no se versionan)
+CLAUDE.local.md
+.claude/settings.local.json
 
 # Sistema y editores
 .DS_Store

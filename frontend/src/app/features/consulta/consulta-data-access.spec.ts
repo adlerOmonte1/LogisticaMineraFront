@@ -36,28 +36,30 @@ describe('ConsultaApiService (docs/contrato-api.md §6)', () => {
   const esperar = (url: string) => controlador.expectOne((p) => p.urlWithParams === url);
 
   it('la búsqueda envía la clave `placa` aunque esté vacía: es lo que la distingue del listado', () => {
-    api.buscar({ placa: '', fecha: '2026-11-03', hasta: '' }).subscribe();
+    api.buscarIngresosPorPlacaYFecha({ placa: '', fecha: '2026-11-03', hasta: '' }).subscribe();
     esperar('/api/v1/consulta/ingresos/?placa=&fecha=2026-11-03&page=1').flush({});
   });
 
   it('la búsqueda sin ningún criterio también envía `placa`, para que el servidor responda su mensaje (CA06)', () => {
-    api.buscar({ placa: '', fecha: '', hasta: '' }).subscribe();
+    api.buscarIngresosPorPlacaYFecha({ placa: '', fecha: '', hasta: '' }).subscribe();
     esperar('/api/v1/consulta/ingresos/?placa=&page=1').flush({});
   });
 
   it('la búsqueda combina placa parcial, fecha y fecha final, sin espacios', () => {
-    api.buscar({ placa: ' V2K ', fecha: '2026-11-01', hasta: '2026-11-03' }, 2).subscribe();
+    api
+      .buscarIngresosPorPlacaYFecha({ placa: ' V2K ', fecha: '2026-11-01', hasta: '2026-11-03' }, 2)
+      .subscribe();
     esperar('/api/v1/consulta/ingresos/?placa=V2K&fecha=2026-11-01&fecha_hasta=2026-11-03&page=2').flush({});
   });
 
   it('el listado no envía `placa` ni `fecha` (sería una búsqueda) y omite los filtros vacíos', () => {
-    api.listar(LISTADO_VACIO).subscribe();
+    api.listarIngresosConFiltros(LISTADO_VACIO).subscribe();
     esperar('/api/v1/consulta/ingresos/?page=1').flush({});
   });
 
   it('el listado envía los filtros combinados (HU-M07-02 CA02)', () => {
     api
-      .listar(
+      .listarIngresosConFiltros(
         {
           fecha_desde: '2026-11-01',
           fecha_hasta: '2026-11-03',
@@ -76,7 +78,7 @@ describe('ConsultaApiService (docs/contrato-api.md §6)', () => {
 
   it('exportar pide el CSV con los mismos filtros, como Blob, y conserva el nombre del servidor (CA13)', () => {
     let archivo: ArchivoDescargado | undefined;
-    api.exportar({ ...LISTADO_VACIO, estado: 'REGISTRADO' }).subscribe((a) => (archivo = a));
+    api.exportarIngresosEnCsv({ ...LISTADO_VACIO, estado: 'REGISTRADO' }).subscribe((a) => (archivo = a));
     const peticion = esperar('/api/v1/consulta/ingresos/exportar/?estado=REGISTRADO');
     expect(peticion.request.responseType).toBe('blob');
     peticion.flush(new Blob(['a;b']), {
@@ -86,18 +88,18 @@ describe('ConsultaApiService (docs/contrato-api.md §6)', () => {
   });
 
   it('el calendario pide el mes y, si se elige, el día', () => {
-    api.calendario(2026, 11).subscribe();
+    api.obtenerCalendarioDelMes(2026, 11).subscribe();
     esperar('/api/v1/consulta/calendario/?anio=2026&mes=11').flush({});
-    api.calendario(2026, 11, 3).subscribe();
+    api.obtenerCalendarioDelMes(2026, 11, 3).subscribe();
     esperar('/api/v1/consulta/calendario/?anio=2026&mes=11&dia=3').flush({});
   });
 
   it('el inicio, el detalle y el ticket tienen su ruta; el ticket es un Blob autenticado (D-F14)', () => {
-    api.inicio().subscribe();
+    api.obtenerResumenDelInicio().subscribe();
     esperar('/api/v1/consulta/inicio/').flush({});
-    api.detalleIngreso(331).subscribe();
+    api.obtenerDetalleDelIngreso(331).subscribe();
     esperar('/api/v1/consulta/ingresos/331/').flush({});
-    api.ticketIngreso(331).subscribe();
+    api.obtenerImagenDelTicket(331).subscribe();
     const ticket = esperar('/api/v1/consulta/ingresos/331/ticket/');
     expect(ticket.request.responseType).toBe('blob');
     ticket.flush(new Blob(['x']));
@@ -122,7 +124,7 @@ describe('ConsultaApiService (docs/contrato-api.md §6)', () => {
     });
     let mensaje = '';
     TestBed.inject(ConsultaApiService)
-      .exportar(LISTADO_VACIO)
+      .exportarIngresosEnCsv(LISTADO_VACIO)
       .subscribe({ error: (e: Error) => (mensaje = e.message) });
     expect(mensaje).toBe('No hay ingresos para exportar');
   });
@@ -134,8 +136,8 @@ describe('TicketImagen', () => {
   let ticket: TicketImagen;
 
   beforeEach(() => {
-    api = jasmine.createSpyObj<ConsultaApiService>('ConsultaApiService', ['ticketIngreso']);
-    api.ticketIngreso.and.returnValue(of(new Blob(['imagen'], { type: 'image/jpeg' })));
+    api = jasmine.createSpyObj<ConsultaApiService>('ConsultaApiService', ['obtenerImagenDelTicket']);
+    api.obtenerImagenDelTicket.and.returnValue(of(new Blob(['imagen'], { type: 'image/jpeg' })));
     const destroyRef = { onDestroy: (fn: () => void) => (destruir = fn) } as unknown as DestroyRef;
     ticket = new TicketImagen(api, destroyRef);
   });
@@ -143,7 +145,7 @@ describe('TicketImagen', () => {
   it('pide la imagen una sola vez por ingreso y la entrega como URL de objeto', () => {
     ticket.cargar(331);
     ticket.cargar(331);
-    expect(api.ticketIngreso).toHaveBeenCalledOnceWith(331);
+    expect(api.obtenerImagenDelTicket).toHaveBeenCalledOnceWith(331);
     expect(ticket.url()).toMatch(/^blob:/);
     expect(ticket.fallo()).toBeFalse();
   });
@@ -154,11 +156,11 @@ describe('TicketImagen', () => {
     const primera = ticket.url();
     ticket.cargar(332);
     expect(revocar).toHaveBeenCalledWith(primera as string);
-    expect(api.ticketIngreso).toHaveBeenCalledTimes(2);
+    expect(api.obtenerImagenDelTicket).toHaveBeenCalledTimes(2);
   });
 
   it('si la imagen no se puede traer, lo marca sin lanzar nada (RNF-M07-09)', () => {
-    api.ticketIngreso.and.returnValue(throwError(() => new Error('sin red')));
+    api.obtenerImagenDelTicket.and.returnValue(throwError(() => new Error('sin red')));
     ticket.cargar(331);
     expect(ticket.fallo()).toBeTrue();
     expect(ticket.url()).toBeNull();

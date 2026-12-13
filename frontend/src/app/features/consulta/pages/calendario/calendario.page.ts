@@ -1,7 +1,16 @@
-import { ChangeDetectionStrategy, Component, OnInit, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  OnDestroy,
+  OnInit,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { Subscription } from 'rxjs';
 
 import { comoErrorApi } from '@core/errores/error-inesperado';
 import { CalendarioMes, DiaCalendario } from '@models/consulta.model';
@@ -10,33 +19,19 @@ import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.
 import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/encabezado-pagina.component';
 import { EstadoVacioComponent } from '@shared/components/estado-vacio/estado-vacio.component';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
-import { separarFechaYHoraLima } from '@shared/utils/fecha-hora';
+import {
+  NOMBRES_CORTOS_DE_LOS_DIAS,
+  obtenerNombreDelMes,
+  separarFechaYHoraLima,
+} from '@shared/utils/fecha-hora';
+import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 import { ConsultaApiService } from '../../data-access/consulta-api.service';
 import { TablaIngresosComponent } from '../../ui/tabla-ingresos/tabla-ingresos.component';
 
-const DIAS_SEMANA = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'] as const;
-
-const FORMATO_MES = new Intl.DateTimeFormat('es-PE', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-
-/** Día del mes de una fecha `AAAA-MM-DD`, sin pasar por una zona horaria. */
-export function numeroDeDia(fecha: string): number {
-  return Number(fecha.slice(8, 10));
-}
-
 /**
- * Cuántas celdas vacías van antes del día 1 con la semana empezando en lunes. Se calcula con
- * UTC para que el desfase del teléfono no mueva el día.
- */
-export function celdasPrevias(anio: number, mes: number): number {
-  const diaSemana = new Date(Date.UTC(anio, mes - 1, 1)).getUTCDay();
-  return (diaSemana + 6) % 7;
-}
-
-/**
- * Calendario de llegadas (HU-M07-03): cada día con sus ingresos y toneladas **como texto**, y los
- * días con anulados o con ingresos En proceso marcados con icono y palabra, no solo con color
- * (RNF-M07-11). Al elegir un día se lista con hora, placa, código, mineral, neto y estado; un
- * día sin llegadas muestra el mensaje del servidor.
+ * Calendario de llegadas (HU-M07-03). Muestra cada día del mes con sus ingresos y toneladas
+ * escritos como texto. Los días con ingresos En proceso o con anulados llevan icono y palabra, no
+ * solo color (RNF-M07-11). Al tocar un día, sus ingresos se listan debajo de la cuadrícula.
  */
 @Component({
   selector: 'app-calendario',
@@ -55,53 +50,126 @@ export function celdasPrevias(anio: number, mes: number): number {
   templateUrl: './calendario.page.html',
   styleUrl: './calendario.page.scss',
 })
-export class CalendarioPage implements OnInit {
-  private readonly api = inject(ConsultaApiService);
+export class CalendarioPage implements OnInit, OnDestroy {
+  private readonly consultaApi = inject(ConsultaApiService);
 
-  protected readonly diasSemana = DIAS_SEMANA;
-  protected readonly anio = signal(0);
-  protected readonly mes = signal(0);
-  protected readonly datos = signal<CalendarioMes | null>(null);
-  protected readonly diaElegido = signal<number | null>(null);
-  protected readonly cargando = signal(false);
-  protected readonly error = signal<ErrorApi | null>(null);
+  /** El pedido al servidor que todavía no respondió. Se cancela si el usuario cambia de mes antes. */
+  private pedidoEnCurso: Subscription | null = null;
 
-  protected readonly titulo = computed(() =>
-    this.anio() === 0 ? '' : FORMATO_MES.format(new Date(Date.UTC(this.anio(), this.mes() - 1, 1))),
-  );
-  protected readonly previas = computed(() => Array.from({ length: celdasPrevias(this.anio(), this.mes()) }));
-  protected readonly numeroDeDia = numeroDeDia;
+  // 1. Datos que muestra la pantalla
+
+  protected readonly nombresCortosDeLosDias = NOMBRES_CORTOS_DE_LOS_DIAS;
+  protected readonly anioMostrado = signal(0); // 2026
+  protected readonly mesMostrado = signal(0); // 1 = enero … 12 = diciembre
+  protected readonly calendarioDelMes = signal<CalendarioMes | null>(null); // lo que respondió el servidor
+  protected readonly diaSeleccionado = signal<number | null>(null); // 9 si se tocó el día 9; null si no se tocó ninguno
+  protected readonly cargandoCalendario = signal(false);
+  protected readonly errorDelServidor = signal<ErrorApi | null>(null);
+
+  // 2. Valores calculados: se vuelven a calcular solos cuando cambian el año o el mes
+
+  /** Ejemplo: año 2026 y mes 12 → «Diciembre de 2026». */
+  protected readonly tituloDelMes = computed(() => {
+    if (this.anioMostrado() === 0) {
+      return ''; // todavía no se eligió ningún mes
+    }
+    const nombreDelMes = obtenerNombreDelMes(this.mesMostrado()); // 'Diciembre'
+    return `${nombreDelMes} de ${this.anioMostrado()}`;
+  });
+
+  /**
+   * Una lista con un número por cada casilla vacía que va antes del día 1. La vista dibuja una
+   * casilla por cada número. Ejemplo: noviembre de 2026 empieza en domingo → [1, 2, 3, 4, 5, 6].
+   */
+  protected readonly casillasVaciasAntesDelDia1 = computed(() => {
+    const cantidad = contarCasillasVaciasAntesDelDia1(this.anioMostrado(), this.mesMostrado());
+    const casillas: number[] = [];
+    for (let numero = 1; numero <= cantidad; numero++) {
+      casillas.push(numero);
+    }
+    return casillas;
+  });
+
+  // 3. Al abrir y al cerrar la pantalla
 
   ngOnInit(): void {
-    this.irAlMesActual();
+    this.mostrarMesActual();
   }
 
-  protected irAlMesActual(): void {
-    const [anio, mes] = separarFechaYHoraLima(new Date().toISOString()).fecha.split('-').map(Number);
-    this.cambiarMes(anio, mes);
+  ngOnDestroy(): void {
+    this.cancelarPedidoEnCurso();
   }
 
-  protected mesAnterior(): void {
-    this.cambiarMes(this.mes() === 1 ? this.anio() - 1 : this.anio(), this.mes() === 1 ? 12 : this.mes() - 1);
+  // 4. Acciones del usuario, en el orden en que aparecen en pantalla
+
+  /** Botón «Mes actual». El mes se toma con la hora de Lima, no con la del teléfono. */
+  protected mostrarMesActual(): void {
+    const fechaDeHoy = separarFechaYHoraLima(new Date().toISOString()).fecha; // '2026-12-12'
+    const anio = Number(fechaDeHoy.slice(0, 4)); // 2026
+    const mes = Number(fechaDeHoy.slice(5, 7)); // 12
+    this.mostrarMes(anio, mes);
   }
 
-  protected mesSiguiente(): void {
-    this.cambiarMes(
-      this.mes() === 12 ? this.anio() + 1 : this.anio(),
-      this.mes() === 12 ? 1 : this.mes() + 1,
-    );
+  /** Flecha «Mes anterior». */
+  protected mostrarMesAnterior(): void {
+    let anio = this.anioMostrado();
+    let mes = this.mesMostrado() - 1;
+    if (mes === 0) {
+      // Antes de enero viene diciembre del año anterior
+      mes = 12;
+      anio = anio - 1;
+    }
+    this.mostrarMes(anio, mes);
   }
 
-  protected elegirDia(dia: DiaCalendario): void {
-    this.diaElegido.set(numeroDeDia(dia.fecha));
-    this.cargar();
+  /** Flecha «Mes siguiente». */
+  protected mostrarMesSiguiente(): void {
+    let anio = this.anioMostrado();
+    let mes = this.mesMostrado() + 1;
+    if (mes === 13) {
+      // Después de diciembre viene enero del año siguiente
+      mes = 1;
+      anio = anio + 1;
+    }
+    this.mostrarMes(anio, mes);
   }
 
-  /** «3 ingresos, 39,60 t, con anulados» para quien lee la cuadrícula con un lector de pantalla. */
-  protected descripcion(dia: DiaCalendario): string {
-    const partes = [
-      `${numeroDeDia(dia.fecha)}: ${dia.ingresos} ${dia.ingresos === 1 ? 'ingreso' : 'ingresos'}`,
-    ];
+  /** Tocar una casilla del calendario: se piden al servidor los ingresos de ese día. */
+  protected mostrarIngresosDelDia(dia: DiaCalendario): void {
+    this.diaSeleccionado.set(this.extraerNumeroDelDia(dia.fecha));
+    this.pedirCalendarioAlServidor();
+  }
+
+  // 5. Textos y preguntas que usa la vista
+
+  /** Ejemplo: '2026-12-09' → 9. Se lee del texto para que la zona horaria no cambie el día. */
+  protected extraerNumeroDelDia(fecha: string): number {
+    const textoDelDia = fecha.slice(8, 10); // '09'
+    return Number(textoDelDia); // 9
+  }
+
+  protected esElDiaSeleccionado(dia: DiaCalendario): boolean {
+    return this.diaSeleccionado() === this.extraerNumeroDelDia(dia.fecha);
+  }
+
+  /** Ejemplos: 1 → «1 ingreso»; 3 → «3 ingresos». */
+  protected escribirCantidadDeIngresos(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'ingreso', 'ingresos');
+  }
+
+  /** Ejemplos: 1 → «1 día con llegadas»; 2 → «2 días con llegadas». */
+  protected escribirCantidadDeDiasConLlegadas(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'día con llegadas', 'días con llegadas');
+  }
+
+  /**
+   * Lo que lee en voz alta un lector de pantalla al llegar a una casilla.
+   * Ejemplo: «5: 1 ingreso, 9.00 t, con anulados».
+   */
+  protected describirDiaParaLectorDePantalla(dia: DiaCalendario): string {
+    const numeroDelDia = this.extraerNumeroDelDia(dia.fecha); // 5
+    const cantidadDeIngresos = this.escribirCantidadDeIngresos(dia.ingresos); // '1 ingreso'
+    const partes = [`${numeroDelDia}: ${cantidadDeIngresos}`];
     if (dia.ingresos > 0) {
       partes.push(`${dia.toneladas} t`);
     }
@@ -114,25 +182,61 @@ export class CalendarioPage implements OnInit {
     return partes.join(', ');
   }
 
-  private cambiarMes(anio: number, mes: number): void {
-    this.anio.set(anio);
-    this.mes.set(mes);
-    this.diaElegido.set(null);
-    this.cargar();
+  // 6. Comunicación con el servidor
+
+  /** Cambia el mes que se ve, quita el día seleccionado y pide los datos del mes nuevo. */
+  private mostrarMes(anio: number, mes: number): void {
+    this.anioMostrado.set(anio);
+    this.mesMostrado.set(mes);
+    this.diaSeleccionado.set(null);
+    this.pedirCalendarioAlServidor();
   }
 
-  private cargar(): void {
-    this.cargando.set(true);
-    this.error.set(null);
-    this.api.calendario(this.anio(), this.mes(), this.diaElegido() ?? undefined).subscribe({
-      next: (datos) => {
-        this.datos.set(datos);
-        this.cargando.set(false);
-      },
-      error: (error: unknown) => {
-        this.error.set(comoErrorApi(error));
-        this.cargando.set(false);
-      },
-    });
+  /**
+   * Pide el mes que se está mostrando y, si hay un día seleccionado, también sus ingresos.
+   * Si el usuario cambia de mes antes de que responda el servidor, el pedido anterior se cancela:
+   * así nunca se muestra un mes que ya no es el elegido.
+   */
+  private pedirCalendarioAlServidor(): void {
+    this.cancelarPedidoEnCurso();
+    this.cargandoCalendario.set(true);
+    this.errorDelServidor.set(null);
+
+    this.pedidoEnCurso = this.consultaApi
+      .obtenerCalendarioDelMes(this.anioMostrado(), this.mesMostrado(), this.diaSeleccionado())
+      .subscribe({
+        next: (calendario) => {
+          this.calendarioDelMes.set(calendario);
+          this.cargandoCalendario.set(false);
+        },
+        error: (error: unknown) => {
+          this.errorDelServidor.set(comoErrorApi(error));
+          this.cargandoCalendario.set(false);
+        },
+      });
   }
+
+  private cancelarPedidoEnCurso(): void {
+    if (this.pedidoEnCurso !== null) {
+      this.pedidoEnCurso.unsubscribe();
+      this.pedidoEnCurso = null;
+    }
+  }
+}
+
+// Fórmula de apoyo: no usa Angular y tiene su propia prueba
+
+/**
+ * Cuántas casillas vacías van antes del día 1, con la semana empezando en lunes.
+ * Ejemplos: diciembre de 2026 empieza en martes → 1; noviembre de 2026 empieza en domingo → 6.
+ */
+export function contarCasillasVaciasAntesDelDia1(anio: number, mes: number): number {
+  // getUTCDay() numera los días así: 0 = domingo, 1 = lunes, …, 6 = sábado.
+  // Se usa UTC para que la zona horaria del teléfono no mueva el día.
+  const primerDiaDelMes = new Date(Date.UTC(anio, mes - 1, 1));
+  const diaDeLaSemana = primerDiaDelMes.getUTCDay();
+  if (diaDeLaSemana === 0) {
+    return 6; // el domingo es la última columna: van 6 casillas vacías antes
+  }
+  return diaDeLaSemana - 1; // lunes → 0, martes → 1, …, sábado → 5
 }

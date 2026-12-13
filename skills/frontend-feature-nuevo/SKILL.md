@@ -66,20 +66,26 @@ export interface LoteFila {
 
 ```typescript
 @Injectable({ providedIn: 'root' })
-export class LotesService {
-  private http = inject(HttpClient);
-  private base = `${environment.apiUrl}/lotes/`;
+export class LotesApiService {
+  private readonly http = inject(HttpClient);
+  private readonly urlDeLotes = `${inject(API_URL)}/lotes/`;
 
-  listar(filtros: FiltroLotes, page = 1): Observable<Pagina<LoteFila>> {
-    return this.http.get<Pagina<LoteFila>>(this.base, { params: aParams({ ...filtros, page }) });
+  /** Lotes con filtros, 25 por página. Ejemplo: `{ estado: 'EN_RECORRIDO' }`, página 1. */
+  listarLotesConFiltros(filtros: FiltroLotes, pagina = 1): Observable<Pagina<LoteFila>> {
+    return this.http.get<Pagina<LoteFila>>(this.urlDeLotes, {
+      params: crearParametros({ ...filtros, page: pagina }),
+    });
   }
-  registrarEtapa(id: number, cuerpo: RegistroEtapa): Observable<ConMensaje<Lote>> {
-    return this.http.post<ConMensaje<Lote>>(`${this.base}${id}/etapas/`, cuerpo);
+
+  /** Registra el paso del lote por una etapa; el servidor responde con su mensaje. */
+  registrarPasoPorEtapa(idLote: number, cuerpo: RegistroEtapa): Observable<ConMensaje<Lote>> {
+    return this.http.post<ConMensaje<Lote>>(`${this.urlDeLotes}${idLote}/etapas/`, cuerpo);
   }
 }
 ```
 
-Sin `eliminar()`. Un método por operación del contrato. Sin lógica de negocio: si el servidor
+Sin `eliminar()`. Un método por operación del contrato, nombrado según `codigo-legible`
+(`obtener…`, `buscar…`, `listar…`, `exportar…`, `registrar…`, `actualizar…`, `anular…`). Sin lógica de negocio: si el servidor
 devuelve `siguientes`, el servicio no los recalcula.
 
 **3. Rutas** del feature con carga diferida, y enganche con sus guards:
@@ -111,7 +117,8 @@ su lista de roles, según `docs/pantallas.md` §2.
 **5. Páginas, después `ui/`.** Primero la página que orquesta; los componentes de `ui/` se extraen
 cuando un bloque se repite o la plantilla deja de leerse de un vistazo. No por adelantado.
 
-**6. Pruebas.** El servicio con `HttpTestingController` (URL, método, cuerpo, parámetros). Los
+**6. Pruebas**, escritas como dice `codigo-legible/references/pruebas-legibles.md`. El servicio
+con `HttpTestingController` (URL, método, cuerpo, parámetros). Los
 componentes de `ui/` con lógica, con entradas y salidas. Las páginas se cubren con el guion de
 revisión de la fase.
 

@@ -56,7 +56,7 @@ Todo error llega así:
 | `{"pendientes": [...]}` y otros propios | Cierre de lote con etapas pendientes, etc. | `mensaje` ya contiene la lista; `detalles` sirve para resaltar |
 
 La skill `contexto-frontend` anterior hablaba de `detalles.campo`: **no existe**. El traductor de
-errores (`core/interceptors/error.interceptor.ts`) normaliza las cuatro formas a un único
+errores (`core/errores/errores.interceptor.ts`, con `traductor-error.ts`) normaliza las cuatro formas a un único
 `ErrorApi { codigo, mensaje, camposConError: Record<string, string>, inconsistencias, justificacionesFaltantes }`.
 
 ### 1.4 Paginación

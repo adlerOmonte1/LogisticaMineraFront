@@ -5,7 +5,7 @@
 qué orden. Esto es el **avance real**, que diverge del plan por definición.
 **Cómo se lee la revisión de cada fase:** [`bitacora-fases.md`](bitacora-fases.md).
 
-Última actualización: **2026-11-04** — FB0 a FB3 en puerta técnica, pendientes de supervisión; FB4 a FB7 construidas y recorridas contra el backend, en puerta técnica; pendientes de supervisión.
+Última actualización: **2026-12-12** — FB0 a FB7 en puerta técnica, pendientes de supervisión; rediseño según la maqueta fusionado (PR #49, D-F51); fase FR de refactor iniciada (D-F48).
 
 ---
 
@@ -31,6 +31,7 @@ qué orden. Esto es el **avance real**, que diverge del plan por definición.
 | FB5 | M06 Trazabilidad | 🟩 | Técnica pasada, con recorrido en vivo | Lotes, detalle con «Siguiente paso», composición, división, bigbags, cierre y pestaña Trazabilidad. Secado en 2 toques y ruta en 3 comprobados en teléfono **emulado**; falta teléfono real, dividir, tardíos y traslados |
 | FB6 | M07 Consulta | 🟩 | Técnica pasada, con recorrido en vivo | Inicio con avisos, consulta por placa y fecha con el ticket al lado, listado con totales y exportación, calendario y búsqueda de la cabecera. Falta cronometrar T03 en un teléfono real y recorrer lo anotado en la bitácora |
 | FB7 | M08 Consolidación | 🟩 | Técnica pasada, con recorrido en vivo | Total mensual por tipo de mineral con avisos de En proceso, anulados excluidos y «al corte», selector de periodo sin futuro y exportación XLSX; pantalla = archivo = calendario (84,80 t en noviembre). Falta cronometrar T05 y T06 en un teléfono real y ver el total cambiar tras una corrección de peso (CA05) |
+| FR | Refactor del frontend (D-F48) | 🟨 | — | 14 etapas; avance en `plan-refactor.md` §12. R0 casi terminada: el piloto ya está en `staging` (PR #51) |
 | FB8 | Estabilización | ⬜ | — | — |
 | FB9 | Despliegue | ⬜ | — | — |
 
@@ -64,9 +65,8 @@ qué orden. Esto es el **avance real**, que diverge del plan por definición.
 | `marco-listado`, `acciones-registro`, `insignia-estado`, `pestanas-ruta`, `formulario-vehiculo`, `formulario-tipo-mineral` | ✅ | FB0–FB2 |
 | `visor-imagen`, `indicador-confianza`, `marca-sin-respaldo`, `insignia-ingreso` | ✅ | FB3 |
 | `linea-eventos`, `cambios-evento` | ✅ | FB4 |
-| `recorrido-etapas` | ✅ | FB5 |
+| `tarjeta-etapa` (reemplazó a `recorrido-etapas` con el rediseño del PR #49, D-F37) | ✅ | FB5–FB6 |
 | `selector-periodo` (con límite opcional, D-F44) | ✅ | FB7 |
-| `tabla-paginada` | ⬜ | Según la fase que la necesite |
 
 ## Infraestructura del proyecto
 
@@ -77,11 +77,11 @@ qué orden. Esto es el **avance real**, que diverge del plan por definición.
 | `@angular/pwa` y service worker | ✅ Retirados | D-F07 |
 | `idb` | ✅ | Se conserva para el borrador (D-F15) |
 | Tres entornos y proxy hacia `:8000` | ✅ | — |
-| Node 20 LTS fijado | ✅ | `.nvmrc` y `engines`; el CI usa Node 20. La máquina local sigue en Node 24 |
+| Node 20 LTS fijado | ✅ | `.nvmrc` y `engines`; el CI usa Node 20 y es la referencia (D-F48). La máquina local sigue en Node 24 |
 | ESLint y Prettier | ✅ | Límites entre capas con `import/no-restricted-paths` (D-F22) |
 | Pipeline de GitHub Actions | ✅ | `frontend.yml` (formato, lint, pruebas con cobertura, build y presupuesto) y `docs.yml` |
-| Pruebas unitarias | ✅ | 526 pruebas; cobertura 94,1 % de sentencias (mínimo 80 %) |
-| Bundle inicial | ✅ | 368,7 kB (presupuesto 500 kB, D-F21); el registro, la auditoría, los lotes y la consolidación son chunks diferidos |
+| Pruebas unitarias | ✅ | 556 pruebas; cobertura 93,6 % de sentencias (mínimo 80 %), al 2026-12-12 |
+| Bundle inicial | ✅ | 371,5 kB (presupuesto 500 kB, D-F21); el registro, la auditoría, los lotes y la consolidación son chunks diferidos |
 | Esquema OpenAPI del backend completo | ⬜ | D-F09, paso 0.14 |
 
 ## Bloqueos actuales
@@ -93,7 +93,11 @@ qué orden. Esto es el **avance real**, que diverge del plan por definición.
 
 ## Próximo paso
 
-Con FB7 terminan los módulos: sigue **FB8 (estabilización)**, y en paralelo las puertas de
+**Fase FR (refactor), antes de FB8** (D-F48). El avance de sus 14 etapas se lleva en
+[`plan-refactor.md`](plan-refactor.md) §12: R0 (preparación) casi terminada: el piloto del calendario ya
+está en `staging` (PR #51).
+
+Después de FR sigue **FB8 (estabilización)**, y en paralelo las puertas de
 supervisión de FB0 a FB7 con sus guiones (`plan-implementacion.md` §6). Antes, lo que el recorrido
 contra el backend dejó sin ver (detalle en la bitácora): en un **teléfono real**, el paso de una
 etapa en tres toques o menos (FB5) y las tareas T01 a T03, T05 y T06 cronometradas; y, con las tres

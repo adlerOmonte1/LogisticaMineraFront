@@ -30,6 +30,7 @@ que la cadena `HU → módulo → rama → commit` se lea igual en los dos repos
 | FB5 | `feature/M06-trazabilidad` | `feature/M06-trazabilidad` |
 | FB6 | `feature/M07-consulta` | `feature/M07-consulta` |
 | FB7 | `feature/M08-consolidacion` | — |
+| FR | `refactor/Rn-nombre`, una por etapa (`docs/plan-refactor.md` §6) | — |
 
 ```bash
 git switch staging && git pull
@@ -46,6 +47,9 @@ tras la puerta de supervisión. Issues, etiquetas, hitos y protección de ramas:
 | Núcleo o fase sin historia | `chore(FB0): retira la PWA (D-F07)` |
 | Corrección de una observación de puerta | `fix(FB3): obs. 2 — conserva el tipo de mineral` |
 | Documentación | `docs(plan): ajusta el guion de FB5` |
+| Refactor de un módulo (fase FR) | `refactor(M07): separa plantillas y estilos en archivos propios` |
+| Refactor transversal (fase FR) | `refactor(shared): fechas y zona de la planta en un solo lugar` |
+| Falla encontrada al refactorizar | `fix(M07): cancela el pedido anterior al cambiar de mes (DEF-F012)` |
 
 Sin tildes en el mensaje. Una historia por commit cuando se pueda; una fase por PR.
 

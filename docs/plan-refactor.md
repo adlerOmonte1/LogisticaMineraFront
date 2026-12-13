@@ -30,7 +30,7 @@ frontend. Los dos son también documentos de consulta de los skills: hay una sol
     (trinquete).
   - Un recorrido con el backend real en tres anchos de pantalla en cada etapa.
 - **Cómo se trabaja:**
-  - **14 etapas (R0 a R13).** Cada una tiene su rama `refactor/Rn-…` desde `staging`, sus commits
+  - **14 etapas (R0 a R13).** Cada una tiene su rama `refactor/Rn-…`, sus commits
     separados por tipo de cambio y su PR con el CI en verde.
   - **Revisión:** tú revisas cada etapa antes de pasar a la siguiente.
   - **Tamaño:** entre 16 y 24 sesiones de trabajo.
@@ -70,7 +70,7 @@ hallazgos), pero **no** si las rutas que citan los skills existen. Por eso nadie
 
 | Tema | Estado | Qué hacer |
 |---|---|---|
-| Node | Máquina con **24.13.1**; el CI y `.nvmrc` usan **20**. `nvm` no está instalado | Instalar Node 20 (R0). Sin eso, algo puede pasar en local y fallar en el CI (RD-40) |
+| Node | Máquina con **24.13.1**; el CI y `.nvmrc` usan **20**. `nvm` no está instalado | El CI con Node 20 es la referencia. Instalar Node 20 en la máquina es opcional; si algo pasa en local y falla en el CI, manda el CI (RD-40) |
 | Backend para verificar | Se levanta con `docker compose` y PostgreSQL 16; Docker 29 está instalado y corriendo. El repositorio del backend está en la rama `feature/M08-consolidacion` | Verificar contra `main` del backend, con su commit anotado (RD-41). El `.env` local apunta a SQLite y no sirve: la auditoría necesita PostgreSQL |
 | `environment.*.ts` | Solo se usa `apiUrl`; `production` y `nombreEntorno` no los lee nadie. Los dominios son `cambiar-dominio.pe` | Los dominios reales son de FB8 y FB9. `nombreEntorno` se usa para una marca «Preproducción» o se borra (R4) |
 | Fuentes e íconos | Barlow, Barlow Semi Condensed y Material Icons se cargan desde Google Fonts | Sin internet en planta, los íconos se ven como texto (`chevron_left`). Se alojan en el proyecto (DR-2) |
@@ -143,6 +143,32 @@ hay una escala: cada componente elige su tamaño.
   ruta (D-F21).
 - Bundle inicial de 371 kB, con presupuesto de 500 kB.
 
+### 1.9 Línea base de medidas (12/12/2026, después del piloto)
+
+Es el punto de comparación de cada etapa: al cerrarla, sus columnas deben haber bajado a cero.
+
+**Global:**
+- **Pruebas:** 556 en verde.
+- **Cobertura:** 93,6 % de sentencias, 85,3 % de ramas, 90,8 % de funciones y 93,6 % de líneas.
+- **Bundle:** inicial de 371,5 kB (100,8 kB transferidos); el bloque diferido más grande es el
+  detalle del lote, con unos 109 kB.
+
+| Módulo | Archivos de código / líneas | Componentes | Con tres lenguajes | Con plantilla en línea | Tamaños de letra a mano | `effect` |
+|---|---|---|---|---|---|---|
+| `shared/` | 41 / 2 380 | 22 | 12 | 20 | 17 | 2 |
+| `core/` | 47 / 2 093 | 9 | 5 | 7 | 7 | 1 |
+| Autenticación | 14 / 724 | 10 | 2 | 5 | 5 | 1 |
+| Catálogo | 12 / 891 | 10 | 0 | 7 | 0 | 2 |
+| Auditoría | 5 / 328 | 3 | 1 | 1 | 2 | 1 |
+| Consolidación | 4 / 268 | 2 | 1 | 1 | 1 | 1 |
+| Consulta | 18 / 1 796 | 15 | 5 | 5 | 22 | 3 |
+| Trazabilidad | 21 / 4 217 | 17 | 11 | 12 | 35 | 3 |
+| Ingresos | 24 / 2 495 | 18 | 6 | 12 | 21 | 7 |
+| **Total** | **186 / 15 192** | **106** | **43** | **70** | **110** | **21** |
+
+El detalle por archivo se obtiene en cualquier momento con
+`bash skills/refactor-legible-modulo/scripts/inventario.sh <carpeta>`.
+
 ---
 
 ## 2. Principios del refactor
@@ -174,7 +200,7 @@ en la etapa R0.
 | DR-3 | Carpetas | No mover nada; mover algunas; o rehacer la estructura | **No mover** (lo decidiste antes y mover rompe historial y rutas de importación). Sí borrar las 3 carpetas vacías y agregar `src/app/LEEME.md` con el mapa de carpetas en una línea cada una |
 | DR-4 | Revisión automática de estilos | `stylelint` (3 dependencias nuevas) o un script propio en `scripts/`, como `validar_docs.py` | **Script propio**: sin dependencias y con la misma costumbre del repositorio |
 | DR-5 | Tema oscuro | Hacerlo ahora o dejarlo preparado | **Preparado, no ahora**: los colores quedan como variables y el tema oscuro sería otro bloque de variables. Hacerlo ahora duplica la verificación visual |
-| DR-6 | Evidencia visual | Capturas fuera del repositorio, o en `docs/evidencias/refactor/` | **En el repositorio**, solo pantallas clave comprimidas, antes y después: es evidencia para la tesis |
+| DR-6 | Evidencia visual | Capturas obligatorias en cada etapa, u opcionales | **Opcionales**: solo cuando el autor las pida. La verificación de cada etapa no depende de capturas |
 | DR-7 | Tiempo máximo de espera de los pedidos | Sin límite, o 30 s con aviso de conexión | **30 s** en un interceptor, con un texto de la interfaz (no del dominio). Se registra como decisión |
 | DR-8 | Propuestas anteriores en `docs/` | Conservarlas o borrarlas | ✅ **Retiradas** del repositorio (12/12), con copia fuera de él; este plan y los skills las reemplazan |
 | DR-9 | Dónde se commitea el piloto | En una rama nueva o en la actual | **Rama nueva** `refactor/R0-preparacion` desde `staging` |
@@ -323,10 +349,20 @@ El orden va de lo que todos usan a lo más delicado:
 
 ### Cómo es cada etapa por dentro
 
+**Lo previsto es una guía, no un límite.** Las etapas no reparan defectos sueltos: rehacen cada
+archivo del módulo con la plantilla del piloto. Los «archivos previstos» dicen por dónde empezar y
+qué se sabe hoy. Si para que el módulo quede bien y funcione hace falta crear, dividir o modificar
+otros archivos (incluso de otro módulo), se hace con las mismas reglas y se explica en el informe de
+la etapa.
+
 **Antes de empezar:**
-- La etapa anterior está fusionada en `staging`.
-- Se saca la rama desde `staging` actualizado.
-- Se mide la línea base: pruebas, inventario, capturas.
+- **La etapa está planificada en GitHub** (skill `gestion-github`): su issue y de 2 a 5 subtareas
+  generales en el GitHub Project. Es obligatorio.
+- La etapa anterior está **terminada**: commits hechos y rama en GitHub. No hace falta esperar a que
+  su PR se fusione.
+- La rama sale de `staging` si la anterior ya se fusionó, o de la rama anterior si su PR sigue
+  abierto; cuando se fusione, la rama nueva se pone al día con `git merge origin/staging`.
+- Se mide la línea base: pruebas e inventario.
 
 **Commits de una etapa de módulo**, en este orden. Cada uno deja las pruebas en verde y se puede
 revertir solo:
@@ -354,7 +390,7 @@ es `estilos`, `shared`, `core` o `FR` en lugar de `Mnn`.
 - Si una etapa pasa de unos 60 archivos, se parte en dos PR.
 
 **Puerta de la etapa** (definición de terminado, sección 7). Revisas, se fusiona y se marca el
-avance. **No se empieza la siguiente etapa con la anterior sin fusionar.**
+avance. La siguiente etapa puede ir avanzando mientras tanto, desde la rama anterior.
 
 ### R0 — Preparación y gobierno
 
@@ -365,14 +401,14 @@ commitear el piloto.
 |---|---|
 | 0.1 | `git fetch`, actualizar `main` local y crear `refactor/R0-preparacion` desde `origin/staging`, llevando los cambios sin commitear del piloto |
 | 0.2 | ✅ DR-1 (12/12): PR #48 cerrado sin fusionar; `v1.0.0` borrada y sus commits guardados en la etiqueta `archivo/rediseno-pr48`. Falta anotar lo que el PR #48 tenía y `main` no (D-F45 a D-F47, formato de diálogos), para R2, R8, R9 y R10 |
-| 0.3 | Node 20 en la máquina (`brew install node@20`, o `nvm`) y `npm ci` |
-| 0.4 | Backend en `main`: `docker compose up -d --build`, `migrate`, `cargar_datos_prueba`. Anotar el commit |
-| 0.5 | **Línea base visual:** capturas de cada pantalla de `pantallas.md` a 360, 768 y 1280 px, con las tres cuentas donde cambie la vista |
-| 0.6 | **Línea base de medidas:** inventario de cada módulo, cantidad de pruebas, cobertura y tamaños del build |
-| 0.7 | Registrar en `docs/decisiones.md` las decisiones aprobadas (desde D-F48) y la fase FR en `plan-implementacion.md` (entre FB7 y FB8) |
-| 0.8 | Corregir las rutas desactualizadas (1.2) en `decisiones.md`, `pantallas.md` y `contrato-api.md` |
-| 0.9 | Agregar `refactor/…` a `CONTRIBUTING.md` y `flujo-github.md`; actualizar `estado-modulos.md` |
-| 0.10 | GitHub: hito FR, etiqueta `refactor`, un issue por etapa |
+| 0.3 | *Opcional:* Node 20 en la máquina. El CI usa Node 20 y es la referencia |
+| 0.4 | *Opcional:* backend con `docker compose` para los recorridos de las etapas que tocan pantallas |
+| 0.5 | *Opcional:* capturas de línea base, solo si el autor las quiere (DR-6) |
+| 0.6 | ✅ Línea base de medidas (sección 1.9) |
+| 0.7 | ✅ Decisiones D-F48 a D-F51 en `decisiones.md` y fase FR en `plan-implementacion.md` |
+| 0.8 | ✅ Rutas corregidas en `decisiones.md` (notas de actualización), `pantallas.md` y `contrato-api.md` |
+| 0.9 | ✅ Ramas `refactor/…` en `CONTRIBUTING.md` y `flujo-github.md`; `estado-modulos.md` al día |
+| 0.10 | GitHub: hito «FR · Refactor del frontend», etiqueta `refactor` e issue de la fase, con el skill `gestion-github`. Las tareas de cada etapa se crean al empezarla |
 | 0.11 | ✅ DR-8: propuestas superadas retiradas de `docs/` |
 
 **Archivos previstos:**
@@ -382,7 +418,6 @@ commitear el piloto.
 - **Herramientas de Claude:** `skills/`, `CLAUDE.md` y `.gitignore` (`CLAUDE.local.md` queda fuera de Git).
 - **Código del piloto:** el calendario, `consulta-api.service.ts`, `shared/utils/textos.ts`,
   `fecha-hora.ts`, `selector-periodo` y las 5 pantallas y 6 archivos de prueba que usan el servicio.
-- **Evidencias:** `docs/evidencias/refactor/antes/`.
 
 **Commits:**
 1. `docs(FR): plan del refactor y guia del calendario`
@@ -391,12 +426,12 @@ commitear el piloto.
 4. `refactor(M07): nombres descriptivos en el servicio de consulta`
 5. `docs(FR): rutas corregidas en decisiones, pantallas y contrato`
 6. `docs(FR): fase FR, ramas refactor y estado de modulos`
-7. `docs(FR): linea base visual y de medidas`
+7. `docs(FR): linea base de medidas`
 
 **Sale cuando:**
 - El PR #48 está resuelto.
-- Node 20 y el backend en `main` están funcionando.
-- Las líneas bases están guardadas.
+- La línea base de medidas está guardada.
+- Las decisiones están registradas y los documentos corregidos.
 - `validar_docs.py` da 0 hallazgos.
 
 ### R1 — Guardas automáticas
@@ -629,8 +664,8 @@ registro) y RD-39 (validaciones).
       `actualizar` o `anular`.
 - [ ] Cada pedido usa uno de los tres patrones de la sección 4.3.
 - [ ] Cada falla corregida tiene su incidencia `DEF-Fnnn`, su commit `fix(…)` y su prueba.
-- [ ] Recorrido con el backend en `main` (commit anotado), las tres cuentas y 360, 768 y 1280 px.
-      Capturas comparadas con la línea base y con la maqueta.
+- [ ] Si la etapa tocó pantallas y el backend está disponible: recorrido con las tres cuentas a 360,
+      768 y 1280 px, comparado con la maqueta. Si no, anotado como pendiente en el informe.
 - [ ] Revisadas las secciones del Anexo A que tocan la etapa.
 - [ ] Documentos al día: `pantallas.md`, `decisiones.md`, el catálogo de lo compartido y el estado.
 - [ ] PR con el informe; revisado por ti.
@@ -667,7 +702,7 @@ criterio de la tesis.
 
 ## 9. Verificación
 
-**Automática, en cada commit**, desde `frontend/` con Node 20:
+**Automática, en cada commit**, desde `frontend/` (el CI usa Node 20):
 
 ```bash
 npm run format:check && npx ng lint && npm run test:ci
@@ -682,7 +717,7 @@ python3 scripts/validar_estilos.py
 bash skills/refactor-legible-modulo/scripts/inventario.sh features/<modulo>
 ```
 
-**Recorrido guiado, en cada etapa:**
+**Recorrido guiado, en las etapas que tocan pantallas y cuando el backend está disponible:**
 
 1. Backend en `main`: `docker compose up -d`, `flush` y `cargar_datos_prueba` (RD-43).
 2. `npm start` y el navegador integrado: las pantallas de la etapa con cada cuenta.
@@ -694,7 +729,7 @@ bash skills/refactor-legible-modulo/scripts/inventario.sh features/<modulo>
    - Información que no depende solo del color y mensajes del servidor literales.
    - Las acciones por rol correctas.
    - Se ve como la maqueta.
-5. Capturas en `docs/evidencias/refactor/<etapa>/`, comparadas con la línea base.
+5. Capturas solo si el autor las pide (DR-6).
 
 En R11, R12 y R13 se agrega un teléfono real, como exige el plan para FB3 y FB8.
 
@@ -723,7 +758,7 @@ En R11, R12 y R13 se agrega un teléfono real, como exige el plan para FB3 y FB8
 | Etapa | Estado | Pruebas | PR |
 |---|---|---|---|
 | Piloto (dentro de R0) | Código listo, sin commitear | 556 | — |
-| R0 Preparación | DR-1 ejecutada; resto pendiente de tus decisiones | | |
+| R0 Preparación | Piloto en `staging` (#51); documentos y decisiones listos, falta su PR de cierre y el hito en GitHub | 556 | #51 |
 | R1 Guardas | Pendiente | | |
 | R2 Estilos globales | Pendiente | | |
 | R3 Compartido | Pendiente | | |

@@ -1,6 +1,6 @@
 ---
 name: frontend-registro-ticket
-description: Implementa el registro de un ingreso de mineral en el frontend — captura del ticket con la cámara, reducción de la imagen con canvas, registro sin foto con motivo, borrador firmado del servidor, pantalla de revisión única con campos reconocidos y su confianza, hora propuesta, inconsistencias V1 a V5 y su justificación, alta del vehículo y del tipo de mineral en panel, confirmación, destare y conservación del borrador en IndexedDB ante pérdida de conexión. Úsala al tocar features/ingresos, core/services/borrador-registro, la captura o la revisión, y cuando se mencione ticket, foto, cámara, reconocimiento, confianza, borrador, sin foto, destare, sin conexión o pérdida de señal.
+description: Implementa el registro de un ingreso de mineral en el frontend — captura del ticket con la cámara, reducción de la imagen con canvas, registro sin foto con motivo, borrador firmado del servidor, pantalla de revisión única con campos reconocidos y su confianza, hora propuesta, inconsistencias V1 a V5 y su justificación, alta del vehículo y del tipo de mineral en panel, confirmación, destare y conservación del borrador en IndexedDB ante pérdida de conexión. Úsala al tocar features/ingresos (incluido data-access/borrador-local.service.ts), la captura o la revisión, y cuando se mencione ticket, foto, cámara, reconocimiento, confianza, borrador, sin foto, destare, sin conexión o pérdida de señal.
 ---
 
 # Registro del ingreso desde el ticket (FB3)
@@ -44,7 +44,7 @@ Una ruta (`/ingresos/registrar`), una página con tres pasos en un `signal<'capt
 
 ## Paso 2 · Revisión — una sola pantalla
 
-Imagen ampliable al lado (o arriba en teléfono) con `visor-imagen-protegida` sobre el `Blob` local.
+Imagen ampliable al lado (o arriba en teléfono) con `visor-imagen` sobre el `Blob` local.
 
 | Elemento | Origen | Regla |
 |---|---|---|

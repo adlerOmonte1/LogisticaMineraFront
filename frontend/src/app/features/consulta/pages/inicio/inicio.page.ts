@@ -74,7 +74,7 @@ export class InicioPage implements OnInit {
 
   ngOnInit(): void {
     this.cargando.set(true);
-    this.api.inicio().subscribe({
+    this.api.obtenerResumenDelInicio().subscribe({
       next: (dia) => {
         this.dia.set(dia);
         this.cargando.set(false);

@@ -61,7 +61,7 @@ frontend. Los dos son también documentos de consulta de los skills: hay una sol
 | `docs/contrato-api.md` | `core/interceptors/error.interceptor.ts` (es `core/errores/errores.interceptor.ts`) |
 | `docs/estado-modulos.md` | Última actualización el 4/11: no registra el rediseño fusionado el 10/12, ni el piloto, ni la fase FR |
 | `CONTRIBUTING.md` y `docs/flujo-github.md` | No contemplan ramas `refactor/…` ni una fase de refactor |
-| `docs/propuesta-*.md`, `evaluacion-propuesta-refactor.md`, `estructura-carpetas.md`, `plan-refactor-legible.md` | Propuestas superadas por este plan y por los skills (decisión DR-8) |
+| Propuestas anteriores (`propuesta-*.md`, evaluación, estructura de carpetas) | ✅ Retiradas el 12/12 (DR-8): este plan y los skills las reemplazan. Copia en `respaldo-propuestas-refactor/`, fuera del repositorio |
 
 `scripts/validar_docs.py` revisa enlaces y conceptos del alcance anterior (26 documentos, 0
 hallazgos), pero **no** si las rutas que citan los skills existen. Por eso nadie notó lo de arriba.
@@ -176,7 +176,7 @@ en la etapa R0.
 | DR-5 | Tema oscuro | Hacerlo ahora o dejarlo preparado | **Preparado, no ahora**: los colores quedan como variables y el tema oscuro sería otro bloque de variables. Hacerlo ahora duplica la verificación visual |
 | DR-6 | Evidencia visual | Capturas fuera del repositorio, o en `docs/evidencias/refactor/` | **En el repositorio**, solo pantallas clave comprimidas, antes y después: es evidencia para la tesis |
 | DR-7 | Tiempo máximo de espera de los pedidos | Sin límite, o 30 s con aviso de conexión | **30 s** en un interceptor, con un texto de la interfaz (no del dominio). Se registra como decisión |
-| DR-8 | Propuestas anteriores en `docs/` | Conservarlas o borrarlas | **Borrarlas**: este plan y los skills las reemplazan. Dos son tuyas (`propuesta-refactor.md`, `estructura-carpetas.md`): confírmame que se pueden borrar |
+| DR-8 | Propuestas anteriores en `docs/` | Conservarlas o borrarlas | ✅ **Retiradas** del repositorio (12/12), con copia fuera de él; este plan y los skills las reemplazan |
 | DR-9 | Dónde se commitea el piloto | En una rama nueva o en la actual | **Rama nueva** `refactor/R0-preparacion` desde `staging` |
 | DR-10 | Pruebas de las pantallas | Un archivo por feature (hoy `consulta-pantallas.spec.ts` tiene 774 líneas y 4 pantallas) o uno por pantalla junto a ella | **Uno por pantalla** (`calendario.page.spec.ts`), al refactorizar cada módulo: cada archivo de prueba corresponde a un archivo de código |
 | DR-11 | Campos de formulario | Dos sistemas (`mat-form-field` y `.entrada`) o uno | **Material en formularios y diálogos**, y `.entrada` solo en la barra de filtros, que es como lo dibuja la maqueta |
@@ -373,7 +373,7 @@ commitear el piloto.
 | 0.8 | Corregir las rutas desactualizadas (1.2) en `decisiones.md`, `pantallas.md` y `contrato-api.md` |
 | 0.9 | Agregar `refactor/…` a `CONTRIBUTING.md` y `flujo-github.md`; actualizar `estado-modulos.md` |
 | 0.10 | GitHub: hito FR, etiqueta `refactor`, un issue por etapa |
-| 0.11 | DR-8: borrar las propuestas superadas |
+| 0.11 | ✅ DR-8: propuestas superadas retiradas de `docs/` |
 
 **Archivos previstos:**
 - **Documentos:** `docs/plan-refactor.md`, `docs/como-funciona-el-calendario.md`, `decisiones.md`,

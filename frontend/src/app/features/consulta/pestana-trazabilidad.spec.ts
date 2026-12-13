@@ -176,10 +176,10 @@ describe('Pestaña Trazabilidad del ingreso (HU-M06-03, HU-M07-01 CA10 y CA11)',
     it('es una pestaña más, con los datos que ya trae el detalle, sin otra llamada', () => {
       TestBed.resetTestingModule();
       const api = jasmine.createSpyObj<ConsultaApiService>('ConsultaApiService', [
-        'detalleIngreso',
-        'ticketIngreso',
+        'obtenerDetalleDelIngreso',
+        'obtenerImagenDelTicket',
       ]);
-      api.detalleIngreso.and.returnValue(of(crearDetalle({ trazabilidad: crearTrazabilidad() })));
+      api.obtenerDetalleDelIngreso.and.returnValue(of(crearDetalle({ trazabilidad: crearTrazabilidad() })));
       TestBed.configureTestingModule({
         providers: [
           provideRouter([]),
@@ -198,7 +198,7 @@ describe('Pestaña Trazabilidad del ingreso (HU-M06-03, HU-M07-01 CA10 y CA11)',
         'Trazabilidad',
       );
       expect(raiz.querySelector('app-pestana-trazabilidad')).not.toBeNull();
-      expect(api.detalleIngreso).toHaveBeenCalledOnceWith(331);
+      expect(api.obtenerDetalleDelIngreso).toHaveBeenCalledOnceWith(331);
     });
   });
 });

@@ -5,21 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 
 import { Periodo } from '@models/consolidacion.model';
-
-const NOMBRES_MES = [
-  'Enero',
-  'Febrero',
-  'Marzo',
-  'Abril',
-  'Mayo',
-  'Junio',
-  'Julio',
-  'Agosto',
-  'Septiembre',
-  'Octubre',
-  'Noviembre',
-  'Diciembre',
-] as const;
+import { NOMBRES_DE_LOS_MESES } from '@shared/utils/fecha-hora';
 
 /** Años que ofrece el selector hacia atrás desde el límite (o desde el periodo elegido). */
 const ANIOS_ATRAS = 5;
@@ -118,7 +104,7 @@ export class SelectorPeriodoComponent {
   protected readonly meses = computed(() => {
     const limite = this.limite();
     const tope = limite && this.periodo().anio === limite.anio ? limite.mes : 12;
-    return NOMBRES_MES.slice(0, tope).map((nombre, i) => ({ mes: i + 1, nombre }));
+    return NOMBRES_DE_LOS_MESES.slice(0, tope).map((nombre, i) => ({ mes: i + 1, nombre }));
   });
 
   protected readonly anios = computed(() => {

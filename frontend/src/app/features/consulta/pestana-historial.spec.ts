@@ -56,10 +56,10 @@ describe('Pestaña Historial del ingreso (HU-M09-02, HU-M07-02 CA12)', () => {
     beforeEach(() => {
       TestBed.resetTestingModule();
       api = jasmine.createSpyObj<ConsultaApiService>('ConsultaApiService', [
-        'detalleIngreso',
-        'ticketIngreso',
+        'obtenerDetalleDelIngreso',
+        'obtenerImagenDelTicket',
       ]);
-      api.detalleIngreso.and.returnValue(
+      api.obtenerDetalleDelIngreso.and.returnValue(
         of(crearDetalle({ historial: [crearEvento(), crearEventoCorreccion()] })),
       );
       TestBed.configureTestingModule({
@@ -85,7 +85,7 @@ describe('Pestaña Historial del ingreso (HU-M09-02, HU-M07-02 CA12)', () => {
       expect(raiz.querySelector('[data-prueba="pestana-historial"]')?.textContent).toContain('Historial');
       expect(raiz.querySelector('app-pestana-historial')).not.toBeNull();
       expect(raiz.querySelectorAll('[data-prueba="evento"]').length).toBe(2);
-      expect(api.detalleIngreso).toHaveBeenCalledOnceWith(331);
+      expect(api.obtenerDetalleDelIngreso).toHaveBeenCalledOnceWith(331);
     });
 
     it('las demás pestañas no dibujan el historial', () => {

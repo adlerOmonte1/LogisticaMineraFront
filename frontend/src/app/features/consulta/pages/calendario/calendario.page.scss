@@ -7,11 +7,6 @@
 .navegacion__mes {
   margin: 0;
   font-size: 1.2rem;
-
-  // Solo la primera letra en mayúscula: «Noviembre de 2026».
-  &::first-letter {
-    text-transform: uppercase;
-  }
 }
 
 .resumen {

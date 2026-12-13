@@ -98,7 +98,7 @@ export class DetalleIngresoPage {
     this.cargando.set(true);
     this.error.set(null);
     this.detalle.set(null);
-    this.api.detalleIngreso(id).subscribe({
+    this.api.obtenerDetalleDelIngreso(id).subscribe({
       next: (detalle) => {
         this.detalle.set(detalle);
         this.cargando.set(false);

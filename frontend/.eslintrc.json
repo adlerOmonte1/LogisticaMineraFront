@@ -194,6 +194,231 @@
         "plugin:@angular-eslint/template/accessibility"
       ],
       "rules": {}
+    },
+    {
+      "files": [
+        "*.ts"
+      ],
+      "rules": {
+        "id-denylist": [
+          "warn",
+          "cargar",
+          "datos",
+          "data",
+          "info",
+          "item",
+          "res",
+          "resp",
+          "aux",
+          "temp",
+          "base",
+          "api",
+          "procesar",
+          "manejar"
+        ],
+        "id-length": [
+          "warn",
+          {
+            "min": 2,
+            "properties": "never",
+            "exceptions": [
+              "_"
+            ]
+          }
+        ],
+        "no-nested-ternary": "warn",
+        "no-restricted-properties": [
+          "warn",
+          {
+            "property": "reduce",
+            "message": "Escribe la f\u00f3rmula como receta: un for y un paso por l\u00ednea (Regla 5 de codigo-legible)."
+          },
+          {
+            "property": "flatMap",
+            "message": "Escribe la f\u00f3rmula como receta: un for y un paso por l\u00ednea (Regla 5 de codigo-legible)."
+          }
+        ],
+        "@angular-eslint/component-max-inline-declarations": [
+          "warn",
+          {
+            "template": 0,
+            "styles": 0,
+            "animations": 0
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "*.ts"
+      ],
+      "excludedFiles": [
+        "*.spec.ts"
+      ],
+      "rules": {
+        "max-lines": [
+          "warn",
+          {
+            "max": 250,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ],
+        "max-lines-per-function": [
+          "warn",
+          {
+            "max": 40,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/app/shared/**/*.ts"
+      ],
+      "excludedFiles": [
+        "*.spec.ts"
+      ],
+      "rules": {
+        "@typescript-eslint/no-restricted-imports": [
+          "warn",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@core/*"
+                ],
+                "message": "shared/ no depende de core/ (secci\u00f3n 4.4 del plan de refactor)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/app/features/*/ui/**/*.ts"
+      ],
+      "excludedFiles": [
+        "*.spec.ts"
+      ],
+      "rules": {
+        "no-restricted-syntax": [
+          "warn",
+          {
+            "selector": "CallExpression[callee.name='inject'][arguments.0.name='Router']",
+            "message": "Un componente de ui/ solo muestra: no navega. La p\u00e1gina recibe el clic con output() y navega."
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "*.html"
+      ],
+      "rules": {
+        "@angular-eslint/template/conditional-complexity": [
+          "warn",
+          {
+            "maxComplexity": 2
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/app/features/consulta/pages/calendario/**/*.ts",
+        "src/app/features/consulta/data-access/consulta-api.service.ts",
+        "src/app/shared/utils/textos.ts",
+        "src/app/shared/utils/fecha-hora.ts"
+      ],
+      "rules": {
+        "id-denylist": [
+          "error",
+          "cargar",
+          "datos",
+          "data",
+          "info",
+          "item",
+          "res",
+          "resp",
+          "aux",
+          "temp",
+          "base",
+          "api",
+          "procesar",
+          "manejar"
+        ],
+        "id-length": [
+          "error",
+          {
+            "min": 2,
+            "properties": "never",
+            "exceptions": [
+              "_"
+            ]
+          }
+        ],
+        "no-nested-ternary": "error",
+        "no-restricted-properties": [
+          "error",
+          {
+            "property": "reduce",
+            "message": "Escribe la f\u00f3rmula como receta: un for y un paso por l\u00ednea (Regla 5 de codigo-legible)."
+          },
+          {
+            "property": "flatMap",
+            "message": "Escribe la f\u00f3rmula como receta: un for y un paso por l\u00ednea (Regla 5 de codigo-legible)."
+          }
+        ],
+        "@angular-eslint/component-max-inline-declarations": [
+          "error",
+          {
+            "template": 0,
+            "styles": 0,
+            "animations": 0
+          }
+        ],
+        "max-lines": [
+          "error",
+          {
+            "max": 250,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ],
+        "max-lines-per-function": [
+          "error",
+          {
+            "max": 40,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/app/shared/utils/textos.ts",
+        "src/app/shared/utils/fecha-hora.ts"
+      ],
+      "rules": {
+        "@typescript-eslint/no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@core/*"
+                ],
+                "message": "shared/ no depende de core/ (secci\u00f3n 4.4 del plan de refactor)."
+              }
+            ]
+          }
+        ]
+      }
     }
   ]
 }

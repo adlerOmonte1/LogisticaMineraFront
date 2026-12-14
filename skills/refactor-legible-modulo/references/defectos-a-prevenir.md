@@ -94,7 +94,7 @@ prueba automática lo ve.
 
 | ID | Qué puede fallar | Cómo pasaría | Prevención | Se detecta con |
 |---|---|---|---|---|
-| RD-40 | Pasa en local y falla en el CI | Node 24 en la máquina y Node 20 en el CI (`.nvmrc`) | Node 20 en la máquina (etapa R0) | CI |
+| RD-40 | Pasa en local y falla en el CI | Node 24 en la máquina y Node 20 en el CI (`.nvmrc`) | El CI es la referencia: no se fusiona con el CI en rojo. Node 20 en la máquina es opcional | CI |
 | RD-41 | El recorrido se hace contra otro contrato | El backend local está en otra rama (hoy `feature/M08-consolidacion`) | Backend en `main` o `staging`, con su commit anotado | Recorrido |
 | RD-42 | Falla el build de preproducción | Cambio en `environments/` o en `fileReplacements` | No tocar los entornos sin decisión | `npx ng build --configuration preproduction` (CI) |
 | RD-43 | Un recorrido no se puede repetir | La base del backend quedó con datos de otra prueba | `flush` y `cargar_datos_prueba` antes de cada recorrido | Recorrido |

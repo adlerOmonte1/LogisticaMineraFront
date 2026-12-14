@@ -150,7 +150,8 @@ Espejo de las fases del backend: FB*n* es la Parte B de F*n*.
 | **FB5** | M06: lotes, etapas, división, bigbags, cierre, pestaña Trazabilidad | HU-M06-01 a 05 | — | FB3 |
 | **FB6** | M07: inicio, avisos, cabecera, listado y exportación, consulta por placa y fecha, calendario | HU-M07-01 a 04 | HU-M07-01 CA03 | FB4, FB5 |
 | **FB7** | M08: consolidación y exportación | HU-M08-01 y 02 | — | FB6 |
-| **FB8** | Estabilización: regresión, T01–T06, accesibilidad, rendimiento, preproducción | Todas | Todos reconfirmados | FB7 |
+| **FR** | Refactor del frontend con la plantilla del piloto: archivos separados, estilos globales, nombres, pedidos sin carreras, vistas (D-F48). Plan propio: [`plan-refactor.md`](plan-refactor.md) | — | Ninguno nuevo: se conservan todos | FB7 |
+| **FB8** | Estabilización: regresión, T01–T06, accesibilidad, rendimiento, preproducción | Todas | Todos reconfirmados | FR |
 | **FB9** | Despliegue para la presentación | — | — | FB8 |
 
 FB4 y FB5 no dependen entre sí; pueden ordenarse según convenga, pero se revisan por separado.
@@ -172,6 +173,7 @@ cuentan desde la aprobación de este plan.
 | 7–8 | FB5 | Trazabilidad |
 | 9 | FB6 | Consulta, inicio y avisos |
 | 10 | FB7 | Consolidación |
+| Entre FB7 y FB8 | FR | Refactor en 14 etapas, con su propio avance en `plan-refactor.md` §12 |
 | 11 | FB8 | Sistema congelado con el backend |
 | Después | FB9 | En el alojamiento de la presentación |
 

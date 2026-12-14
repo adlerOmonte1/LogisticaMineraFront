@@ -1,5 +1,6 @@
 # Coherencia de la documentación propia del frontend: enlaces internos y conceptos del
-# alcance anterior de la tesis que no deben volver (salidas, existencias, cola offline...).
+# alcance anterior de la tesis que no deben volver (salidas, existencias, cola offline...) y rutas
+# de archivos citadas en CLAUDE.md y en los skills que ya no existen.
 name: Documentacion
 
 on:
@@ -9,6 +10,7 @@ on:
       - "skills/**"
       - "README.md"
       - "CONTRIBUTING.md"
+      - "CLAUDE.md"
       - "scripts/validar_docs.py"
       - ".github/workflows/docs.yml"
   push:
@@ -18,6 +20,7 @@ on:
       - "skills/**"
       - "README.md"
       - "CONTRIBUTING.md"
+      - "CLAUDE.md"
       - "scripts/validar_docs.py"
       - ".github/workflows/docs.yml"
 
@@ -40,5 +43,5 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Enlaces y conceptos del alcance anterior
+      - name: Enlaces, rutas citadas y conceptos del alcance anterior
         run: python3 scripts/validar_docs.py

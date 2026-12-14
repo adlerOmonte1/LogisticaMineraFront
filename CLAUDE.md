@@ -49,5 +49,5 @@ mineral*. Se trabaja en español.
 
 Desde `frontend/` (el CI usa Node 20 y es la referencia): `npm run format:check`, `npx ng lint`, `npm run test:ci` y los
 builds de producción y preproducción, todo en verde, y la cantidad de pruebas nunca baja. Desde la
-raíz: `python3 scripts/validar_docs.py`. Ramas `refactor/Rn-…` desde `staging`, o desde la rama de la etapa anterior si su PR sigue abierto. No se hace commit,
+raíz: `python3 scripts/validar_docs.py` y `python3 scripts/validar_estilos.py`. Ramas `refactor/Rn-…` desde `staging`, o desde la rama de la etapa anterior si su PR sigue abierto. No se hace commit,
 push ni PR sin que el autor lo pida.

@@ -78,8 +78,8 @@ módulo (`M07`) o `estilos`, `shared`, `core` o `FR`.
 | 4 | `refactor(Mnn): formulas como receta y logica compartida` | Se acaban `reduce`, ternarios anidados y letras sueltas; se usa lo de `shared/` | RD-08 a RD-12 |
 | 5 | `fix(Mnn): <falla> (DEF-Fnnn)` | Un commit por falla, con la prueba que la habría detectado. Aquí van las carreras (patrones de la Regla 6) | RD-14 a RD-20 |
 | 6 | `refactor(Mnn): vistas alineadas con la maqueta y responsivas` | Lo que pida la comparación con la maqueta en los tres anchos | RD-29 a RD-34 |
-| 7 | `test(Mnn): pruebas legibles y por pantalla` | `references/pruebas-legibles.md` de `codigo-legible`; un `.spec.ts` por pantalla (DR-10) | RD-48 |
-| 8 | `chore(Mnn): activa las reglas del refactor en el modulo` | Las carpetas del módulo entran en la lista del trinquete de `.eslintrc.json` (desde R1) | — |
+| 7 | `test(Mnn): pruebas legibles y por pantalla` | `codigo-legible/references/pruebas-legibles.md`; un `.spec.ts` por pantalla (DR-10) | RD-48 |
+| 8 | `chore(Mnn): activa las reglas del refactor en el modulo` | Las carpetas del módulo entran en `files` del override de `.eslintrc.json` que activa `id-denylist` como `error` (esa lista también la lee `validar_estilos.py`), y `maxWarnings` de `angular.json` baja al número de avisos que queda | — |
 | 9 | `docs(Mnn): pantallas, decisiones, catalogo y estado` | `pantallas.md`, `decisiones.md` (desde D-F48), el catálogo y la tabla de avance del plan | RD-47 |
 
 Un tipo que no aplica a la etapa se salta. Corre las pruebas después de cada commit; un error se

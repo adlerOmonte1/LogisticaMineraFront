@@ -303,7 +303,7 @@ Se instalan en R1, antes de tocar módulos.
 | `id-denylist`: `cargar`, `datos`, `data`, `info`, `item`, `res`, `resp`, `aux`, `temp`, `base`, `api`, `procesar`, `manejar` | ESLint (ya instalado) | Nombres que no dicen nada |
 | `id-length` con mínimo 2 (`_` permitido) | ESLint | Letras sueltas |
 | `no-nested-ternary` | ESLint | Ternarios anidados |
-| `no-restricted-syntax` para `reduce` y `flatMap` | ESLint | Fórmulas cifradas |
+| `no-restricted-properties` para `reduce` y `flatMap` | ESLint | Fórmulas cifradas |
 | `max-lines` 250 y `max-lines-per-function` 40 | ESLint | Archivos y funciones que hacen demasiado |
 | `@angular-eslint/component-max-inline-declarations` (0 líneas) | angular-eslint (ya instalado) | Tres lenguajes en un archivo |
 | `@angular-eslint/template/conditional-complexity` | angular-eslint | Lógica en la plantilla |
@@ -317,6 +317,19 @@ Se instalan en R1, antes de tocar módulos.
 lista de carpetas refactorizadas dentro de `.eslintrc.json`. `validar_estilos.py` lee esa misma
 lista, así hay una sola fuente. Cada etapa agrega sus carpetas a la lista en su último commit. En
 R13 la lista desaparece y todo pasa a ser error.
+
+**Cómo quedó en R1** (para quien abra `.eslintrc.json` por primera vez):
+- La lista es el override cuyas reglas activan `id-denylist` como `error`. Cada etapa agrega sus
+  carpetas a su `files`.
+- **Tope de avisos:** `maxWarnings` en `angular.json` vale lo que dejó la última etapa (929 al cerrar
+  R1). Un PR que suma avisos falla el CI; cada etapa baja el tope al número que deja.
+- `shared` no importa de `core` se vigila con `@typescript-eslint/no-restricted-imports`, aparte de
+  `import/no-restricted-paths`, para no mezclar el aviso con los errores que ya existían.
+- Los tamaños de letra, los radios y los `@media` con píxeles de `validar_estilos.py` se cuentan
+  como deuda y empiezan a bloquear cuando R2 crea los tokens y los mixins
+  (`LOS_TOKENS_DE_R2_EXISTEN`). Hoy el calendario del piloto tiene 6 tamaños de letra, 1 radio y
+  1 `@media` por pasar a tokens.
+- `validar_docs.py` revisa también las rutas de archivo citadas en `CLAUDE.md` y en los skills.
 
 ---
 
@@ -759,7 +772,7 @@ En R11, R12 y R13 se agrega un teléfono real, como exige el plan para FB3 y FB8
 |---|---|---|---|
 | Piloto (dentro de R0) | Código listo, sin commitear | 556 | — |
 | R0 Preparación | Piloto en `staging` (#51); documentos y decisiones listos, falta su PR de cierre y el hito en GitHub | 556 | #51 |
-| R1 Guardas | Pendiente | | |
+| R1 Guardas | Reglas en aviso (929, tope en `angular.json`) y en error en el calendario del piloto; `validar_estilos.py`, `validar_docs.py` ampliado y CI listos. Falta su PR | 556 | — |
 | R2 Estilos globales | Pendiente | | |
 | R3 Compartido | Pendiente | | |
 | R4 Núcleo | Pendiente | | |

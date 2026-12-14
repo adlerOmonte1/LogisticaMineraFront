@@ -41,10 +41,13 @@ mineral*. Se trabaja en español.
 - Los acuerdos personales del autor sobre commits están en `CLAUDE.local.md` (local, no se versiona).
   Si existe, se siguen.
 - Nunca `git add .` ni `git add -A`: siempre rutas explícitas.
+- **Antes de empezar cada fase o etapa, se planifican sus tareas en GitHub** con el skill
+  `gestion-github` (hito, issue de la etapa y subtareas en el GitHub Project). Es obligatorio. Claude
+  da los comandos y el autor los ejecuta.
 
 ## Verificación
 
-Con Node 20 y desde `frontend/`: `npm run format:check`, `npx ng lint`, `npm run test:ci` y los
+Desde `frontend/` (el CI usa Node 20 y es la referencia): `npm run format:check`, `npx ng lint`, `npm run test:ci` y los
 builds de producción y preproducción, todo en verde, y la cantidad de pruebas nunca baja. Desde la
-raíz: `python3 scripts/validar_docs.py`. Ramas `refactor/Rn-…` desde `staging`. No se hace commit,
+raíz: `python3 scripts/validar_docs.py` y `python3 scripts/validar_estilos.py`. Ramas `refactor/Rn-…` desde `staging`, o desde la rama de la etapa anterior si su PR sigue abierto. No se hace commit,
 push ni PR sin que el autor lo pida.

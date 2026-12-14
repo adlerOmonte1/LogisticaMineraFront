@@ -1,16 +1,21 @@
-# Calidad del frontend: formato, lint (incluidos los límites entre capas y features),
-# pruebas unitarias con cobertura mínima y build de producción con su presupuesto de tamaño.
+# Calidad del frontend: formato, lint (incluidos los límites entre capas y features y el tope de
+# avisos del refactor), estilos, pruebas unitarias con cobertura mínima y build de producción con su
+# presupuesto de tamaño. Al final deja en el resumen del PR la deuda del refactor, sin bloquear.
 name: Frontend
 
 on:
   pull_request:
     paths:
       - "frontend/**"
+      - "scripts/validar_estilos.py"
+      - "skills/refactor-legible-modulo/scripts/**"
       - ".github/workflows/frontend.yml"
   push:
     branches: [main, staging]
     paths:
       - "frontend/**"
+      - "scripts/validar_estilos.py"
+      - "skills/refactor-legible-modulo/scripts/**"
       - ".github/workflows/frontend.yml"
 
 permissions:
@@ -45,8 +50,14 @@ jobs:
       - name: Formato (Prettier)
         run: npm run format:check
 
-      - name: Lint (ESLint, capas y límites entre features)
+      # Los avisos del refactor tienen un tope (maxWarnings en angular.json): un PR no puede sumar
+      # deuda. Cada etapa baja ese tope al número que deja. Las carpetas ya refactorizadas dan error.
+      - name: Lint (ESLint, capas, límites entre features y reglas del refactor)
         run: npm run lint
+
+      - name: Estilos de las carpetas refactorizadas
+        working-directory: .
+        run: python3 scripts/validar_estilos.py
 
       # Karma con ChromeHeadless; falla si la cobertura baja de los mínimos de karma.conf.js.
       - name: Pruebas unitarias con cobertura
@@ -74,3 +85,23 @@ jobs:
 
       - name: Build de preproducción
         run: npx ng build --configuration preproduction
+
+      # Solo informa: deja en el resumen del PR cuánta deuda queda y en qué módulos.
+      - name: Resumen del refactor (no bloquea)
+        if: always()
+        working-directory: .
+        run: |
+          {
+            echo "### Refactor: deuda que queda"
+            echo '```'
+            python3 scripts/validar_estilos.py --deuda || true
+            echo '```'
+            for carpeta in core shared features/auth features/catalogo features/consulta features/trazabilidad features/ingresos features/consolidacion features/auditoria; do
+              echo "<details><summary>Inventario de $carpeta</summary>"
+              echo
+              echo '```'
+              bash skills/refactor-legible-modulo/scripts/inventario.sh "$carpeta" || true
+              echo '```'
+              echo "</details>"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

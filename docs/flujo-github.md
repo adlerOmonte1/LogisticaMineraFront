@@ -11,6 +11,8 @@ mismas etiquetas, mismos issues por historia, ramas `feature/…` → `staging` 
 main        Fase aprobada por el supervisor. Se etiqueta FBn-aprobada
 staging     Integración: aquí se fusiona cada fase y corre el CI completo
 feature/Mnn-nombre        Una rama por fase, con el nombre de la rama del backend (tabla en CONTRIBUTING §2)
+refactor/Rn-nombre        Una etapa del refactor (fase FR, docs/plan-refactor.md). Sale de staging, o de la
+                          rama de la etapa anterior si su PR sigue abierto
 chore/…  docs/…  fix/…    Cambios fuera de una fase
 ```
 
@@ -34,6 +36,10 @@ chore/…  docs/…  fix/…    Cambios fuera de una fase
 - Los issues de FB0 a FB3 llevan `registro-retroactivo`: se crearon después del trabajo.
 
 ## 3. Ciclo de una fase
+
+Las tareas se planifican **antes** de empezar, con el skill `gestion-github` y su script
+`skills/gestion-github/scripts/tarea.sh`, que crea el issue, lo agrega al proyecto y llena sus campos
+(Status, Módulo, Puntos, Inicio, Fin).
 
 1. Hito FBn con sus issues de historia.
 2. `git switch staging && git switch -c feature/M09-auditoria` (el nombre de la tabla de CONTRIBUTING §2).

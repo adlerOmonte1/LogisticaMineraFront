@@ -36,7 +36,12 @@ export interface FechaYHora {
  * la zona de la planta y no en la del teléfono (D-F17).
  */
 export function separarFechaYHoraLima(iso: string): FechaYHora {
-  const partes = Object.fromEntries(PARTES_LIMA.formatToParts(new Date(iso)).map((p) => [p.type, p.value]));
+  // formatToParts devuelve una lista como [{type: 'year', value: '2026'}, {type: 'month', value: '12'}, …].
+  // Se pasa a un diccionario: partes['year'] → '2026', partes['month'] → '12'.
+  const partes: Record<string, string> = {};
+  for (const parte of PARTES_LIMA.formatToParts(new Date(iso))) {
+    partes[parte.type] = parte.value;
+  }
   return {
     fecha: `${partes['year']}-${partes['month']}-${partes['day']}`,
     hora: `${partes['hour']}:${partes['minute']}`,

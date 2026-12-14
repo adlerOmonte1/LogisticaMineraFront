@@ -18,6 +18,10 @@ Una infraestructura de estado global sin un caso real que la necesite es peor qu
 
 **Se revisa si:** aparece un estado que de verdad cruza tres o más features (por ejemplo, un contador de notificaciones global visible en toda la app). Hasta entonces, un signal en `core/services/` para ese caso puntual basta; no justifica una librería.
 
+**Actualización (2026-12-12):** `core/services/` nunca se usó; los servicios del núcleo viven en una
+carpeta por tema (`core/sesion/`, `core/consulta/`, `core/notificacion/`…). Un estado global nuevo iría
+en la carpeta de su tema.
+
 ## D-F02. Refresh token en `localStorage`, access token en memoria
 
 **Fecha:** 2026-09
@@ -185,6 +189,11 @@ La imagen solo se entrega con sesión (RNF-M03-11, RNF-M07-05) y un `<img src>` 
 (`responseType: 'blob'`), la muestra con `URL.createObjectURL` y revoca la URL al destruirse. Lo
 mismo para las descargas del listado y del consolidado, cuyo error llega como JSON dentro del `Blob`
 y se traduce al cuerpo uniforme.
+
+**Actualización (2026-12-12):** la pieza quedó dividida en dos. `TicketImagen`
+(`features/consulta/data-access/ticket-imagen.ts`) descarga el `Blob` con sesión y crea y revoca la
+URL; `shared/components/visor-imagen` solo la muestra y la amplía. El nombre `visor-imagen-protegida`
+ya no existe.
 
 Descartado: un token en la URL de la imagen (queda en historiales y registros del servidor) o pedir
 al backend una ruta pública firmada (contradice RNF-M03-11 tal como está escrito).
@@ -531,6 +540,11 @@ detalle del lote tiene su propio `recorrido-lote` en `features/trazabilidad/ui/`
 `shared/components/recorrido-etapas/` lo usa únicamente la pestaña (en `shared/` porque la
 pestaña es de `consulta` y un feature no importa de otro).
 
+**Actualización (2026-12-12):** con el rediseño según la maqueta (PR #49), `recorrido-etapas` dejó
+de existir. La pestaña (`features/consulta/ui/pestana-trazabilidad`) y el detalle del lote
+(`features/trazabilidad/ui/flujo-lote`) dibujan cada etapa con `shared/components/tarjeta-etapa`. La
+regla de esta decisión sigue: la pestaña usa el dato del detalle y no consume el segundo endpoint.
+
 ## D-F38. Todo `<form (ngSubmit)>` lleva `[formGroup]`
 
 **Fecha:** 2026-11-03 · **Fase:** FB5
@@ -639,3 +653,96 @@ consolidación **no** debe ofrecerlos (CA04). Se decide:
   mes en curso.
 - El cliente no suma ni redondea: la tabla y el total son los del servidor, con las mismas columnas
   y en el mismo orden que el XLSX, para comparar fila por fila (HU-M08-02 CA03).
+
+## D-F48. Fase FR: refactor del frontend con la plantilla del piloto, antes de FB8
+
+**Fecha:** 2026-12-12 · **Fase:** FR · Plan: [`plan-refactor.md`](plan-refactor.md) · Skills `codigo-legible` y `refactor-legible-modulo`
+
+FB0 a FB7 dejaron el sistema funcionando (556 pruebas, 93,6 % de cobertura), pero con un código
+difícil de leer y de mantener:
+- 43 componentes con TypeScript, HTML y CSS en un solo archivo.
+- Estilos con 29 tamaños de letra, 39 colores y 10 puntos de corte, en lugar de los de la maqueta.
+- Fechas, horas y textos repetidos entre módulos, y 7 pantallas con carrera entre pedidos.
+
+Se decide una fase propia, FR, entre FB7 y FB8, que rehace cada archivo con la plantilla del piloto
+del calendario (M07). No es una reparación de defectos sueltos.
+
+- **14 etapas, R0 a R13**, de lo compartido a lo más delicado (Ingresos al final). El detalle está en
+  el plan.
+- **Ramas** `refactor/Rn-…`. Una etapa empieza cuando la anterior está terminada (commits y rama en
+  GitHub), sin esperar a que se fusione su PR: sale de la rama anterior y se pone al día con
+  `staging` después.
+- **Lo previsto es una guía.** Si una etapa necesita tocar otros archivos para quedar bien, los toca y
+  lo explica en su informe.
+- **No se mueven carpetas** entre `core/`, `shared/`, `models/` y `features/`. Solo se borran las
+  vacías.
+- **Guardas automáticas**: reglas de lint y un validador de estilos propio, sin dependencias nuevas,
+  activados por carpeta a medida que avanza el refactor.
+- **Las capturas de pantalla son opcionales.** La verificación de cada etapa son las pruebas, el
+  lint, los validadores, los builds y, cuando el backend está disponible, un recorrido.
+- Las propuestas que precedieron al plan se retiraron de `docs/`.
+- El tiempo máximo de espera de los pedidos (30 s) se registrará en su etapa (R4).
+
+**Si se revierte:** cada módulo seguiría con su propia forma de nombrar, de pedir datos y de dar
+estilos, y la regresión de FB8 se haría sobre un código que después habría que volver a abrir.
+
+## D-F49. Código: archivos separados, nombres descriptivos y tres formas de traer datos
+
+**Fecha:** 2026-12-12 · **Fase:** FR · Reglas completas en el skill `codigo-legible`
+
+- **Archivos:** cada componente vive en `.ts`, `.html` y `.scss` (este último solo si tiene estilos
+  propios). No se usan `template:` ni `styles:` dentro del `.ts`.
+- **Nombres:** dicen qué hacen (`pedirCalendarioAlServidor`, `esElDiaSeleccionado`). Los servicios
+  usan `obtener…`, `buscar…`, `listar…`, `exportar…`, `registrar…`, `actualizar…` o `anular…`. Los
+  modelos no se renombran: son espejo del servidor.
+- **Fórmulas como receta**, con `for` e `if` y un ejemplo de valores; la vista no calcula.
+- **Tres formas de traer datos, y todas cancelan el pedido anterior:**
+  - `PedidoAlServidor` para un pedido simple.
+  - `ngOnChanges` para los datos que dependen de una entrada de ruta.
+  - `crearListadoPaginado` para los listados.
+- **Lo universal va a `shared/`**: fechas, horas, plurales y formatos, con un catálogo de lo
+  compartido.
+- **Pruebas por pantalla**, junto a ella (`calendario.page.spec.ts`), con nombres que se leen como
+  frases.
+
+**Si se revierte:** volverían las carreras entre pedidos y la lógica copiada, y cada archivo habría
+que leerlo entero para saber qué hace.
+
+## D-F50. Estilos y fuentes globales con los tokens de la maqueta
+
+**Fecha:** 2026-12-12 · **Fase:** FR (etapa R2) · Amplía D-F18
+
+- **Un sistema visual en `src/styles/`**, sacado de la maqueta: colores, escala de letra (base
+  14 px), espacios, radios, sombras y tres puntos de corte (760, 1100 y 1180 px) como mixins.
+- **Los componentes no escriben** tamaños de letra, colores, radios, fuentes ni `@media` con
+  píxeles: usan los tokens y las clases globales.
+- **Barlow, Barlow Semi Condensed y los íconos se alojan en el proyecto**, en vez de cargarlos de
+  Google Fonts: en planta la señal es mala y sin internet los íconos se verían como texto.
+- **Tema oscuro:** queda preparado (los colores como variables), pero no se implementa ahora.
+- **Un sistema de campos por contexto:** Material en formularios y diálogos; la entrada nativa
+  `.entrada` solo en la barra de filtros, como la dibuja la maqueta.
+
+**Si se revierte:** cada pantalla seguiría eligiendo su tamaño y su color, y un ajuste visual
+global habría que hacerlo archivo por archivo.
+
+## D-F51. La línea del rediseño es `main` (PR #49); el PR #48 se cerró y `v1.0.0` espera a FB8
+
+**Fecha:** 2026-12-12 · **Fase:** FR (etapa R0)
+
+El rediseño según la maqueta se hizo dos veces:
+- **PR #48** (`feature/M06-rediseno-trazabilidad`, 6/11), con D-F45, D-F46 y D-F47. Nunca se fusionó.
+- **PR #49** (`feature/M06-maqueta-filtros`, 10/12), fusionado en `staging` y en `main`.
+
+Además, la etiqueta `v1.0.0` apuntaba al PR #48. Se decide:
+
+- **`main` es la línea canónica.** El PR #48 se cerró sin fusionar, y sus commits quedan en la
+  etiqueta `archivo/rediseno-pr48`.
+- **`v1.0.0` se borró.** Se crea en FB8 sobre `main`, el mismo día que el backend congele (paso 8.8
+  del plan).
+- **Los números D-F45 a D-F47 quedan usados** por esa rama y no se reasignan. Lo que tenía y `main`
+  no tiene se evalúa en su etapa:
+  - El formato de diálogos de hoja y de alerta (D-F47: `cabecera-dialogo` y `_dialogos.scss`), en R2
+    y R10.
+  - Las piezas `ficha`, `cifra`, `segmentos` y `aviso-franja`, que en `main` ya tienen su
+    equivalente (insignias, `cifra-inicio`, `control-segmentado` y la clase `.banda`), en R2 y R8.
+

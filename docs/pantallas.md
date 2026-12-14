@@ -185,25 +185,33 @@ filtrada: es el enlace de la pestaña Historial. Ruta y pestañas: `rutas-admini
 |---|---|
 | El registro reutiliza el formulario de vehículo y de tipo de mineral | Formularios en `shared/components/` (solo `input()`/`output()`); la página del registro llama a su propio `data-access/` para el `POST` |
 | El detalle (consulta) ofrece corregir, revertir y anular (ingresos) | Navegación a `/ingresos/:id/corregir`, `/revertir` o `/anular`; al terminar, vuelve a `/consulta/ingresos/:id` |
-| El detalle muestra la trazabilidad (trazabilidad) | El dato viene en el detalle de M07; el componente de recorrido vive en `shared/components/recorrido-etapas/` |
+| El detalle muestra la trazabilidad (trazabilidad) | El dato viene en el detalle de M07; cada etapa se dibuja con `shared/components/tarjeta-etapa`, la misma que usa el detalle del lote (D-F37) |
 | El inicio y los avisos enlazan a lotes, destares, consolidación | Por URL (`enlace` del servidor), nunca por import |
 
-## 6. Componentes compartidos previstos (`shared/components/`)
+## 6. Componentes compartidos (`shared/components/`)
+
+Lista al 2026-12-12. La tabla de lo previsto en FB0 cambió al construir: `tabla-paginada` es
+`marco-listado` con `crearListadoPaginado`, `visor-imagen-protegida` se dividió en `TicketImagen` y
+`visor-imagen` (D-F14), y `recorrido-etapas` pasó a `tarjeta-etapa` (D-F37). El catálogo completo,
+con lo que ofrece cada pieza, está en `skills/codigo-legible/references/catalogo-compartido.md`.
 
 | Componente | Lo usan |
 |---|---|
-| `tabla-paginada` (sobre `mat-table` + `mat-paginator` con el sobre de §1.4 del contrato) | Todas las listas |
+| `marco-listado` (con `crearListadoPaginado` de `shared/listados/`) | Los listados paginados |
+| `barra-filtros` y `control-segmentado` | Filtros de los listados, como en la maqueta |
+| `encabezado-pagina` | Título y acciones de cada pantalla |
 | `estado-vacio` | Listas sin resultados (con el `mensaje` del servidor) |
-| `insignia-estado` | `EN_PROCESO`, `REGISTRADO`, `ANULADO`, `ABIERTO`, `EN_RECORRIDO`, `CERRADO`, activo/inactivo |
+| `aviso-error` | Mensaje general de un rechazo del servidor, literal |
+| `insignia-estado` e `insignia-ingreso` | Estados con ícono y texto, nunca solo color |
 | `marca-sin-respaldo` | Toda lista y detalle de ingresos (RNF-M03-16) |
-| `visor-imagen-protegida` | Ticket en la revisión, en el detalle y en la consulta; carga por blob y amplía (HU-M07-01 CA03) |
-| `campo-confianza` | Revisión del registro y pestaña Reconocimiento |
-| `aviso-inconsistencia` + `caja-justificacion` | Revisión, corrección, destare |
-| `formulario-vehiculo`, `formulario-tipo-mineral` | Catálogo y registro |
-| `recorrido-etapas` | Pestaña Trazabilidad del ingreso (el detalle del lote usa su propio `recorrido-lote`, D-F37) |
-| `linea-eventos` | Pestaña Historial |
-| `cambios-evento` (antes y después por campo) | `linea-eventos` y el diálogo de detalle de la auditoría |
-| `confirmacion` (diálogo con motivo opcional u obligatorio) | Bajas, anulación, reversión, cierre |
+| `visor-imagen` (con `TicketImagen` de `consulta/data-access`) | Ticket en la revisión del registro y en la consulta (HU-M07-01 CA03) |
+| `indicador-confianza` | Revisión del registro y pestaña Reconocimiento |
+| `formulario-vehiculo` y `formulario-tipo-mineral` | Catálogo y alta desde el registro |
+| `tarjeta-etapa` | Pestaña Trazabilidad del ingreso y detalle del lote |
+| `linea-eventos` y `cambios-evento` | Pestaña Historial y diálogo de la auditoría |
+| `dialogo-confirmacion` | Bajas, anulación, reversión, cierre |
 | `selector-periodo` | Consolidación (el calendario conserva su navegación propia, D-F44) |
+| `pestanas-ruta` | Pestañas del detalle del ingreso |
+| `acciones-registro` | Acciones adicionales de un registro (restablecer clave, modificar tara) |
 
 Ninguno inyecta servicios. Se crean cuando la segunda pantalla los necesita, no antes.

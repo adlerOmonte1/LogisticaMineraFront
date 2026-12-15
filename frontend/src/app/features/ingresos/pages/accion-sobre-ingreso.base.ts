@@ -42,7 +42,7 @@ export abstract class PaginaAccionSobreIngreso {
   /** El servidor aceptó la acción: su mensaje es el aviso y se vuelve al detalle. */
   protected terminar(respuesta: ConMensaje<Ingreso>): void {
     if (respuesta.mensaje) {
-      this.notificacion.exito(respuesta.mensaje);
+      this.notificacion.mostrarExito(respuesta.mensaje);
     }
     this.volverAlDetalle();
   }

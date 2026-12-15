@@ -22,7 +22,7 @@ describe('Pestaña Historial del ingreso (HU-M09-02, HU-M07-02 CA12)', () => {
   function montarPestana(rol: Rol): HTMLElement {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideNoopAnimations()] });
-    TestBed.inject(SesionService).iniciar(crearRespuestaLogin(rol));
+    TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin(rol));
     const fixture = TestBed.createComponent(PestanaHistorialComponent);
     fixture.componentRef.setInput('eventos', [crearEvento(), crearEventoCorreccion()]);
     fixture.componentRef.setInput('codigo', 'ING-2026-00331');
@@ -69,7 +69,7 @@ describe('Pestaña Historial del ingreso (HU-M09-02, HU-M07-02 CA12)', () => {
           { provide: ConsultaApiService, useValue: api },
         ],
       });
-      TestBed.inject(SesionService).iniciar(crearRespuestaLogin('SUPERVISOR'));
+      TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin('SUPERVISOR'));
     });
 
     function abrir(pestana: string) {

@@ -48,9 +48,11 @@ describe('RegistroIngresoStore', () => {
     local.leer.and.resolveTo(null);
     local.guardar.and.resolveTo();
     local.descartar.and.resolveTo();
-    tipos = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', ['listarVigentes']);
-    tipos.listarVigentes.and.returnValue(of([mineral]));
-    vehiculos = jasmine.createSpyObj<VehiculosApiService>('VehiculosApiService', ['listar']);
+    tipos = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
+      'listarTodosLosVigentes',
+    ]);
+    tipos.listarTodosLosVigentes.and.returnValue(of([mineral]));
+    vehiculos = jasmine.createSpyObj<VehiculosApiService>('VehiculosApiService', ['listarPorPagina']);
     TestBed.configureTestingModule({
       providers: [
         RegistroIngresoStore,
@@ -60,7 +62,7 @@ describe('RegistroIngresoStore', () => {
         { provide: VehiculosApiService, useValue: vehiculos },
       ],
     });
-    TestBed.inject(SesionService).iniciar(crearRespuestaLogin('SUPERVISOR', { id: 7 }));
+    TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin('SUPERVISOR', { id: 7 }));
     store = TestBed.inject(RegistroIngresoStore);
   });
 
@@ -84,7 +86,7 @@ describe('RegistroIngresoStore', () => {
     });
 
     it('si el catálogo falla, informa y no rompe el registro', async () => {
-      tipos.listarVigentes.and.returnValue(
+      tipos.listarTodosLosVigentes.and.returnValue(
         throwError(() => new ErrorApi(500, 'ERROR_DEL_SERVIDOR', 'falla')),
       );
       await store.iniciar();
@@ -343,30 +345,32 @@ describe('RegistroIngresoStore', () => {
     it('la placa reconocida no se vuelve a preguntar: ya la respondió el servidor', fakeAsync(() => {
       store.placaEscrita(' v2k-841 ');
       tick(400);
-      expect(vehiculos.listar).not.toHaveBeenCalled();
+      expect(vehiculos.listarPorPagina).not.toHaveBeenCalled();
       expect(store.consultaVehiculo()?.vehiculo?.id).toBe(1);
     }));
 
     it('otra placa se busca en el catálogo, incluidos los vehículos de baja', fakeAsync(() => {
-      vehiculos.listar.and.returnValue(of(paginaDe([crearVehiculo({ placa: 'ABC-123', activo: false })])));
+      vehiculos.listarPorPagina.and.returnValue(
+        of(paginaDe([crearVehiculo({ placa: 'ABC-123', activo: false })])),
+      );
       store.placaEscrita('abc-123');
       tick(400);
-      expect(vehiculos.listar).toHaveBeenCalledWith({ placa: 'ABC-123', incluir_inactivos: true });
+      expect(vehiculos.listarPorPagina).toHaveBeenCalledWith({ placa: 'ABC-123', incluir_inactivos: true });
       expect(store.consultaVehiculo()?.vehiculo?.activo).toBeFalse();
     }));
 
     it('espera a que se termine de escribir y solo consulta la última placa', fakeAsync(() => {
-      vehiculos.listar.and.returnValue(of(paginaDe([])));
+      vehiculos.listarPorPagina.and.returnValue(of(paginaDe([])));
       store.placaEscrita('A');
       store.placaEscrita('AB');
       store.placaEscrita('ABC-999');
       tick(400);
-      expect(vehiculos.listar).toHaveBeenCalledTimes(1);
+      expect(vehiculos.listarPorPagina).toHaveBeenCalledTimes(1);
       expect(store.consultaVehiculo()).toEqual({ placa: 'ABC-999', vehiculo: null });
     }));
 
     it('una falla del catálogo no se confunde con «no está registrada»', fakeAsync(() => {
-      vehiculos.listar.and.returnValue(throwError(() => new Error('red')));
+      vehiculos.listarPorPagina.and.returnValue(throwError(() => new Error('red')));
       store.placaEscrita('QQQ-999');
       tick(400);
       expect(store.consultaVehiculo()).toEqual({ placa: 'QQQ-999', vehiculo: null, fallo: true });
@@ -375,7 +379,7 @@ describe('RegistroIngresoStore', () => {
     it('una placa vacía no consulta', fakeAsync(() => {
       store.placaEscrita('');
       tick(400);
-      expect(vehiculos.listar).not.toHaveBeenCalled();
+      expect(vehiculos.listarPorPagina).not.toHaveBeenCalled();
       expect(store.consultaVehiculo()).toEqual({ placa: '', vehiculo: null });
     }));
 
@@ -385,7 +389,7 @@ describe('RegistroIngresoStore', () => {
       expect(store.consultaVehiculo()?.vehiculo).toBe(nuevo);
 
       store.placaEscrita('OTRA-111');
-      vehiculos.listar.and.returnValue(of(paginaDe([])));
+      vehiculos.listarPorPagina.and.returnValue(of(paginaDe([])));
       tick(400);
       store.placaEscrita('zz3-901');
       tick(400);
@@ -397,7 +401,7 @@ describe('RegistroIngresoStore', () => {
   describe('catálogo y reinicio', () => {
     it('un tipo de mineral nuevo recarga la lista para ofrecerlo', () => {
       const otro: TipoMineral = { ...mineral, id: 9, codigo: 'Z9', nombre: 'Nuevo' };
-      tipos.listarVigentes.and.returnValue(of([mineral, otro]));
+      tipos.listarTodosLosVigentes.and.returnValue(of([mineral, otro]));
       store.tipoMineralCreado();
       expect(store.tiposMineral()).toEqual([mineral, otro]);
     });
@@ -434,7 +438,7 @@ describe('RegistroIngresoStore', () => {
     });
 
     it('sin sesión no guarda nada en el dispositivo', async () => {
-      TestBed.inject(SesionService).finalizar();
+      TestBed.inject(SesionService).olvidarSesion();
       api.iniciarBorrador.and.returnValue(of(crearBorrador()));
       await store.capturar(imagen);
       expect(local.guardar).not.toHaveBeenCalled();

@@ -94,7 +94,7 @@ export class CerrarLotePage {
     const { destino, observacion } = this.formulario.getRawValue();
     const nombreDestino = this.destinos().find((d) => d.codigo === destino)?.nombre;
     this.dialogos
-      .confirmar({
+      .pedirConfirmacion({
         titulo: `¿Cerrar ${lote.nombre}?`,
         mensaje: nombreDestino
           ? `El lote queda cerrado con destino «${nombreDestino}» y ya no admite cambios.`
@@ -108,7 +108,7 @@ export class CerrarLotePage {
           this.api.cerrar(lote.id, { destino, observacion: observacion.trim() }),
           (respuesta) => {
             if (respuesta.mensaje) {
-              this.notificacion.exito(respuesta.mensaje);
+              this.notificacion.mostrarExito(respuesta.mensaje);
             }
             void this.router.navigate(['/lotes', lote.id]);
           },

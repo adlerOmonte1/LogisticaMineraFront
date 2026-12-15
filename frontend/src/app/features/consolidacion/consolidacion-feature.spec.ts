@@ -149,11 +149,11 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
   function pagina(entradas: Record<string, unknown> = {}) {
     api = jasmine.createSpyObj<ConsolidacionApiService>('ConsolidacionApiService', ['mensual', 'exportar']);
     api.mensual.and.returnValue(of(crearConsolidado()));
-    descarga = jasmine.createSpyObj<DescargaService>('DescargaService', ['guardar']);
+    descarga = jasmine.createSpyObj<DescargaService>('DescargaService', ['guardarEnElEquipo']);
     notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
-      'exito',
-      'error',
-      'rechazo',
+      'mostrarExito',
+      'mostrarError',
+      'mostrarRechazo',
     ]);
     return montar(
       ConsolidacionPage,
@@ -252,7 +252,7 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
     api.exportar.and.returnValue(of(archivo));
     raiz.querySelector<HTMLButtonElement>('[data-prueba="exportar"]')?.click();
     expect(api.exportar).toHaveBeenCalledOnceWith({ anio: 2026, mes: 10 });
-    expect(descarga.guardar).toHaveBeenCalledOnceWith(archivo);
+    expect(descarga.guardarEnElEquipo).toHaveBeenCalledOnceWith(archivo);
   });
 
   it('exportar un mes vacío avisa con el mensaje del servidor, leído del Blob (HU-M08-02 CA02)', () => {
@@ -260,8 +260,8 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
     const rechazo = new ErrorApi(400, 'SIN_INGRESOS', 'No hay ingresos registrados para el periodo indicado');
     api.exportar.and.returnValue(throwError(() => rechazo));
     raiz.querySelector<HTMLButtonElement>('[data-prueba="exportar"]')?.click();
-    expect(notificacion.rechazo).toHaveBeenCalledOnceWith(rechazo);
-    expect(descarga.guardar).not.toHaveBeenCalled();
+    expect(notificacion.mostrarRechazo).toHaveBeenCalledOnceWith(rechazo);
+    expect(descarga.guardarEnElEquipo).not.toHaveBeenCalled();
   });
 });
 

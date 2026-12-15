@@ -109,6 +109,8 @@ export class AuditoriaPage {
   }
 
   protected verDetalle(evento: Evento): void {
-    this.dialogos.abrir<DialogoEventoComponent, Evento, void>(DialogoEventoComponent, evento).subscribe();
+    this.dialogos
+      .abrirDialogo<DialogoEventoComponent, Evento, void>(DialogoEventoComponent, evento)
+      .subscribe();
   }
 }

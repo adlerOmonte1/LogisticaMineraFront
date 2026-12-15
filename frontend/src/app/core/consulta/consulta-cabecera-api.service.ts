@@ -13,16 +13,21 @@ import { API_URL } from '../http/api-url.token';
 @Injectable({ providedIn: 'root' })
 export class ConsultaCabeceraApiService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${inject(API_URL)}/consulta/`;
+  /** '/api/v1/consulta/' */
+  private readonly direccionDeLaConsulta = `${inject(API_URL)}/consulta/`;
 
-  /** Código completo o dígitos finales → el ingreso; cualquier otro texto → una placa. */
-  buscar(texto: string): Observable<ResultadoCabecera> {
-    return this.http.get<ResultadoCabecera>(`${this.base}cabecera/`, {
+  /**
+   * Quien decide qué es el texto es el servidor (HU-M07-02 CA16 y CA17):
+   * '00012' o 'ING-2027-00012' → `{ tipo: 'INGRESO', id: 12, … }`; 'ABC-123' → `{ tipo: 'PLACA', … }`.
+   */
+  buscarIngresoOPlacaPorTexto(texto: string): Observable<ResultadoCabecera> {
+    return this.http.get<ResultadoCabecera>(`${this.direccionDeLaConsulta}cabecera/`, {
       params: new HttpParams().set('q', texto),
     });
   }
 
-  avisos(): Observable<RespuestaAvisos> {
-    return this.http.get<RespuestaAvisos>(`${this.base}avisos/`);
+  /** Lo pendiente del rol de la sesión, calculado por el servidor al pedirlo (HU-M07-04). */
+  obtenerAvisosPendientes(): Observable<RespuestaAvisos> {
+    return this.http.get<RespuestaAvisos>(`${this.direccionDeLaConsulta}avisos/`);
   }
 }

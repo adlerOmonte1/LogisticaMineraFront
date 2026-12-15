@@ -11,55 +11,77 @@ export const RUTA_CAMBIO_CLAVE = '/cuenta/clave';
 export const RUTA_PRINCIPAL = '/inicio';
 
 /**
+ * A dónde va el usuario recién autenticado: a cambiar la contraseña temporal si la tiene
+ * (HU-M01-01 CA09); si no, al inicio (CA01).
+ * Ejemplo: `true` → '/cuenta/clave'; `false` → '/inicio'.
+ */
+export function elegirRutaDeEntrada(debeCambiarClave: boolean): string {
+  if (debeCambiarClave) {
+    return RUTA_CAMBIO_CLAVE;
+  }
+  return RUTA_PRINCIPAL;
+}
+
+/**
  * Fachada del ciclo de vida de la sesión: iniciar, cerrar y expirar. Une la API y el estado,
  * y guarda el motivo del último cierre para que la pantalla de inicio de sesión lo muestre.
  */
 @Injectable({ providedIn: 'root' })
 export class AutenticacionService {
-  private readonly api = inject(SesionApiService);
+  private readonly sesionApi = inject(SesionApiService);
   private readonly sesion = inject(SesionService);
   private readonly router = inject(Router);
-  private readonly motivo = signal<string | null>(null);
+  private readonly motivoDelUltimoCierre = signal<string | null>(null);
 
   /** Mensaje literal del servidor que explica por qué terminó la sesión anterior. */
-  readonly motivoCierre = this.motivo.asReadonly();
+  readonly motivoCierre = this.motivoDelUltimoCierre.asReadonly();
 
   iniciarSesion(credenciales: Credenciales): Observable<UsuarioSesion> {
-    return this.api.iniciar(credenciales).pipe(
+    return this.sesionApi.obtenerSesionConCredenciales(credenciales).pipe(
       tap((respuesta) => {
-        this.motivo.set(null);
-        this.sesion.iniciar(respuesta);
+        this.motivoDelUltimoCierre.set(null);
+        this.sesion.guardarSesionIniciada(respuesta);
       }),
-      map(({ usuario }) => usuario),
+      map((respuesta) => respuesta.usuario),
     );
   }
 
   /** Ruta a la que va el usuario recién autenticado (HU-M01-01 CA01 y CA09). */
-  rutaDeEntrada(usuario: UsuarioSesion): string {
-    return usuario.debe_cambiar_clave ? RUTA_CAMBIO_CLAVE : RUTA_PRINCIPAL;
+  elegirRutaDeEntradaDelUsuario(usuario: UsuarioSesion): string {
+    return elegirRutaDeEntrada(usuario.debe_cambiar_clave);
   }
 
-  /** Cierre pedido por el usuario (HU-M01-01 CA05). Si la API falla, se cierra igual. */
+  /**
+   * Cierre pedido por el usuario (HU-M01-01 CA05): primero se pide al servidor que anule el
+   * `refresh`. Si el servidor falla, la sesión se cierra igual en el navegador.
+   */
   cerrarSesion(motivo: string | null = null): Observable<void> {
-    const refresh = this.sesion.refresh;
-    const invalidar = refresh
-      ? this.api.cerrar(refresh).pipe(catchError(() => of(undefined)))
-      : of(undefined);
-    return invalidar.pipe(finalize(() => this.terminar(motivo)));
+    return this.anularTokenDeRenovacionSiHayUno().pipe(
+      finalize(() => this.terminarSesionYVolverAlInicioDeSesion(motivo)),
+    );
   }
 
   /** El servidor dio la sesión por terminada (401): no hay token que invalidar. */
   expirarSesion(motivo: string): void {
-    this.terminar(motivo);
+    this.terminarSesionYVolverAlInicioDeSesion(motivo);
   }
 
-  descartarMotivo(): void {
-    this.motivo.set(null);
+  descartarMotivoDeCierre(): void {
+    this.motivoDelUltimoCierre.set(null);
   }
 
-  private terminar(motivo: string | null): void {
-    this.sesion.finalizar();
-    this.motivo.set(motivo);
+  private anularTokenDeRenovacionSiHayUno(): Observable<void> {
+    const refresh = this.sesion.refresh;
+    if (refresh === null) {
+      return of(undefined);
+    }
+    // Un error del servidor no detiene el cierre: se convierte en «terminó» con `of(undefined)`.
+    return this.sesionApi.anularTokenDeRenovacion(refresh).pipe(catchError(() => of(undefined)));
+  }
+
+  private terminarSesionYVolverAlInicioDeSesion(motivo: string | null): void {
+    this.sesion.olvidarSesion();
+    this.motivoDelUltimoCierre.set(motivo);
     void this.router.navigateByUrl(RUTA_INICIO_SESION);
   }
 }

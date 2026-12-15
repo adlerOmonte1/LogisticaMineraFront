@@ -52,7 +52,7 @@ export class ConsultaApiService {
 
   /** CSV del conjunto completo filtrado; el nombre lo pone el servidor (CA13). Es de gestión. */
   exportarIngresosEnCsv(filtro: FiltroListado): Observable<ArchivoDescargado> {
-    return this.descarga.obtener(`${this.urlDeConsulta}ingresos/exportar/`, crearParametros(filtro));
+    return this.descarga.obtenerArchivo(`${this.urlDeConsulta}ingresos/exportar/`, crearParametros(filtro));
   }
 
   /** El detalle completo en una sola llamada: las pestañas no piden nada más (RNF-M07-02). */

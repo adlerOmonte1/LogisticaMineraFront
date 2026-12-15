@@ -128,10 +128,27 @@ export const DEFINICION_PERMISOS: readonly DefinicionPermiso[] = [
   },
 ];
 
-export const MATRIZ_PERMISOS: Readonly<Record<Permiso, readonly Rol[]>> = Object.fromEntries(
-  DEFINICION_PERMISOS.map(({ permiso, roles }) => [permiso, roles]),
-) as Record<Permiso, readonly Rol[]>;
+/** Para cada operación, los roles que la pueden hacer: `MATRIZ_PERMISOS.CERRAR_LOTE` → ['ADMINISTRADOR']. */
+export type MatrizPermisos = Readonly<Record<Permiso, readonly Rol[]>>;
 
+export const MATRIZ_PERMISOS: MatrizPermisos = armarMatrizPermisos(DEFINICION_PERMISOS);
+
+/**
+ * ¿Puede ese rol hacer esa operación? Sin rol (sin sesión), nada.
+ * Ejemplos: ('SUPERVISOR', 'CERRAR_LOTE') → false; ('ADMINISTRADOR', 'CERRAR_LOTE') → true.
+ */
 export function rolTienePermiso(rol: Rol | null, permiso: Permiso): boolean {
-  return rol !== null && MATRIZ_PERMISOS[permiso].includes(rol);
+  if (rol === null) {
+    return false;
+  }
+  return MATRIZ_PERMISOS[permiso].includes(rol);
+}
+
+/** De la lista de definiciones a una tabla que se consulta por operación. */
+function armarMatrizPermisos(definiciones: readonly DefinicionPermiso[]): MatrizPermisos {
+  const matriz: Partial<Record<Permiso, readonly Rol[]>> = {};
+  for (const definicion of definiciones) {
+    matriz[definicion.permiso] = definicion.roles;
+  }
+  return matriz as MatrizPermisos; // las quince operaciones están en la lista (lo comprueba su prueba)
 }

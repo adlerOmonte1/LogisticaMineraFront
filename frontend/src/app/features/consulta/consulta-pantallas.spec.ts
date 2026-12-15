@@ -51,7 +51,7 @@ function montar<T>(
   TestBed.configureTestingModule({
     providers: [provideRouter([]), provideNoopAnimations(), ...(proveedores as never[])],
   });
-  TestBed.inject(SesionService).iniciar(crearRespuestaLogin(rol));
+  TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin(rol));
   const fixture = TestBed.createComponent(componente);
   for (const [nombre, valor] of Object.entries(entradas)) {
     fixture.componentRef.setInput(nombre, valor);
@@ -305,16 +305,16 @@ describe('ListadoIngresosPage (HU-M07-02)', () => {
     api.listarIngresosConFiltros.and.returnValue(
       of(crearResultadoConsulta([crearFilaIngreso(), crearFilaIngreso({ id: 332 })])),
     );
-    descarga = jasmine.createSpyObj<DescargaService>('DescargaService', ['guardar']);
+    descarga = jasmine.createSpyObj<DescargaService>('DescargaService', ['guardarEnElEquipo']);
     notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
-      'exito',
-      'error',
-      'rechazo',
+      'mostrarExito',
+      'mostrarError',
+      'mostrarRechazo',
     ]);
     const minerales = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
-      'listarVigentes',
+      'listarTodosLosVigentes',
     ]);
-    minerales.listarVigentes.and.returnValue(of([]));
+    minerales.listarTodosLosVigentes.and.returnValue(of([]));
     return montar(
       ListadoIngresosPage,
       [
@@ -431,7 +431,7 @@ describe('ListadoIngresosPage (HU-M07-02)', () => {
     fixture.componentInstance['filtrar']({ estado: 'REGISTRADO' });
     raiz.querySelector<HTMLButtonElement>('[data-prueba="exportar"]')?.click();
     expect(api.exportarIngresosEnCsv.calls.mostRecent().args[0].estado).toBe('REGISTRADO');
-    expect(descarga.guardar).toHaveBeenCalledOnceWith(archivo);
+    expect(descarga.guardarEnElEquipo).toHaveBeenCalledOnceWith(archivo);
   });
 
   it('exportar sin ingresos avisa con el mensaje del servidor, leído del blob (CA14)', () => {
@@ -439,8 +439,8 @@ describe('ListadoIngresosPage (HU-M07-02)', () => {
     const rechazo = new ErrorApi(400, 'SIN_EXPORTAR', 'No hay ingresos para exportar');
     api.exportarIngresosEnCsv.and.returnValue(throwError(() => rechazo));
     raiz.querySelector<HTMLButtonElement>('[data-prueba="exportar"]')?.click();
-    expect(notificacion.rechazo).toHaveBeenCalledOnceWith(rechazo);
-    expect(descarga.guardar).not.toHaveBeenCalled();
+    expect(notificacion.mostrarRechazo).toHaveBeenCalledOnceWith(rechazo);
+    expect(descarga.guardarEnElEquipo).not.toHaveBeenCalled();
   });
 });
 

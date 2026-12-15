@@ -60,8 +60,8 @@ describe('AuditoriaPage', () => {
   beforeEach(() => {
     api = jasmine.createSpyObj<AuditoriaApiService>('AuditoriaApiService', ['consultar']);
     api.consultar.and.returnValue(of(pagina([crearEventoCorreccion(), crearEvento()])));
-    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['abrir']);
-    dialogos.abrir.and.returnValue(of(undefined));
+    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['abrirDialogo']);
+    dialogos.abrirDialogo.and.returnValue(of(undefined));
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
@@ -141,7 +141,7 @@ describe('AuditoriaPage', () => {
   it('el detalle de un evento se abre en su diálogo, con el evento elegido', () => {
     const { raiz } = montar();
     raiz.querySelector<HTMLButtonElement>('[data-prueba="ver-detalle"]')?.click();
-    expect(dialogos.abrir).toHaveBeenCalledOnceWith(DialogoEventoComponent, crearEventoCorreccion());
+    expect(dialogos.abrirDialogo).toHaveBeenCalledOnceWith(DialogoEventoComponent, crearEventoCorreccion());
   });
 
   it('un rechazo del servidor se muestra literal', () => {

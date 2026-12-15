@@ -19,11 +19,11 @@ describe('LoginPage', () => {
   beforeEach(() => {
     autenticacion = jasmine.createSpyObj<AutenticacionService>(
       'AutenticacionService',
-      ['iniciarSesion', 'rutaDeEntrada', 'descartarMotivo'],
+      ['iniciarSesion', 'elegirRutaDeEntradaDelUsuario', 'descartarMotivoDeCierre'],
       { motivoCierre: motivo },
     );
-    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['abrir']);
-    dialogos.abrir.and.returnValue(of(undefined));
+    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['abrirDialogo']);
+    dialogos.abrirDialogo.and.returnValue(of(undefined));
     TestBed.configureTestingModule({
       imports: [LoginPage],
       providers: [
@@ -59,7 +59,7 @@ describe('LoginPage', () => {
     const router = TestBed.inject(Router);
     spyOn(router, 'navigateByUrl').and.resolveTo(true);
     autenticacion.iniciarSesion.and.returnValue(of(crearUsuarioSesion()));
-    autenticacion.rutaDeEntrada.and.returnValue('/inicio');
+    autenticacion.elegirRutaDeEntradaDelUsuario.and.returnValue('/inicio');
     const fixture = montar();
 
     escribir(fixture.nativeElement, 'usuario', 'admin.prueba');
@@ -99,7 +99,7 @@ describe('LoginPage', () => {
   it('«¿Olvidó su contraseña?» abre la ayuda sin consultar al servidor (HU-M01-01 CA08)', () => {
     const fixture = montar();
     fixture.componentInstance.mostrarAyudaClave();
-    expect(dialogos.abrir).toHaveBeenCalledWith(DialogoOlvidoClaveComponent, null);
+    expect(dialogos.abrirDialogo).toHaveBeenCalledWith(DialogoOlvidoClaveComponent, null);
     expect(autenticacion.iniciarSesion).not.toHaveBeenCalled();
   });
 

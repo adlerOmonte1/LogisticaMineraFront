@@ -20,18 +20,31 @@ describe('Páginas del catálogo', () => {
   let vehiculos: jasmine.SpyObj<VehiculosApiService>;
   let transportistas: jasmine.SpyObj<TransportistasApiService>;
   let tipos: jasmine.SpyObj<TiposMineralApiService>;
-  const metodos = ['listar', 'listarVigentes', 'crear', 'editar', 'desactivar', 'reactivar'] as const;
+  const metodos = [
+    'listarPorPagina',
+    'listarTodosLosVigentes',
+    'registrarNuevo',
+    'actualizarPorId',
+    'desactivarPorId',
+    'reactivarPorId',
+  ] as const;
 
   beforeEach(() => {
-    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['abrir', 'confirmar']);
-    notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', ['exito', 'rechazo']);
+    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', [
+      'abrirDialogo',
+      'pedirConfirmacion',
+    ]);
+    notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
+      'mostrarExito',
+      'mostrarRechazo',
+    ]);
     vehiculos = jasmine.createSpyObj<VehiculosApiService>('VehiculosApiService', [
       ...metodos,
-      'modificarTara',
+      'actualizarTara',
     ]);
     transportistas = jasmine.createSpyObj<TransportistasApiService>('TransportistasApiService', [...metodos]);
     tipos = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [...metodos]);
-    vehiculos.listar.and.returnValue(
+    vehiculos.listarPorPagina.and.returnValue(
       of(
         paginaDe([
           crearVehiculo(),
@@ -39,9 +52,9 @@ describe('Páginas del catálogo', () => {
         ]),
       ),
     );
-    transportistas.listar.and.returnValue(of(paginaDe([])));
-    transportistas.listarVigentes.and.returnValue(of([]));
-    tipos.listar.and.returnValue(of(paginaDe([])));
+    transportistas.listarPorPagina.and.returnValue(of(paginaDe([])));
+    transportistas.listarTodosLosVigentes.and.returnValue(of([]));
+    tipos.listarPorPagina.and.returnValue(of(paginaDe([])));
     TestBed.configureTestingModule({
       providers: [
         provideNoopAnimations(),
@@ -72,99 +85,102 @@ describe('Páginas del catálogo', () => {
     const pagina = montarVehiculos().componentInstance;
     pagina.filtrarPorTitularidad('EXTERNO');
     pagina.buscarPlaca(' abc-123 ');
-    expect(vehiculos.listar).toHaveBeenCalledWith(
+    expect(vehiculos.listarPorPagina).toHaveBeenCalledWith(
       jasmine.objectContaining({ titularidad: 'EXTERNO', placa: 'ABC-123' }),
       1,
     );
   });
 
   it('vehículos: la edición envía solo lo que cambió', () => {
-    dialogos.abrir.and.returnValue(of(undefined));
+    dialogos.abrirDialogo.and.returnValue(of(undefined));
     const vehiculo = crearVehiculo();
     montarVehiculos().componentInstance.editar(vehiculo);
 
-    const datos = dialogos.abrir.calls.mostRecent().args[1] as DatosDialogoEnvio<object, unknown>;
-    vehiculos.editar.and.returnValue(of(vehiculo));
+    const datos = dialogos.abrirDialogo.calls.mostRecent().args[1] as DatosDialogoEnvio<object, unknown>;
+    vehiculos.actualizarPorId.and.returnValue(of(vehiculo));
     datos
       .guardar({ placa: 'ABC-123', tipo_titularidad: 'PROPIO', capacidad_tn: '32.00', transportista: null })
       .subscribe();
-    expect(vehiculos.editar).toHaveBeenCalledWith(7, { capacidad_tn: '32.00' });
+    expect(vehiculos.actualizarPorId).toHaveBeenCalledWith(7, { capacidad_tn: '32.00' });
   });
 
   it('vehículos: el alta recibe los transportistas vigentes y avisa al guardar', () => {
-    dialogos.abrir.and.returnValue(of(crearVehiculo()));
+    dialogos.abrirDialogo.and.returnValue(of(crearVehiculo()));
     montarVehiculos().componentInstance.crear();
-    expect(transportistas.listarVigentes).toHaveBeenCalled();
-    expect(notificacion.exito).toHaveBeenCalledWith('Vehículo registrado');
+    expect(transportistas.listarTodosLosVigentes).toHaveBeenCalled();
+    expect(notificacion.mostrarExito).toHaveBeenCalledWith('Vehículo registrado');
   });
 
   it('vehículos: solo el Administrador ve «Modificar tara» (HU-M02-01 CA09)', () => {
-    TestBed.inject(SesionService).iniciar(crearRespuestaLogin('ADMINISTRATIVO'));
+    TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin('ADMINISTRATIVO'));
     const fixture = montarVehiculos();
     expect(
       (fixture.componentInstance as unknown as { puedeModificarTara(): boolean }).puedeModificarTara(),
     ).toBeFalse();
-    TestBed.inject(SesionService).iniciar(crearRespuestaLogin('ADMINISTRADOR'));
+    TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin('ADMINISTRADOR'));
     expect(
       (fixture.componentInstance as unknown as { puedeModificarTara(): boolean }).puedeModificarTara(),
     ).toBeTrue();
   });
 
   it('vehículos: modificar la tara abre su diálogo', () => {
-    dialogos.abrir.and.returnValue(of(undefined));
+    dialogos.abrirDialogo.and.returnValue(of(undefined));
     montarVehiculos().componentInstance.modificarTara(crearVehiculo());
-    expect(dialogos.abrir).toHaveBeenCalled();
+    expect(dialogos.abrirDialogo).toHaveBeenCalled();
   });
 
   it('dar de baja muestra el mensaje del servidor, o el de la interfaz si no viene (D-07)', () => {
-    dialogos.confirmar.and.returnValue(of(true));
+    dialogos.pedirConfirmacion.and.returnValue(of(true));
     const pagina = montarVehiculos().componentInstance;
-    vehiculos.desactivar.and.returnValue(
+    vehiculos.desactivarPorId.and.returnValue(
       of({ ...crearVehiculo(), mensaje: 'El vehículo se desactivó porque tiene ingresos registrados' }),
     );
     pagina.desactivar(crearVehiculo());
-    vehiculos.reactivar.and.returnValue(of(crearVehiculo()));
+    vehiculos.reactivarPorId.and.returnValue(of(crearVehiculo()));
     pagina.reactivar(crearVehiculo());
 
-    expect(notificacion.exito).toHaveBeenCalledWith(
+    expect(notificacion.mostrarExito).toHaveBeenCalledWith(
       'El vehículo se desactivó porque tiene ingresos registrados',
     );
-    expect(notificacion.exito).toHaveBeenCalledWith('Vehículo reactivado');
+    expect(notificacion.mostrarExito).toHaveBeenCalledWith('Vehículo reactivado');
   });
 
   it('mostrar dados de baja recarga incluyendo inactivos', () => {
     montarVehiculos().componentInstance.mostrarInactivos(true);
-    expect(vehiculos.listar).toHaveBeenCalledWith(jasmine.objectContaining({ incluir_inactivos: true }), 1);
+    expect(vehiculos.listarPorPagina).toHaveBeenCalledWith(
+      jasmine.objectContaining({ incluir_inactivos: true }),
+      1,
+    );
   });
 
   it('tipos de mineral: la edición solo envía el nombre (RN-M02-16)', () => {
-    dialogos.abrir.and.returnValue(of(undefined));
+    dialogos.abrirDialogo.and.returnValue(of(undefined));
     const fixture = TestBed.createComponent(TiposMineralPage);
     fixture.detectChanges();
     const tipo = { id: 2, codigo: 'MOA', nombre: 'Óxido', unidad_medida: 'TONELADA' as const, activo: true };
     fixture.componentInstance.editar(tipo);
-    const datos = dialogos.abrir.calls.mostRecent().args[1] as DatosDialogoEnvio<
+    const datos = dialogos.abrirDialogo.calls.mostRecent().args[1] as DatosDialogoEnvio<
       { codigo: string; nombre: string },
       unknown
     >;
-    tipos.editar.and.returnValue(of(tipo));
+    tipos.actualizarPorId.and.returnValue(of(tipo));
     datos.guardar({ codigo: 'OTRO', nombre: 'Óxido rojo' }).subscribe();
-    expect(tipos.editar).toHaveBeenCalledWith(2, { nombre: 'Óxido rojo' });
+    expect(tipos.actualizarPorId).toHaveBeenCalledWith(2, { nombre: 'Óxido rojo' });
 
     fixture.componentInstance.crear();
-    expect(dialogos.abrir).toHaveBeenCalledTimes(2);
+    expect(dialogos.abrirDialogo).toHaveBeenCalledTimes(2);
   });
 
   it('transportistas: alta y edición abren su diálogo', () => {
-    dialogos.abrir.and.returnValue(of(undefined));
+    dialogos.abrirDialogo.and.returnValue(of(undefined));
     const fixture = TestBed.createComponent(TransportistasPage);
     fixture.detectChanges();
     const transportista = { id: 1, razon_social: 'TH', ruc: '20123456789', activo: true };
     fixture.componentInstance.crear();
     fixture.componentInstance.editar(transportista);
-    const datos = dialogos.abrir.calls.mostRecent().args[1] as DatosDialogoEnvio<object, unknown>;
-    transportistas.editar.and.returnValue(of(transportista));
+    const datos = dialogos.abrirDialogo.calls.mostRecent().args[1] as DatosDialogoEnvio<object, unknown>;
+    transportistas.actualizarPorId.and.returnValue(of(transportista));
     datos.guardar({ razon_social: 'TH', ruc: '20999999999' }).subscribe();
-    expect(transportistas.editar).toHaveBeenCalledWith(1, { ruc: '20999999999' });
+    expect(transportistas.actualizarPorId).toHaveBeenCalledWith(1, { ruc: '20999999999' });
   });
 });

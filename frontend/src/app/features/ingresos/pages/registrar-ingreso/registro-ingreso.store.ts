@@ -311,14 +311,14 @@ export class RegistroIngresoStore {
     if (propuesta && normalizarPlaca(propuesta.propuesta.placa ?? '') === placa) {
       return of({ placa, vehiculo: propuesta.vehiculo });
     }
-    return this.vehiculosApi.listar({ placa, incluir_inactivos: true }).pipe(
+    return this.vehiculosApi.listarPorPagina({ placa, incluir_inactivos: true }).pipe(
       map((pagina) => ({ placa, vehiculo: pagina.results[0] ?? null })),
       catchError(() => (this.procesando() ? EMPTY : of({ placa, vehiculo: null, fallo: true }))),
     );
   }
 
   private cargarTiposMineral(): void {
-    this.tiposMineralApi.listarVigentes().subscribe({
+    this.tiposMineralApi.listarTodosLosVigentes().subscribe({
       next: (tipos) => {
         this.errorCatalogo.set(null);
         this.tiposMineral.set(tipos);

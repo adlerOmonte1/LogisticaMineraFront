@@ -2,13 +2,15 @@ import { Injectable } from '@angular/core';
 
 import { UsuarioSesion } from '@models/usuario.model';
 
+/** Lo que se guarda en el navegador para no perder la sesión al recargar la página. */
 export interface SesionGuardada {
   access: string;
   refresh: string;
   usuario: UsuarioSesion;
 }
 
-const CLAVE = 'consmin.sesion';
+/** El nombre con que se guarda en `localStorage`. No se cambia: se perderían las sesiones abiertas. */
+const CLAVE_DE_LA_SESION_EN_EL_NAVEGADOR = 'consmin.sesion';
 
 /**
  * Persistencia de la sesión en `localStorage` (D-F02, revisada en D-F20). Si el navegador no
@@ -16,26 +18,29 @@ const CLAVE = 'consmin.sesion';
  */
 @Injectable({ providedIn: 'root' })
 export class AlmacenSesionService {
-  leer(): SesionGuardada | null {
+  leerSesionGuardada(): SesionGuardada | null {
     try {
-      const texto = localStorage.getItem(CLAVE);
-      return texto ? (JSON.parse(texto) as SesionGuardada) : null;
+      const textoGuardado = localStorage.getItem(CLAVE_DE_LA_SESION_EN_EL_NAVEGADOR);
+      if (textoGuardado === null || textoGuardado === '') {
+        return null;
+      }
+      return JSON.parse(textoGuardado) as SesionGuardada;
     } catch {
-      return null;
+      return null; // un texto que no es JSON, o un navegador sin almacenamiento
     }
   }
 
-  guardar(sesion: SesionGuardada): void {
+  guardarSesion(sesion: SesionGuardada): void {
     try {
-      localStorage.setItem(CLAVE, JSON.stringify(sesion));
+      localStorage.setItem(CLAVE_DE_LA_SESION_EN_EL_NAVEGADOR, JSON.stringify(sesion));
     } catch {
       // Sin almacenamiento disponible: la sesión vive solo en memoria.
     }
   }
 
-  borrar(): void {
+  borrarSesionGuardada(): void {
     try {
-      localStorage.removeItem(CLAVE);
+      localStorage.removeItem(CLAVE_DE_LA_SESION_EN_EL_NAVEGADOR);
     } catch {
       // Nada que borrar.
     }

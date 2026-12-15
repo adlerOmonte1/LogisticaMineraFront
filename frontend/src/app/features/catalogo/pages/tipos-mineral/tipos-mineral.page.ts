@@ -44,14 +44,14 @@ export class TiposMineralPage extends PaginaCatalogoBase<TipoMineral, FiltroPant
   protected readonly textoNuevo = 'Nuevo tipo de mineral';
 
   readonly listado = crearListadoPaginado<TipoMineral, FiltroPantallaTiposMineral>(
-    (filtro, pagina) => this.api.listar(filtro, pagina),
+    (filtro, pagina) => this.api.listarPorPagina(filtro, pagina),
     { incluir_inactivos: false },
   );
 
   crear(): void {
     this.abrirDialogo<DialogoTipoMineralComponent, DatosDialogoTipoMineral>(
       DialogoTipoMineralComponent,
-      { titulo: this.textoNuevo, tipoMineral: null, guardar: (valor) => this.api.crear(valor) },
+      { titulo: this.textoNuevo, tipoMineral: null, guardar: (valor) => this.api.registrarNuevo(valor) },
       this.textos.registrado,
     );
   }
@@ -63,7 +63,7 @@ export class TiposMineralPage extends PaginaCatalogoBase<TipoMineral, FiltroPant
       {
         titulo: `Editar ${tipoMineral.nombre}`,
         tipoMineral,
-        guardar: ({ nombre }) => this.api.editar(tipoMineral.id, { nombre }),
+        guardar: ({ nombre }) => this.api.actualizarPorId(tipoMineral.id, { nombre }),
       },
       this.textos.guardado,
     );

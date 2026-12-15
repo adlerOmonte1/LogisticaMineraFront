@@ -193,14 +193,14 @@ export class LoteDetallePage {
     if (!lote) {
       return;
     }
-    this.tiposMineral.listarVigentes().subscribe({
+    this.tiposMineral.listarTodosLosVigentes().subscribe({
       next: (minerales) =>
         this.abrir<DialogoMineralComponent, DatosDialogoMineral>(DialogoMineralComponent, {
           titulo: 'Agregar otro mineral',
           minerales,
           guardar: (tipo) => this.api.agregarMineral(lote.id, tipo),
         }),
-      error: (error: unknown) => this.notificacion.rechazo(error),
+      error: (error: unknown) => this.notificacion.mostrarRechazo(error),
     });
   }
 
@@ -234,7 +234,7 @@ export class LoteDetallePage {
           },
           true,
         ),
-      error: (error: unknown) => this.notificacion.rechazo(error),
+      error: (error: unknown) => this.notificacion.mostrarRechazo(error),
     });
   }
 
@@ -369,8 +369,8 @@ export class LoteDetallePage {
   /** Abre un diálogo de envío y, si se guardó, refleja el lote que devolvió el servidor. */
   private abrir<C, D>(componente: ComponentType<C>, datos: D, lateral = false): void {
     (lateral
-      ? this.dialogos.abrirLateral<C, D, RespuestaLote>(componente, datos)
-      : this.dialogos.abrir<C, D, RespuestaLote>(componente, datos)
+      ? this.dialogos.abrirPanelLateral<C, D, RespuestaLote>(componente, datos)
+      : this.dialogos.abrirDialogo<C, D, RespuestaLote>(componente, datos)
     )
       .pipe(filter((respuesta): respuesta is RespuestaLote => respuesta !== undefined))
       .subscribe((respuesta) => this.aplicar(respuesta));
@@ -384,7 +384,7 @@ export class LoteDetallePage {
         : null,
     );
     if (respuesta.mensaje) {
-      this.notificacion.exito(respuesta.mensaje);
+      this.notificacion.mostrarExito(respuesta.mensaje);
     }
   }
 
@@ -396,12 +396,12 @@ export class LoteDetallePage {
     advertencia = true,
   ): void {
     this.dialogos
-      .confirmar({ titulo, mensaje, textoConfirmar, advertencia })
+      .pedirConfirmacion({ titulo, mensaje, textoConfirmar, advertencia })
       .pipe(switchMap((confirmado) => (confirmado ? accion() : EMPTY)))
       .subscribe({
         next: (respuesta) => this.aplicar(respuesta),
         error: (error: unknown) => {
-          this.notificacion.rechazo(error);
+          this.notificacion.mostrarRechazo(error);
           // Un conflicto (409) quiere decir que el lote cambió: se vuelve a leer.
           if (esErrorApi(error) && error.status === 409) {
             this.cargar(Number(this.id()));

@@ -52,9 +52,9 @@ export class LoginPage {
       this.formulario.markAllAsTouched();
       return;
     }
-    this.autenticacion.descartarMotivo();
+    this.autenticacion.descartarMotivoDeCierre();
     this.envio.ejecutar(this.autenticacion.iniciarSesion(this.formulario.getRawValue()), (usuario) => {
-      void this.router.navigateByUrl(this.autenticacion.rutaDeEntrada(usuario));
+      void this.router.navigateByUrl(this.autenticacion.elegirRutaDeEntradaDelUsuario(usuario));
     });
   }
 
@@ -63,6 +63,6 @@ export class LoginPage {
   }
 
   mostrarAyudaClave(): void {
-    this.dialogos.abrir(DialogoOlvidoClaveComponent, null).subscribe();
+    this.dialogos.abrirDialogo(DialogoOlvidoClaveComponent, null).subscribe();
   }
 }

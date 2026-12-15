@@ -187,7 +187,7 @@ describe('Pestaña Trazabilidad del ingreso (HU-M06-03, HU-M07-01 CA10 y CA11)',
           { provide: ConsultaApiService, useValue: api },
         ],
       });
-      TestBed.inject(SesionService).iniciar(crearRespuestaLogin('SUPERVISOR'));
+      TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin('SUPERVISOR'));
       const fixture = TestBed.createComponent(DetalleIngresoPage);
       fixture.componentRef.setInput('id', '331');
       fixture.componentRef.setInput('pestana', 'trazabilidad');

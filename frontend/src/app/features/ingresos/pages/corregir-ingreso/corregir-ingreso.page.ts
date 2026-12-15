@@ -55,7 +55,9 @@ export class CorregirIngresoPage extends PaginaAccionSobreIngreso {
   protected readonly tiposMineral = signal<TipoMineral[]>([]);
 
   protected override alCargarIngreso(): void {
-    this.tiposMineralApi.listarVigentes().subscribe({ next: (tipos) => this.tiposMineral.set(tipos) });
+    this.tiposMineralApi
+      .listarTodosLosVigentes()
+      .subscribe({ next: (tipos) => this.tiposMineral.set(tipos) });
   }
 
   protected corregir({ cambios, motivo, justificaciones }: DatosCorreccion): void {

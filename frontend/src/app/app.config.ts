@@ -11,6 +11,7 @@ import {
 } from '@angular/router';
 
 import { erroresInterceptor } from '@core/errores/errores.interceptor';
+import { tiempoDeEsperaInterceptor } from '@core/http/tiempo-de-espera.interceptor';
 import { TituloPaginaStrategy } from '@core/layout/titulo-pagina.strategy';
 import { autenticacionInterceptor } from '@core/sesion/autenticacion.interceptor';
 import { provideSesion } from '@core/sesion/provide-sesion';
@@ -27,8 +28,11 @@ export const appConfig: ApplicationConfig = {
     ),
     { provide: TitleStrategy, useClass: TituloPaginaStrategy },
     // El orden importa: autenticación adjunta (y renueva) el token; errores traduce la
-    // respuesta al cuerpo uniforme {codigo, mensaje, detalles} (D-23).
-    provideHttpClient(withInterceptors([autenticacionInterceptor, erroresInterceptor])),
+    // respuesta al cuerpo uniforme {codigo, mensaje, detalles} (D-23); el tiempo de espera va
+    // último, junto al servidor, para que su corte también pase por la traducción de errores.
+    provideHttpClient(
+      withInterceptors([autenticacionInterceptor, erroresInterceptor, tiempoDeEsperaInterceptor]),
+    ),
     provideAnimationsAsync(),
     provideSesion(),
     { provide: LOCALE_ID, useValue: 'es-PE' },

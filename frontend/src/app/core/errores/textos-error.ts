@@ -7,6 +7,7 @@ import { TEXTO_DEL_ERROR_INESPERADO } from '@shared/utils/errores';
  */
 export const TEXTO_ERROR = {
   sinConexion: 'No hay conexión con el servidor. Sus datos siguen en pantalla; intente de nuevo.',
+  tiempoAgotado: 'El servidor no respondió a tiempo. Sus datos siguen en pantalla; intente de nuevo.',
   servidor: 'El servidor no pudo completar la operación. Intente de nuevo en unos minutos.',
   inesperado: TEXTO_DEL_ERROR_INESPERADO,
 } as const;

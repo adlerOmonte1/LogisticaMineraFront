@@ -784,3 +784,35 @@ Además, la etiqueta `v1.0.0` apuntaba al PR #48. Se decide:
 
 **Si se revierte:** cada componente volvería a elegir tamaños, radios y anchos, y los diálogos, las
 tarjetas y los campos se verían distintos de una pantalla a otra.
+
+## D-F53. Lo compartido: una sola versión de fechas, textos, formatos, errores y pedidos
+
+**Fecha:** 2026-12-14 · **Fase:** FR (etapa R3) · Aplica D-F49 · Guía: `docs/flujo-de-la-logica.md`
+
+- **Fechas y horas de la planta** en `shared/utils/fecha-hora.ts`: la zona (`ZONA_HORARIA_DE_LA_PLANTA`)
+  se escribe una sola vez; «hoy», el mes en curso y «ahora» se calculan con
+  `obtenerFechaDeHoyEnLima`, `obtenerMesEnCursoEnLima` y `obtenerFechaYHoraDeAhoraEnLima`, que
+  **reciben la hora** en milisegundos. Las páginas la toman de `RELOJ`, así las pruebas fijan el
+  momento. La navegación de meses es `calcularMesAnterior`, `calcularMesSiguiente` y `compararMeses`
+  (reemplazan a las del selector de periodo y a las del calendario).
+- **Textos y formatos:** `elegirPalabraSegunCantidad` y `unirConComasEY` en `textos.ts`;
+  `escribirToneladas` y `escribirFechaEnLima` en `formatos.ts` (nuevo). Los pipes las llaman, y el
+  TypeScript que arma un texto las usa directo: ya no se crean pipes con `new`.
+- **`comoErrorApi` baja a `shared/utils/errores.ts`**, con el texto del error inesperado. `core/` lo
+  usa desde allí: `shared/` deja de depender de `core/`, y el lint lo convierte en error.
+- **`PedidoAlServidor`** (`shared/listados/pedido-al-servidor.ts`) es la forma de un pedido simple:
+  cancela el anterior y el que esté en curso al cerrar la pantalla. Las siete páginas con carrera la
+  adoptan en la etapa de su módulo, cada una con su `fix` y su prueba.
+- **Nombres:** `ListadoPaginado.cargar()` y `datos` pasan a `pedirPaginaAlServidor()` y
+  `paginaRecibida`; los datos de un diálogo que envía algo, a `datosDelDialogo`; el del diálogo de
+  confirmación, a `confirmacion`; el tono de insignia `info`, a `informativo` (el ícono de Material
+  sigue siendo `info`).
+- **Componentes compartidos** con su `.html` y su `.scss` (plantilla y estilos movidos sin
+  retocar, y después pasados a tokens). Las insignias toman el radio de la maqueta (3 px, antes
+  redondeadas) y el título de la pantalla, 28 px (antes 25,6 px).
+- **En las pruebas** (`*.spec.ts`) no aplican `max-lines-per-function` (un `describe` agrupa, no
+  calcula) ni `component-max-inline-declarations` (un componente de prueba proyecta contenido con
+  su plantilla). Siguen aplicando los nombres, las letras sueltas y los ternarios.
+
+**Si se revierte:** cada pantalla volvería a calcular «hoy» con la hora del teléfono, a escribir
+sus plurales y a pedir datos sin cancelar el pedido anterior.

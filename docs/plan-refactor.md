@@ -775,8 +775,8 @@ En R11, R12 y R13 se agrega un teléfono real, como exige el plan para FB3 y FB8
 | Piloto (dentro de R0) | Código listo, sin commitear | 556 | — |
 | R0 Preparación | Piloto, documentos y decisiones en `staging` | 556 | #51, #60 |
 | R1 Guardas | Reglas en aviso (929, tope en `angular.json`) y en error en el calendario del piloto; `validar_estilos.py`, `validar_docs.py` ampliado y CI | 556 | #61 |
-| R2 Estilos globales | Parciales en `src/styles/`, tokens de la maqueta, fuentes alojadas, piezas comunes y diálogos alineados, un sistema de campos por contexto (D-F52). El validador bloquea letra, radios y `@media`. Corrige DEF-F001. Falta su PR | 558 | — |
-| R3 Compartido | Pendiente | | |
+| R2 Estilos globales | Parciales en `src/styles/`, tokens de la maqueta, fuentes alojadas, piezas comunes y diálogos alineados, un sistema de campos por contexto (D-F52). El validador bloquea letra, radios y `@media`. Corrige DEF-F001. Rama en GitHub, falta su PR | 558 | — |
+| R3 Compartido | Fechas, textos, formatos y errores en `shared/utils/`; `PedidoAlServidor`; los módulos usan lo compartido (sin copias); componentes compartidos en sus archivos, con tokens y nombres descriptivos; `shared/` en el trinquete (tope de avisos 869) y sin depender de `core/` (D-F53). Guía `docs/flujo-de-la-logica.md`. Falta su PR | 580 | — |
 | R4 Núcleo | Pendiente | | |
 | R5 Consolidación y auditoría | Pendiente | | |
 | R6 Catálogo | Pendiente | | |

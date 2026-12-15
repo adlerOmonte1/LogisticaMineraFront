@@ -7,13 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#1C1A17" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
-    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet" />
+    <!-- Fuentes alojadas en src/assets/fuentes/ (D-F50). Se adelantan las dos más usadas y los
+         íconos, para que no se vea el nombre del ícono como texto mientras cargan. -->
+    <link rel="preload" href="assets/fuentes/barlow-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fuentes/barlow-600.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="assets/fuentes/material-icons.woff2" as="font" type="font/woff2" crossorigin />
   </head>
   <body>
     <app-root></app-root>

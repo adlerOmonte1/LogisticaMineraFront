@@ -1,0 +1,14 @@
+// Espacios y alturas. La escala da el ritmo de rellenos y separaciones entre bloques; los ajustes
+// finos de la maqueta (2, 3, 6 o 10 px dentro de una pieza) se escriben tal cual.
+// Este parcial emite CSS: solo lo reúne `styles.scss`.
+:root {
+  --espacio-minimo: 4px;
+  --espacio-chico: 8px;
+  --espacio-medio: 12px;
+  --espacio-normal: 16px;
+  --espacio-amplio: 20px; // relleno de una tarjeta
+  --espacio-grande: 24px; // relleno de un diálogo
+
+  --altura-toque: 44px; // zona táctil mínima en el teléfono (RNF-M01-05)
+  --altura-campo: 40px; // entrada de la barra de filtros (`.input` de la maqueta)
+}

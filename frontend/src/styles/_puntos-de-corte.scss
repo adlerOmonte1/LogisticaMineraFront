@@ -1,0 +1,36 @@
+// Los tres puntos de corte de la maqueta, como mixins. Un componente los usa así:
+//
+//   @use 'puntos-de-corte' as *;
+//
+//   .dia { min-height: 64px; }
+//   @include telefono {
+//     .dia { min-height: 52px; } // hasta 760 px de ancho
+//   }
+//
+// Este parcial NO emite CSS: solo declara variables y mixins, así importarlo desde un componente no
+// agranda su CSS (RD-25). Es el único parcial que importan los componentes.
+
+$ancho-del-telefono: 760px;
+$ancho-de-la-barra-compacta: 1100px;
+$ancho-de-las-columnas-apiladas: 1180px;
+
+// Teléfono, hasta 760 px: una columna, tablas como tarjetas y barra de pestañas abajo.
+@mixin telefono {
+  @media (max-width: $ancho-del-telefono) {
+    @content;
+  }
+}
+
+// Hasta 1100 px: el menú lateral se reduce a íconos.
+@mixin barra-compacta {
+  @media (max-width: $ancho-de-la-barra-compacta) {
+    @content;
+  }
+}
+
+// Hasta 1180 px: las columnas que van lado a lado (detalle y panel) pasan una debajo de otra.
+@mixin columnas-apiladas {
+  @media (max-width: $ancho-de-las-columnas-apiladas) {
+    @content;
+  }
+}

@@ -1,0 +1,32 @@
+@use 'puntos-de-corte' as *;
+
+// Formulario en dos columnas; una sola en el teléfono.
+.formulario {
+  display: grid;
+  gap: var(--espacio-minimo) var(--espacio-normal);
+  grid-template-columns: 1fr 1fr;
+
+  @include telefono {
+    grid-template-columns: 1fr;
+  }
+
+  .formulario__ancho {
+    grid-column: 1 / -1;
+  }
+}
+
+// Pie de un formulario: acciones alineadas a la derecha.
+.acciones-formulario {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-chico);
+  margin-top: var(--espacio-chico);
+}
+
+// Campo cuya lectura tiene baja confianza: borde de aviso (además del icono y el texto).
+.campo-dudoso {
+  --mdc-outlined-text-field-outline-color: var(--orange-b);
+  --mdc-outlined-text-field-hover-outline-color: var(--orange);
+  --mdc-outlined-text-field-outline-width: 2px;
+  --mdc-outlined-text-field-label-text-color: var(--orange);
+}

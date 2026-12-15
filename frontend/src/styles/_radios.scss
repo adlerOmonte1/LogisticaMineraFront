@@ -1,0 +1,11 @@
+// Radios de las esquinas, los de la maqueta: casi rectos. Los componentes escriben
+// `border-radius: var(--radio-control)`, nunca `14px` (lo revisa validar_estilos.py).
+// Este parcial emite CSS: solo lo reúne `styles.scss`.
+:root {
+  --radio-minimo: 1px; // barras de progreso, puntos de una insignia
+  --radio-chico: 2px; // error de formulario, barras de un gráfico
+  --radio-insignia: 3px; // insignias, contadores, número de un paso
+  --radio-control: 4px; // botones, entradas, bandas, celdas del calendario
+  --radio-tarjeta: 6px; // tarjetas, diálogos, visor del ticket
+  --radio-hoja: 8px; // esquinas de arriba de la hoja que sube en el teléfono
+}

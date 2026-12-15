@@ -1,0 +1,33 @@
+// Letra de la maqueta: familias, escala de tamaños y tamaños de ícono. Los componentes escriben
+// `font-size: var(--letra-pequena)`, nunca `13px` ni `0.8rem` (lo revisa validar_estilos.py).
+// Este parcial emite CSS: solo lo reúne `styles.scss`.
+:root {
+  // Familias: Barlow para el texto; Barlow Semi Condensed para cifras y títulos.
+  --font: 'Barlow', -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-d: 'Barlow Semi Condensed', 'Barlow', -apple-system, 'Segoe UI', Arial, sans-serif;
+
+  // Escala de letra, de menor a mayor, con dónde la usa la maqueta.
+  --letra-diminuta: 11px; // contadores, días de la semana en el teléfono, barra de pestañas
+  --letra-nota: 12px; // ayuda bajo un campo, nota pequeña (`.xs`)
+  --letra-pequena: 12.5px; // etiqueta de un dato, encabezado de tabla, insignia
+  --letra-etiqueta: 13px; // etiqueta de un campo, texto pequeño (`.small`), botón chico
+  --letra-secundaria: 13.5px; // subtítulo de un panel, botones segmentados, error de formulario
+  --letra-base: 14px; // celdas de tabla, botones, bandas de aviso
+  --letra-destacada: 15px; // valor de un dato, texto corrido, entradas de la barra de filtros
+  --letra-subtitulo: 16px; // título de tarjeta (h3)
+  --letra-seccion: 19px; // título de sección (h2), título de la barra superior
+  --letra-titulo: 22px; // título de un panel lateral o de un diálogo
+  --letra-cifra: 24px; // dato grande
+  --letra-cifra-grande: 28px; // cifras del inicio y título de la pantalla en el teléfono
+
+  // En el teléfono, un campo con letra menor de 16 px hace que iOS amplíe la página al enfocarlo.
+  --letra-campo-tactil: 16px;
+
+  // Tamaños de ícono (Material Icons), de menor a mayor.
+  --icono-diminuto: 12px; // marca dentro de una celda del calendario
+  --icono-pequeno: 16px; // ícono junto a una nota o un paso
+  --icono-base: 18px; // ícono dentro de una entrada o una banda
+  --icono-normal: 24px; // tamaño de Material
+  --icono-grande: 40px; // aviso dentro de una pestaña
+  --icono-destacado: 56px; // estado vacío, confirmación
+}

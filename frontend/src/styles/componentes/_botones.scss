@@ -1,0 +1,8 @@
+@use 'puntos-de-corte' as *;
+
+// Campos y botones de al menos 44 px de alto en teléfono (RNF-M01-05).
+@include telefono {
+  .mat-mdc-button-base {
+    min-height: var(--altura-toque);
+  }
+}

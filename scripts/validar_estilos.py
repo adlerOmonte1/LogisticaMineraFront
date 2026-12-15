@@ -6,12 +6,13 @@ Qué busca, en los `.scss` y en los atributos `style="…"` de los `.html`:
   - colores escritos a mano (`#1c1a17`, `rgb(…)`, `rgba(…)`, `hsl(…)`): se usa `var(--label)`;
   - `font-family`: la tipografía es global;
   - `::ng-deep` y `!important`: se usa una clase global de `src/styles/componentes/`;
-  - tamaños de letra y radios con valor fijo (`font-size: 13px`, `border-radius: 14px`): se usan
-    `var(--letra-…)` y `var(--radio-…)`;
-  - `@media` con píxeles: se usa `@include telefono { … }` y los demás mixins de puntos de corte.
+  - tamaños de letra y radios con valor fijo (`font-size: 13px`, `font: 600 16px …`,
+    `border-radius: 14px`): se usan `var(--letra-…)` y `var(--radio-…)`;
+  - `@media` con píxeles: se usa `@include telefono { … }` y los demás mixins de puntos de corte;
+  - `@use` de un parcial que emite CSS: un componente solo importa `puntos-de-corte`.
 
-Los tokens de letra y radio y los mixins de puntos de corte nacen en la etapa R2. Hasta entonces,
-esas tres reglas se cuentan como deuda y no bloquean (ver LOS_TOKENS_DE_R2_EXISTEN).
+Los tokens y los mixins viven en `frontend/src/styles/` (etapa R2) y su guía es
+`skills/codigo-legible/references/sistema-visual.md`.
 
 Dónde busca (trinquete, sección 5 del plan de refactor):
 
@@ -36,10 +37,9 @@ FRONTEND = RAIZ / "frontend"
 CODIGO = FRONTEND / "src" / "app"
 CONFIGURACION_DE_LINT = FRONTEND / ".eslintrc.json"
 
-# La etapa R2 crea los tokens `--letra-…` y `--radio-…` y los mixins de puntos de corte. Cuando
-# existan, esta constante pasa a True y esas tres reglas empiezan a bloquear en las carpetas
-# refactorizadas (el calendario del piloto ya tiene 6 tamaños de letra, 1 radio y 1 @media por pasar).
-LOS_TOKENS_DE_R2_EXISTEN = False
+# La etapa R2 creó los tokens `--letra-…` y `--radio-…` y los mixins de puntos de corte: desde
+# entonces, las reglas de letra, radio y `@media` también bloquean en las carpetas refactorizadas.
+LOS_TOKENS_DE_R2_EXISTEN = True
 
 # Cada regla: (nombre, patrón, qué se usa en su lugar, ¿ya bloquea?)
 REGLAS = [
@@ -49,7 +49,11 @@ REGLAS = [
     ("::ng-deep", re.compile(r"::ng-deep"), "una clase global en src/styles/componentes/", True),
     ("!important", re.compile(r"!\s*important"), "una clase global en src/styles/componentes/", True),
     ("tamaño de letra fijo", re.compile(r"\bfont-size\s*:\s*[\d.]+\s*(?:px|rem|em)\b"), "var(--letra-pequena), var(--letra-base)…", LOS_TOKENS_DE_R2_EXISTEN),
+    # `font: 600 16px var(--font-d)` también fija el tamaño; `font: inherit` o `font: 600 var(--letra-base) …` no.
+    ("tamaño de letra fijo en font", re.compile(r"\bfont\s*:[^;{]*?\b[\d.]+\s*(?:px|rem|em)\b"), "font: 600 var(--letra-subtitulo) var(--font-d)", LOS_TOKENS_DE_R2_EXISTEN),
     ("radio fijo", re.compile(r"\bborder-radius\s*:\s*[\d.]+\s*(?:px|rem|em)\b"), "var(--radio-…)", LOS_TOKENS_DE_R2_EXISTEN),
+    # Los demás parciales de src/styles/ emiten CSS: importarlos repetiría ese CSS en cada componente (RD-25).
+    ("@use de un parcial que emite CSS", re.compile(r"@use\s+['\"](?!puntos-de-corte['\"]|sass:)"), "@use 'puntos-de-corte' as *; los tokens se leen con var(--…)", True),
 ]
 
 ATRIBUTO_STYLE = re.compile(r'\bstyle\s*=\s*"([^"]*)"')

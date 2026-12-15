@@ -5,7 +5,7 @@
 qué orden. Esto es el **avance real**, que diverge del plan por definición.
 **Cómo se lee la revisión de cada fase:** [`bitacora-fases.md`](bitacora-fases.md).
 
-Última actualización: **2026-12-12** — FB0 a FB7 en puerta técnica, pendientes de supervisión; rediseño según la maqueta fusionado (PR #49, D-F51); fase FR de refactor iniciada (D-F48).
+Última actualización: **2026-12-14** — FB0 a FB7 en puerta técnica, pendientes de supervisión; rediseño según la maqueta fusionado (PR #49, D-F51); fase FR de refactor en curso (D-F48): R0 y R1 en `staging`, R2 (sistema visual, D-F52) lista para su PR.
 
 ---
 
@@ -31,7 +31,7 @@ qué orden. Esto es el **avance real**, que diverge del plan por definición.
 | FB5 | M06 Trazabilidad | 🟩 | Técnica pasada, con recorrido en vivo | Lotes, detalle con «Siguiente paso», composición, división, bigbags, cierre y pestaña Trazabilidad. Secado en 2 toques y ruta en 3 comprobados en teléfono **emulado**; falta teléfono real, dividir, tardíos y traslados |
 | FB6 | M07 Consulta | 🟩 | Técnica pasada, con recorrido en vivo | Inicio con avisos, consulta por placa y fecha con el ticket al lado, listado con totales y exportación, calendario y búsqueda de la cabecera. Falta cronometrar T03 en un teléfono real y recorrer lo anotado en la bitácora |
 | FB7 | M08 Consolidación | 🟩 | Técnica pasada, con recorrido en vivo | Total mensual por tipo de mineral con avisos de En proceso, anulados excluidos y «al corte», selector de periodo sin futuro y exportación XLSX; pantalla = archivo = calendario (84,80 t en noviembre). Falta cronometrar T05 y T06 en un teléfono real y ver el total cambiar tras una corrección de peso (CA05) |
-| FR | Refactor del frontend (D-F48) | 🟨 | — | 14 etapas; avance en `plan-refactor.md` §12. R0 casi terminada: el piloto ya está en `staging` (PR #51) |
+| FR | Refactor del frontend (D-F48) | 🟨 | — | 14 etapas; avance en `plan-refactor.md` §12. R0 (#51, #60) y R1 (#61) en `staging`; R2, sistema visual global, lista para su PR |
 | FB8 | Estabilización | ⬜ | — | — |
 | FB9 | Despliegue | ⬜ | — | — |
 

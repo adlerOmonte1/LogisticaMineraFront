@@ -15,7 +15,8 @@ Rutas desde `frontend/src/app/`. Alias de importación: `@shared/…`, `@core/�
 5. Listados y pedidos al servidor
 6. Errores
 7. Componentes compartidos
-8. Pendientes de unificar (lógica que hoy está repetida)
+8. Estilos: tokens y piezas comunes
+9. Pendientes de unificar (lógica y estilos que hoy están repetidos)
 
 ---
 
@@ -124,9 +125,16 @@ Para un pedido que no es un listado paginado, sigue el patrón `pedir…AlServid
 | `app-formulario-vehiculo` / `app-formulario-tipo-mineral` | Formularios del catálogo, reutilizados en el registro |
 | `app-acciones-registro` | Acción adicional de un registro (restablecer contraseña, modificar tara) |
 
+## 8. Estilos: `frontend/src/styles/`
+
+Colores, escala de letra, íconos, espacios, radios, sombras, los mixins de puntos de corte y las
+clases comunes (`.tarjeta`, `.tabla`, `.banda`, `.dato`, `.entrada`, diálogos y panel lateral). La
+tabla de cada token, con su tamaño y su uso en la maqueta, está en
+[`sistema-visual.md`](sistema-visual.md). Un token nuevo se agrega allí y en su parcial.
+
 ---
 
-## 8. Pendientes de unificar
+## 9. Pendientes de unificar
 
 Encontrados en el análisis del 12/12/2026. Se resuelven en la etapa R3 del plan
 (`docs/plan-refactor.md`). Al resolverlo, se borra de aquí y se agrega arriba lo nuevo.
@@ -139,6 +147,14 @@ Encontrados en el análisis del 12/12/2026. Se resuelven en la etapa R3 del plan
 | Pipes creados como constantes para dar formato desde el TypeScript | `new ToneladasPipe()` en `dialogo-etapa`, `dialogo-division`, `calculo-bigbags` y `flujo-lote`; `new FechaLimaPipe()` en `dialogo-etapa` y `lote-detalle` | Funciones `escribirToneladas(valor)` y `escribirFechaEnLima(valor, formato)` en `shared/utils/`; los pipes las llaman por dentro |
 | Singular y plural con `=== 1 ? … : …` | 14 lugares en 11 archivos: `campana-avisos`, `pestana-trazabilidad`, `listado-ingresos.page.html`, `pendientes-destare`, `formulario-destare`, `consolidacion.page.html`, `dialogo-asignar` (2), `tabla-cierre`, `flujo-lote`, `composicion-lote` (3) y `lote-detalle.page.html` | `escribirCantidadEnSingularOPlural` (ya existe) |
 | Unir una lista con «y» | `lote-detalle.page.ts` (`minerales.slice(0, -1).join(', ')` + `at(-1)`) | `unirConComasEY(['Oro', 'Plata', 'Cobre'])` → `'Oro, Plata y Cobre'` en `textos.ts` |
+
+Estilos que quedan para la etapa de su módulo (detectados en el recorrido de R2, 14/12/2026):
+
+| Qué | Dónde está hoy | Etapa |
+|---|---|---|
+| Barra de filtros antigua con campos de Material (`.filtros` + `mat-form-field`), en vez de `app-barra-filtros` con `.entrada` (DR-11) | Auditoría, vehículos y usuarios | R5, R6 y R7 |
+| Botones segmentados (30–32 px) y «Limpiar filtros» (34 px) por debajo de 44 px en el teléfono | `app-control-segmentado` y `app-barra-filtros` | R3 |
+| Estilos dentro del `.ts` (`styles:`), que el validador no lee: tamaños con `rem` o `font: 600 16px …` | 47 componentes, según el inventario | La de cada módulo, al separar los archivos |
 
 Para volver a buscar repeticiones en un módulo:
 `bash skills/refactor-legible-modulo/scripts/inventario.sh features/<modulo>`.

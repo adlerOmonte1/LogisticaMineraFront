@@ -1,0 +1,10 @@
+// Avisos (NotificacionService).
+.mat-mdc-snack-bar-container.aviso-exito {
+  --mdc-snackbar-container-color: var(--green);
+  --mat-snack-bar-button-color: var(--texto-sobre-color);
+}
+
+.mat-mdc-snack-bar-container.aviso-error {
+  --mdc-snackbar-container-color: var(--red);
+  --mat-snack-bar-button-color: var(--texto-sobre-color);
+}

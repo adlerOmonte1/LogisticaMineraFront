@@ -1,0 +1,63 @@
+// Colores de la maqueta (LogisticaMinera/Mockup/index.html, `:root`), con los mismos nombres que
+// allí para poder compararlos línea a línea. Los componentes los usan con `var(--label)`,
+// `var(--gold)`…; nunca escriben un color a mano (lo revisa scripts/validar_estilos.py).
+//
+// Tema oscuro (D-F50): queda preparado, no implementado. Como cada color es una variable, el tema
+// oscuro sería un segundo bloque con los mismos nombres y otros valores, dentro de
+// `@media (prefers-color-scheme: dark)`; la maqueta trae esos valores en `:root:not([data-theme])`.
+// Este parcial emite CSS: solo lo reúne `styles.scss`.
+:root {
+  // Fondos y superficies
+  --bg: #f2f1ee; // fondo de la página
+  --surface: #ffffff; // tarjetas, tablas, diálogos
+  --surface-2: #f7f6f3; // encabezado de tabla, pie de diálogo, fondo neutro
+  --fill: #eceae5;
+  --fill-2: #e2dfd8;
+  --hover: #f6f4f0; // fila o botón bajo el puntero
+  --paper: #fcfbf7; // papel del ticket
+  --viewer: #2a2723; // fondo del visor de imágenes
+  --bar: rgba(255, 255, 255, 0.96); // barra superior y barra fija de acciones
+  --tabbar: rgba(255, 255, 255, 0.97); // barra de pestañas del teléfono
+
+  // Texto: de más a menos contraste. Solo estos tres para texto (RD-31).
+  --label: #1c1a17;
+  --label-2: #5e5a53;
+  --label-3: #8b867d;
+  --texto-sobre-color: #ffffff; // texto sobre un fondo verde, rojo o tinta
+
+  // Bordes y separadores
+  --sep: #e6e2da; // entre filas
+  --border: #e1ddd4; // borde de tarjeta
+  --stroke: #cfc9be; // borde de un campo o botón
+
+  // Marca: el oro de Construcción y Minería
+  --gold: #e4a844;
+  --gold-h: #d39731; // oro al pasar el puntero
+  --accent: #c98a1b;
+  --accent-tint: rgba(228, 168, 68, 0.16); // halo de foco, fila elegida
+  --link: #8a5a12;
+  --ink: #1c1a17;
+
+  // Estados: el color de texto y su variante «-b» (más brillante) para bordes y fondos
+  --green: #2e7d32;
+  --green-b: #3e9b45;
+  --orange: #a15c00;
+  --orange-b: #e58a00;
+  --red: #b3261e;
+  --red-b: #d93a2f;
+  --blue: #1f5fa8;
+  --blue-b: #2f74c0;
+  --gray: #5e5a53;
+  --gray-b: #8b867d;
+  --purple: #7a4f24;
+  --purple-b: #9a6835;
+
+  // Menú lateral
+  --sidebar: #1c1a17;
+  --side-text: #dad5ca;
+  --side-muted: #8e887c;
+  --side-hover: rgba(255, 255, 255, 0.06);
+
+  // Fondo oscuro detrás de un diálogo
+  --fondo-del-dialogo: rgba(20, 18, 16, 0.45);
+}

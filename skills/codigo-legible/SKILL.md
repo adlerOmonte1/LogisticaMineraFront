@@ -284,19 +284,20 @@ puntos de corte. Un componente **nunca** escribe:
 
 | No se escribe | Se usa |
 |---|---|
-| `font-size: 13px`, `0.8rem` | `var(--letra-pequena)`, `var(--letra-base)`… (escala de la maqueta, base 14 px) |
+| `font-size: 13px`, `0.8rem`, `font: 600 16px …` | `var(--letra-pequena)`, `var(--letra-base)`… (escala de la maqueta, base 14 px); íconos con `var(--icono-…)` |
 | `font-family: …` | La tipografía global (Barlow; Barlow Semi Condensed para cifras y títulos) |
 | `#1c1a17`, `#ffffff` | `var(--label)`, `var(--surface)`… (variables de la maqueta) |
 | `@media (max-width: 767px)` | `@include telefono { … }`, `@include barra-compacta`, `@include columnas-apiladas` (760, 1100 y 1180 px) |
-| `border-radius: 14px` | `var(--radio-…)` (radios de la maqueta: 1 a 6 px) |
+| `border-radius: 14px` | `var(--radio-control)`, `var(--radio-tarjeta)`… (radios de la maqueta: 1 a 8 px) |
 | `::ng-deep`, `!important` | Una clase global en `src/styles/componentes/` |
 
 Antes de escribir CSS en un componente, busca si ya hay una clase global que lo resuelva (`.tarjeta`,
 `.tabla`, `.banda`, `.dato`, `.formulario`, `.filtros`, `.entrada`, `.panel-lateral`…). Las clases
 siguen el estilo BEM en español que ya usa el proyecto (`.dia__numero`, `.dia--elegido`).
 
-Los parciales de `src/styles/` se crean en la etapa R2 del plan. Hasta entonces, usa las variables
-de `:root` que ya existen en `src/styles.scss` y no agregues valores nuevos escritos a mano.
+Qué token o pieza usar, con su tamaño y dónde lo usa la maqueta, está en
+`references/sistema-visual.md`. Los tokens se leen con `var(--…)` sin importar nada; el único parcial
+que un componente importa es `@use 'puntos-de-corte' as *;`, porque solo trae mixins.
 
 **Responsivo:** toda pantalla funciona a 360 px sin desplazamiento horizontal, con zonas táctiles de
 al menos 44 px, y se revisa también a 768 y 1280 px.

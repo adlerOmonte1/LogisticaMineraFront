@@ -26,10 +26,20 @@ export interface UsuarioSesion { id: number; username: string; nombre_completo: 
 ## 2. Interceptores, en este orden
 
 ```typescript
-provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))
+provideHttpClient(
+  withInterceptors([autenticacionInterceptor, erroresInterceptor, tiempoDeEsperaInterceptor]),
+)
 ```
 
-### `authInterceptor`
+### `tiempoDeEsperaInterceptor` (`core/http/`, D-F54)
+
+- Corta a los 30 s (`TIEMPO_MAXIMO_DE_ESPERA_MS`) un pedido que no responde y lo entrega como falla
+  de red (`status` 0). Va último, junto al servidor, para que el corte pase por `erroresInterceptor`,
+  que le pone el texto «El servidor no respondió a tiempo…» y lo avisa.
+- La renovación no pasa por los interceptores: `SesionApiService.obtenerAccessRenovado` aplica el
+  mismo límite con `timeout`, y si se agota la petición sigue con el `access` que había.
+
+### `autenticacionInterceptor`
 
 - Adjunta `Authorization: Bearer <access>` **solo** a peticiones que empiezan por
   `environment.apiUrl`, y nunca a `auth/login/` ni `auth/refresh/`.
@@ -43,7 +53,7 @@ provideHttpClient(withInterceptors([authInterceptor, errorInterceptor]))
 - El refresh no rota y va por `HttpBackend` (sin interceptores): `POST auth/refresh/ {refresh}` →
   `{access}`.
 
-### `errorInterceptor`
+### `erroresInterceptor`
 
 Normaliza cualquier error a:
 
@@ -68,13 +78,13 @@ parsea.
 | Estado | Qué hace |
 |---|---|
 | 400 | Deja pasar el `ErrorApi`: el formulario lo pinta (skill `frontend-formularios`) |
-| 401 | Lo resuelve `authInterceptor` |
+| 401 | Lo resuelve `erroresInterceptor`: expira la sesión con el mensaje del servidor |
 | 403 `ACCION_NO_AUTORIZADA` | Aviso con el `mensaje`; no navega |
 | 403 contraseña temporal | Marca `debeCambiarClave` y navega a `/cuenta/clave` |
 | 404 | Aviso y vuelta a la lista de origen |
 | 409 | Aviso con el `mensaje`; la página recarga el recurso |
 | 423 | Lo muestra el login |
-| 0 (sin red) / 5xx | Aviso genérico; el formulario **conserva** sus datos y su borrador |
+| 0 (sin red, o sin respuesta en 30 s) / 5xx | Aviso con el texto de la interfaz para cada caso; el formulario **conserva** sus datos y su borrador |
 
 El `mensaje` del servidor **siempre** literal. Un 5xx no se convierte en «Error inesperado»
 descartando el cuerpo: sin `codigo` no se diagnostica nada desde planta.

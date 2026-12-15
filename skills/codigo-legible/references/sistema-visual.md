@@ -59,6 +59,7 @@ Los nombres son los de la maqueta, para compararlos línea a línea.
 | Marca · enlace | `--gold` (y `--gold-h` al pasar el puntero) · `--link` |
 | Estados: texto, y su variante `-b` para bordes y fondos | `--green`, `--orange`, `--red`, `--blue`, `--purple`, `--gray` |
 | Fondo detrás de un diálogo | `--fondo-del-dialogo` |
+| Menú lateral: fondo, texto, texto apagado, bajo el puntero y filete bajo la marca | `--sidebar`, `--side-text`, `--side-muted`, `--side-hover`, `--side-sep` |
 
 Un fondo suave de estado se mezcla con la superficie, como la maqueta:
 `background: color-mix(in srgb, var(--green) 9%, var(--surface));`.
@@ -136,8 +137,8 @@ Se escribe primero el escritorio y se corrige dentro del mixin. No hay mixins «
 | `.campo-filtro`, `.entrada`, `.entrada-con-icono` | Campo de la barra de filtros: etiqueta arriba y entrada nativa | `.field`, `.input` |
 | `.formulario`, `.formulario__ancho`, `.acciones-formulario` | Formulario en dos columnas (una en el teléfono) y su pie | `.grid.g2`, `.sh-f` |
 | `.campo-dudoso` | Campo de Material con lectura de baja confianza: borde de aviso | `.input.warn` |
-| `dialogo-central` (la pone `DialogosService.abrir`) | Diálogo con filete dorado arriba, título de 22 px, pie con fondo; hoja desde abajo en el teléfono | `.modal`, `.sheet` |
-| `panel-lateral` (la pone `DialogosService.abrirLateral`) | Panel a toda la altura desde la derecha, filete dorado a la izquierda | `.overlay.side` |
+| `dialogo-central` (la pone `DialogosService.abrirDialogo`) | Diálogo con filete dorado arriba, título de 22 px, pie con fondo; hoja desde abajo en el teléfono | `.modal`, `.sheet` |
+| `panel-lateral` (la pone `DialogosService.abrirPanelLateral`) | Panel a toda la altura desde la derecha, filete dorado a la izquierda | `.overlay.side` |
 | `.texto-secundario`, `.monoespaciado` | Texto de menos importancia · cifras alineadas en columna | `.muted`, `.tbl .r` |
 
 ## Un sistema de campos por contexto (DR-11)

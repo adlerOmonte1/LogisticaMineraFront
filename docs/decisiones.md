@@ -746,3 +746,41 @@ Además, la etiqueta `v1.0.0` apuntaba al PR #48. Se decide:
   - Las piezas `ficha`, `cifra`, `segmentos` y `aviso-franja`, que en `main` ya tienen su
     equivalente (insignias, `cifra-inicio`, `control-segmentado` y la clase `.banda`), en R2 y R8.
 
+
+## D-F52. El sistema visual queda en `src/styles/`: escala, íconos, diálogos y campos
+
+**Fecha:** 2026-12-14 · **Fase:** FR (etapa R2) · Aplica D-F50 y retoma D-F46 y D-F47 · Guía:
+`skills/codigo-legible/references/sistema-visual.md`
+
+- **`styles.scss` solo reúne parciales** de `src/styles/`: tema de Material, colores, fuentes,
+  letra, espacios, radios, sombras, base, piezas comunes (`componentes/`) y utilidades. Los tokens son
+  variables CSS de `:root`; el único parcial que importa un componente es `puntos-de-corte`, que solo
+  trae los mixins `telefono` (760 px), `barra-compacta` (1100 px) y `columnas-apiladas` (1180 px).
+- **La escala de letra tiene 12 tamaños** (11 a 28 px), no los 6 del plan: la maqueta usa de verdad
+  12, 13 y 13.5 px. A eso se suman `--letra-campo-tactil` (16 px) y 6 tamaños de ícono (12 a
+  56 px). Los tamaños sueltos de la maqueta (14.5, 18, 20 px…) se llevan al más cercano con su módulo.
+- **Diálogos (D-F47, parte global):** `DialogosService.abrir()` pone la clase `dialogo-central`:
+  filete dorado arriba, radio de 6 px, título de 22 px y pie con fondo; en el teléfono, hoja que sube
+  desde abajo. Se ajustan con las variables de Material, sin `::ng-deep`. La cabecera con «Cerrar»
+  (`cabecera-dialogo`) y la confirmación con formato de alerta quedan para R3 y R10.
+- **Tarjeta (D-F46):** radio de 6 px y 20 px de relleno (16 en el teléfono). Desaparece `--radio`
+  (14 px).
+- **Tabla de Material:** encabezado de 12.5 px sobre `--surface-2` y filas con el filete `--sep`,
+  como `.tbl`.
+- **Campos (DR-11):** `.entrada` solo en la barra de filtros; Material en formularios y diálogos. En
+  el teléfono, los dos miden al menos 44 px y escriben en 16 px, porque con menos iOS amplía la página
+  al tocar el campo (DEF-F001).
+- **Fuentes alojadas (DR-2):** Barlow, Barlow Semi Condensed y Material Icons en
+  `src/assets/fuentes/`, con sus licencias; `index.html` ya no pide nada a Google Fonts.
+- **No se copia de la maqueta**, a propósito: el `body` sigue en 16 px (bajar a 15 px mueve todas las
+  pantallas a la vez; se decide en R13), los enlaces conservan el subrayado (RD-33) y el panel lateral
+  ocupa toda la pantalla en el teléfono. Las piezas `ficha`, `cifra`, `segmentos` y `aviso-franja` del
+  PR #48 no vuelven: `main` ya tiene sus equivalentes.
+- **Lo que cambia de ancho al unificar los puntos de corte:** entre 600 y 760 px, el formulario pasa a
+  una columna y el calendario oculta las toneladas de cada día; entre 761 y 767 px, las tablas se ven
+  como tabla en lugar de tarjetas.
+- **El validador de estilos bloquea** desde R2 los tamaños de letra (también en el atajo `font:`), los
+  radios y los `@media` con píxeles, y el `@use` de un parcial que emite CSS.
+
+**Si se revierte:** cada componente volvería a elegir tamaños, radios y anchos, y los diálogos, las
+tarjetas y los campos se verían distintos de una pantalla a otra.

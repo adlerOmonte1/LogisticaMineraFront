@@ -1,0 +1,31 @@
+.linea {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.evento {
+  display: grid;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.evento__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+.evento__operacion {
+  font-weight: 600;
+}
+.evento__autor::before {
+  content: 'por ';
+}
+.evento__motivo {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

@@ -1,0 +1,33 @@
+.cambios {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cambio {
+  display: grid;
+  gap: 2px 16px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+.cambio__campo {
+  font-weight: 600;
+}
+.cambio__valor {
+  display: flex;
+  gap: 8px;
+}
+.cambio__rotulo {
+  min-width: 56px;
+  color: var(--label-3);
+  font-size: 0.8rem;
+}
+@media (min-width: 768px) {
+  .cambio {
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: baseline;
+  }
+}

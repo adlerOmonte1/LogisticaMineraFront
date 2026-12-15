@@ -21,20 +21,7 @@ export interface DatosDialogoTipoMineral extends DatosDialogoEnvio<ValorTipoMine
   standalone: true,
   imports: [MatDialogModule, FormularioTipoMineralComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h2 mat-dialog-title>{{ titulo }}</h2>
-    <mat-dialog-content>
-      <app-formulario-tipo-mineral
-        [tipoMineral]="datos.tipoMineral"
-        [desdeRegistro]="datos.desdeRegistro ?? false"
-        [textoEnviar]="datos.textoEnviar ?? 'Guardar'"
-        [error]="envio.error()"
-        [enviando]="envio.enviando()"
-        (enviar)="guardar($event)"
-        (cancelar)="cerrar()"
-      />
-    </mat-dialog-content>
-  `,
+  templateUrl: './dialogo-tipo-mineral.component.html',
 })
 export class DialogoTipoMineralComponent extends DialogoEnvioBase<
   ValorTipoMineral,

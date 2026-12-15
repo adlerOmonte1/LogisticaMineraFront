@@ -25,59 +25,8 @@ const ANIOS_ATRAS = 5;
   standalone: true,
   imports: [MatButtonModule, MatFormFieldModule, MatIconModule, MatSelectModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="selector" role="group" aria-label="Periodo">
-      <button
-        mat-icon-button
-        type="button"
-        aria-label="Mes anterior"
-        data-prueba="periodo-anterior"
-        (click)="cambio.emit(anterior())"
-      >
-        <mat-icon>chevron_left</mat-icon>
-      </button>
-      <mat-form-field class="selector__mes">
-        <mat-label>Mes</mat-label>
-        <mat-select [value]="periodo().mes" (valueChange)="elegirMes($event)" data-prueba="periodo-mes">
-          @for (opcion of meses(); track opcion.mes) {
-            <mat-option [value]="opcion.mes">{{ opcion.nombre }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      <mat-form-field class="selector__anio">
-        <mat-label>Año</mat-label>
-        <mat-select [value]="periodo().anio" (valueChange)="elegirAnio($event)" data-prueba="periodo-anio">
-          @for (anio of anios(); track anio) {
-            <mat-option [value]="anio">{{ anio }}</mat-option>
-          }
-        </mat-select>
-      </mat-form-field>
-      <button
-        mat-icon-button
-        type="button"
-        aria-label="Mes siguiente"
-        data-prueba="periodo-siguiente"
-        [disabled]="!haySiguiente()"
-        (click)="cambio.emit(siguiente())"
-      >
-        <mat-icon>chevron_right</mat-icon>
-      </button>
-    </div>
-  `,
-  styles: `
-    .selector {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 4px 8px;
-    }
-    .selector__mes {
-      width: 150px;
-    }
-    .selector__anio {
-      width: 110px;
-    }
-  `,
+  templateUrl: './selector-periodo.component.html',
+  styleUrl: './selector-periodo.component.scss',
 })
 export class SelectorPeriodoComponent {
   readonly periodo = input.required<Periodo>();

@@ -1,0 +1,28 @@
+@if (eventos().length === 0) {
+  <app-estado-vacio icono="history" [mensaje]="mensajeVacio()" />
+} @else {
+  <ol class="linea" aria-label="Eventos en orden cronológico">
+    @for (evento of eventos(); track evento.id) {
+      <li class="evento" data-prueba="evento">
+        <div class="evento__cabecera">
+          <time class="evento__fecha monoespaciado" [attr.datetime]="evento.fecha_hora" data-prueba="fecha">
+            {{ evento.fecha_hora | fechaLima }}
+          </time>
+          <app-insignia-estado [texto]="evento.accion_texto" [tono]="tono(evento)" />
+          @if (operacion(evento); as texto) {
+            <span class="evento__operacion" data-prueba="operacion">{{ texto }}</span>
+          }
+          <span class="evento__autor texto-secundario" data-prueba="autor">
+            {{ evento.usuario ?? 'Sin sesión' }}
+          </span>
+        </div>
+        @if (evento.motivo) {
+          <p class="evento__motivo" data-prueba="motivo">
+            <span class="texto-secundario">Motivo:</span> {{ evento.motivo }}
+          </p>
+        }
+        <app-cambios-evento [cambios]="evento.cambios" />
+      </li>
+    }
+  </ol>
+}

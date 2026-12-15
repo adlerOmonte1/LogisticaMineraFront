@@ -7,6 +7,7 @@ import { CodigoEtapa, SiguientePaso } from '@models/lote.model';
 import { InsigniaEstadoComponent } from '@shared/components/insignia-estado/insignia-estado.component';
 import { TarjetaEtapaComponent } from '@shared/components/tarjeta-etapa/tarjeta-etapa.component';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 import { EtapaFlujo, FlujoLote, LineaFlujo, TardioFlujo } from '../../domain/flujo-lote';
 
 /**
@@ -213,9 +214,7 @@ import { EtapaFlujo, FlujoLote, LineaFlujo, TardioFlujo } from '../../domain/flu
             <mat-icon aria-hidden="true">inventory_2</mat-icon>
             @if (linea.bigbags.cantidad > 0) {
               <span>
-                <strong
-                  >{{ linea.bigbags.cantidad }}
-                  {{ linea.bigbags.cantidad === 1 ? 'bigbag' : 'bigbags' }}</strong
+                <strong>{{ escribirCantidadDeBigbags(linea.bigbags.cantidad) }}</strong
                 >, ≈ {{ linea.bigbags.ensacadoTn | toneladas }} ensacadas
                 <span class="linea__estimacion">(estimación)</span>
               </span>
@@ -457,5 +456,10 @@ export class FlujoLoteComponent {
     return paso.elegir_ruta
       ? `${paso.carga}: registrar siguiente paso`
       : `${paso.carga}: registrar ${(paso.etapa ?? '').toLowerCase()}`;
+  }
+
+  /** 1 → '1 bigbag'; 12 → '12 bigbags'. */
+  protected escribirCantidadDeBigbags(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'bigbag', 'bigbags');
   }
 }

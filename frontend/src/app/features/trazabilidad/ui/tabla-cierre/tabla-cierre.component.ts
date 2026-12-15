@@ -6,6 +6,7 @@ import { RouterLink } from '@angular/router';
 import { LoteFila, ResumenLote } from '@models/lote.model';
 import { InsigniaEstadoComponent } from '@shared/components/insignia-estado/insignia-estado.component';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 
 type EstadoCierre = 'calculando' | 'no-disponible' | 'listo' | 'pendientes';
 
@@ -101,7 +102,7 @@ export class TablaCierreComponent {
   }
 
   protected textoPendientes(lote: LoteFila): string {
-    const n = this.resumenes()[lote.id]?.pendientes.length ?? 0;
-    return `${n} ${n === 1 ? 'pendiente' : 'pendientes'}`;
+    const cantidad = this.resumenes()[lote.id]?.pendientes.length ?? 0; // 2
+    return escribirCantidadEnSingularOPlural(cantidad, 'pendiente', 'pendientes'); // '2 pendientes'
   }
 }

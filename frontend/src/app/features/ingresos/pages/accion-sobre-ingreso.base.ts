@@ -1,12 +1,12 @@
 import { Directive, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { comoErrorApi } from '@shared/utils/errores';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
 import { ErrorApi } from '@models/error-api.model';
 import { Ingreso } from '@models/ingreso.model';
 import { ConMensaje } from '@models/pagina.model';
 import { EnvioFormulario } from '@shared/formularios/envio-formulario';
+import { comoErrorApi } from '@shared/utils/errores';
 import { IngresosApiService } from '../data-access/ingresos-api.service';
 
 /**

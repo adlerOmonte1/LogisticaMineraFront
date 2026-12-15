@@ -13,6 +13,7 @@ import { EstadoVacioComponent } from '@shared/components/estado-vacio/estado-vac
 import { DatosDialogoEnvio, DialogoEnvioBase } from '@shared/dialogos/dialogo-envio.base';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { elegirPalabraSegunCantidad, escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 
 export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, RespuestaLote> {
   disponibles: DisponiblesLote;
@@ -82,7 +83,9 @@ export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, Re
           <section class="grupo" aria-labelledby="titulo-propios">
             <div class="grupo__cabecera">
               <h3 id="titulo-propios" class="grupo__titulo">{{ datos.minerales || 'Mineral del lote' }}</h3>
-              <span class="grupo__cuenta">{{ cuenta(datos.disponibles.ingresos.length) }}</span>
+              <span class="grupo__cuenta">{{
+                escribirCantidadDeIngresos(datos.disponibles.ingresos.length)
+              }}</span>
             </div>
             @for (ingreso of datos.disponibles.ingresos; track ingreso.id) {
               <ng-container *ngTemplateOutlet="fila; context: { $implicit: ingreso }" />
@@ -119,7 +122,9 @@ export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, Re
                   <div class="grupo">
                     <div class="grupo__cabecera">
                       <strong>{{ grupo.tipo_mineral.nombre }}</strong>
-                      <span class="grupo__cuenta">{{ cuenta(grupo.ingresos.length) }}</span>
+                      <span class="grupo__cuenta">{{
+                        escribirCantidadDeIngresos(grupo.ingresos.length)
+                      }}</span>
                     </div>
                     @for (ingreso of grupo.ingresos; track ingreso.id) {
                       <ng-container *ngTemplateOutlet="fila; context: { $implicit: ingreso }" />
@@ -150,7 +155,7 @@ export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, Re
         @if (hayDisponibles) {
           <span class="panel__seleccion" role="status" data-prueba="seleccion">
             @if (seleccion().size > 0) {
-              <strong>{{ seleccion().size }}</strong> {{ seleccion().size === 1 ? 'elegido' : 'elegidos' }} ·
+              <strong>{{ seleccion().size }}</strong> {{ elegirPalabraElegido(seleccion().size) }} ·
               {{ toneladasElegidas() | toneladas }}
             } @else {
               Elija los ingresos
@@ -388,8 +393,14 @@ export class DialogoAsignarComponent extends DialogoEnvioBase<
     this.todos.filter((i) => this.seleccion().has(i.id)).reduce((s, i) => s + Number(i.peso_neto_tn ?? 0), 0),
   );
 
-  protected cuenta(n: number): string {
-    return `${n} ${n === 1 ? 'ingreso' : 'ingresos'}`;
+  /** 1 → '1 ingreso'; 4 → '4 ingresos'. */
+  protected escribirCantidadDeIngresos(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'ingreso', 'ingresos');
+  }
+
+  /** La palabra que va junto a la cifra en negrita: 1 → 'elegido'; 3 → 'elegidos'. */
+  protected elegirPalabraElegido(cantidad: number): string {
+    return elegirPalabraSegunCantidad(cantidad, 'elegido', 'elegidos');
   }
 
   protected alternar(id: number): void {

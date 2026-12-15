@@ -11,8 +11,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { CodigoRuta, ParteNueva, RespuestaLote, RutaCatalogo } from '@models/lote.model';
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { DatosDialogoEnvio, DialogoEnvioBase } from '@shared/dialogos/dialogo-envio.base';
-import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
 import { parsearFraccion, sumarFracciones, textoSuma } from '@shared/utils/fraccion';
+import { escribirToneladas } from '@shared/utils/formatos';
 
 export interface DatosDialogoDivision extends DatosDialogoEnvio<ParteNueva[], RespuestaLote> {
   rutas: readonly RutaCatalogo[];
@@ -41,8 +41,6 @@ function nuevaParte(
     ruta: new FormControl<CodigoRuta | ''>(ruta, { nonNullable: true }),
   });
 }
-
-const TONELADAS = new ToneladasPipe();
 
 /**
  * Dividir el lote en partes, cada una con su nombre, su fracción (`1/3`, `0.5`) y su ruta.
@@ -262,7 +260,7 @@ export class DialogoDivisionComponent extends DialogoEnvioBase<
         ]
       : [nuevaParte(), nuevaParte()],
   );
-  protected readonly total = TONELADAS.transform(this.datos.toneladas);
+  protected readonly total = escribirToneladas(this.datos.toneladas);
   protected readonly formulario = new FormGroup({ partes: this.partes });
 
   private readonly valores = toSignal(this.partes.valueChanges, { initialValue: this.partes.getRawValue() });
@@ -274,7 +272,7 @@ export class DialogoDivisionComponent extends DialogoEnvioBase<
     return this.valores().map((p) => {
       const fraccion = parsearFraccion(p.fraccion ?? '');
       return this.datos.toneladas && fraccion !== null && fraccion > 0
-        ? TONELADAS.transform(total * fraccion)
+        ? escribirToneladas(total * fraccion)
         : null;
     });
   });

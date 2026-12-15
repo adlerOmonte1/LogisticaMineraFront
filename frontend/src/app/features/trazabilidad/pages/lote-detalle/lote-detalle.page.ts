@@ -18,7 +18,6 @@ import { EMPTY, Observable, filter, switchMap } from 'rxjs';
 import { AutorizacionService } from '@core/autorizacion/autorizacion.service';
 import { TiposMineralApiService } from '@core/catalogo/tipos-mineral-api.service';
 import { DialogosService } from '@core/dialogos/dialogos.service';
-import { comoErrorApi } from '@shared/utils/errores';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
 import { ErrorApi, esErrorApi } from '@models/error-api.model';
 import {
@@ -35,7 +34,10 @@ import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/
 import { InsigniaEstadoComponent } from '@shared/components/insignia-estado/insignia-estado.component';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { comoErrorApi } from '@shared/utils/errores';
 import { PresentacionEstado, presentarEstadoDetalle } from '@shared/utils/presentacion-lote';
+import { escribirFechaEnLima } from '@shared/utils/formatos';
+import { escribirCantidadEnSingularOPlural, unirConComasEY } from '@shared/utils/textos';
 import { CatalogoRecorridoApiService } from '../../data-access/catalogo-recorrido-api.service';
 import { LotesApiService } from '../../data-access/lotes-api.service';
 import {
@@ -65,8 +67,6 @@ import {
   DialogoMineralComponent,
 } from '../../ui/dialogo-mineral/dialogo-mineral.component';
 import { FlujoLoteComponent } from '../../ui/flujo-lote/flujo-lote.component';
-
-const FECHA = new FechaLimaPipe();
 
 function esRespuestaEtapa(respuesta: RespuestaLote): respuesta is RespuestaEtapa {
   return 'paso' in respuesta;
@@ -134,10 +134,9 @@ export class LoteDetallePage {
     if (!lote) {
       return '';
     }
-    const minerales = lote.composicion.map((g) => g.tipo_mineral.nombre);
-    const texto =
-      minerales.length > 1 ? `${minerales.slice(0, -1).join(', ')} y ${minerales.at(-1)}` : minerales[0];
-    return [lote.codigo, texto, `abierto el ${FECHA.transform(lote.fecha_apertura, 'fecha')}`]
+    const minerales = lote.composicion.map((grupo) => grupo.tipo_mineral.nombre); // ['Mineral A', 'Mineral B']
+    const texto = unirConComasEY(minerales); // 'Mineral A y Mineral B'
+    return [lote.codigo, texto, `abierto el ${escribirFechaEnLima(lote.fecha_apertura, 'fecha')}`]
       .filter(Boolean)
       .join(', ');
   });
@@ -409,5 +408,10 @@ export class LoteDetallePage {
           }
         },
       });
+  }
+
+  /** 1 → '1 tardío'; 2 → '2 tardíos'. */
+  protected escribirCantidadDeTardios(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'tardío', 'tardíos');
   }
 }

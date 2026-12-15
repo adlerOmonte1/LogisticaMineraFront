@@ -5,22 +5,15 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 
 import { Periodo } from '@models/consolidacion.model';
-import { NOMBRES_DE_LOS_MESES } from '@shared/utils/fecha-hora';
+import {
+  NOMBRES_DE_LOS_MESES,
+  calcularMesAnterior,
+  calcularMesSiguiente,
+  compararMeses,
+} from '@shared/utils/fecha-hora';
 
 /** Años que ofrece el selector hacia atrás desde el límite (o desde el periodo elegido). */
 const ANIOS_ATRAS = 5;
-
-export function compararPeriodos(a: Periodo, b: Periodo): number {
-  return a.anio - b.anio || a.mes - b.mes;
-}
-
-export function periodoAnterior({ anio, mes }: Periodo): Periodo {
-  return mes === 1 ? { anio: anio - 1, mes: 12 } : { anio, mes: mes - 1 };
-}
-
-export function periodoSiguiente({ anio, mes }: Periodo): Periodo {
-  return mes === 12 ? { anio: anio + 1, mes: 1 } : { anio, mes: mes + 1 };
-}
 
 /**
  * Mes y año, con flechas para el anterior y el siguiente. Con `limite` (el mes en curso) no
@@ -93,11 +86,11 @@ export class SelectorPeriodoComponent {
 
   readonly cambio = output<Periodo>();
 
-  protected readonly anterior = computed(() => periodoAnterior(this.periodo()));
-  protected readonly siguiente = computed(() => periodoSiguiente(this.periodo()));
+  protected readonly anterior = computed(() => calcularMesAnterior(this.periodo()));
+  protected readonly siguiente = computed(() => calcularMesSiguiente(this.periodo()));
   protected readonly haySiguiente = computed(() => {
     const limite = this.limite();
-    return limite === null || compararPeriodos(this.siguiente(), limite) <= 0;
+    return limite === null || compararMeses(this.siguiente(), limite) <= 0;
   });
 
   /** Los meses del año elegido; en el año del límite, solo hasta el mes del límite. */

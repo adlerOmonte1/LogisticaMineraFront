@@ -107,7 +107,7 @@
       </p>
       <p class="resumen__totales" data-prueba="totales">
         <strong>{{ resultado.totales.ingresos }}</strong>
-        {{ resultado.totales.ingresos === 1 ? 'ingreso' : 'ingresos' }} ·
+        {{ elegirPalabraIngreso(resultado.totales.ingresos) }} ·
         <strong>{{ resultado.totales.toneladas | toneladas }}</strong>
         <span class="texto-secundario">
           (sin contar anulados ni en proceso) · {{ resultado.totales.registrados }} registrados ·

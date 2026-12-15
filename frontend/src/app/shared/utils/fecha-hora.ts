@@ -101,14 +101,19 @@ export function separarFechaYHoraLima(iso: string): FechaYHora {
 }
 
 /**
- * La fecha de hoy en la planta, a partir de la hora actual en milisegundos (la que da `RELOJ`).
- * Se pide la hora como dato, y no se lee el reloj aquí, para que las pruebas puedan fijarla.
+ * La fecha y la hora de ahora en la planta, a partir de la hora actual en milisegundos (la que da
+ * `RELOJ`). Se pide la hora como dato, y no se lee el reloj aquí, para que las pruebas puedan fijarla.
  *
- * Ejemplo: a las 23:30 de Lima del 12 de diciembre (04:30 del 13 en UTC) → '2026-12-12'.
+ * Ejemplo: 04:30 del 13 de diciembre en UTC → { fecha: '2026-12-12', hora: '23:30' }.
  */
-export function obtenerFechaDeHoyEnLima(ahoraEnMilisegundos: number): string {
+export function obtenerFechaYHoraDeAhoraEnLima(ahoraEnMilisegundos: number): FechaYHora {
   const ahoraEnIso = new Date(ahoraEnMilisegundos).toISOString(); // '2026-12-13T04:30:00.000Z'
-  return separarFechaYHoraLima(ahoraEnIso).fecha; // '2026-12-12'
+  return separarFechaYHoraLima(ahoraEnIso);
+}
+
+/** La fecha de hoy en la planta. Ejemplo: a las 23:30 de Lima del 12 de diciembre → '2026-12-12'. */
+export function obtenerFechaDeHoyEnLima(ahoraEnMilisegundos: number): string {
+  return obtenerFechaYHoraDeAhoraEnLima(ahoraEnMilisegundos).fecha;
 }
 
 /**

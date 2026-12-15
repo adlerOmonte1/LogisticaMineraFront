@@ -55,8 +55,7 @@
     @if (consolidado.anulados_excluidos === 0) {
       Ningún ingreso anulado en el periodo.
     } @else {
-      {{ consolidado.anulados_excluidos }}
-      {{ consolidado.anulados_excluidos === 1 ? 'ingreso anulado excluido' : 'ingresos anulados excluidos' }}
+      {{ escribirAnuladosExcluidos(consolidado.anulados_excluidos) }}
       del total.
     }
   </p>

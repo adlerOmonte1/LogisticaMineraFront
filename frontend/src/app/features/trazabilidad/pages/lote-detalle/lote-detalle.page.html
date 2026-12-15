@@ -82,7 +82,7 @@
         <strong class="dato__valor">
           {{ lote.total.ingresos }}
           @if (tardios() > 0) {
-            ({{ tardios() }} {{ tardios() === 1 ? 'tardío' : 'tardíos' }})
+            ({{ escribirCantidadDeTardios(tardios()) }})
           }
         </strong>
       </div>

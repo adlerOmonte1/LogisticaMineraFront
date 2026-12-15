@@ -8,7 +8,6 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 
 import { AutorizacionService } from '@core/autorizacion/autorizacion.service';
-import { comoErrorApi } from '@shared/utils/errores';
 import { ACCION_PRINCIPAL, NAVEGACION, filtrarPorPermiso } from '@core/layout/navegacion';
 import { SesionService } from '@core/sesion/sesion.service';
 import { InicioDia } from '@models/consulta.model';
@@ -17,6 +16,7 @@ import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.
 import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/encabezado-pagina.component';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
 import { EtiquetaRolPipe } from '@shared/pipes/etiqueta-rol.pipe';
+import { comoErrorApi } from '@shared/utils/errores';
 import { ConsultaApiService } from '../../data-access/consulta-api.service';
 import { BarrasSemanaComponent } from '../../ui/barras-semana/barras-semana.component';
 import { CifraInicioComponent } from '../../ui/cifra-inicio/cifra-inicio.component';

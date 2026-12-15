@@ -22,6 +22,7 @@ import { MarcoListadoComponent } from '@shared/components/marco-listado/marco-li
 import { crearListadoPaginado } from '@shared/listados/listado-paginado';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { elegirPalabraSegunCantidad } from '@shared/utils/textos';
 import { ConsultaApiService } from '../../data-access/consulta-api.service';
 import { TablaIngresosComponent } from '../../ui/tabla-ingresos/tabla-ingresos.component';
 
@@ -139,5 +140,10 @@ export class ListadoIngresosPage implements OnInit {
         // «No hay ingresos para exportar» llega dentro de un Blob y el interceptor lo traduce (CA14).
         error: (error: unknown) => this.notificacion.rechazo(error),
       });
+  }
+
+  /** La palabra que va junto a la cifra en negrita: 1 → 'ingreso'; 5 → 'ingresos'. */
+  protected elegirPalabraIngreso(cantidad: number): string {
+    return elegirPalabraSegunCantidad(cantidad, 'ingreso', 'ingresos');
   }
 }

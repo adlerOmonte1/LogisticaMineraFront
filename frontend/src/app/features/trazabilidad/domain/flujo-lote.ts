@@ -11,9 +11,8 @@ import {
   SiguientePaso,
 } from '@models/lote.model';
 import { EstadoEtapa } from '@models/trazabilidad.model';
-import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
-
-const TONELADAS = new ToneladasPipe();
+import { escribirToneladas } from '@shared/utils/formatos';
+import { unirConComasEY } from '@shared/utils/textos';
 
 /**
  * Modelo de presentación del recorrido de un lote, como lo dibuja la maqueta: el secado común,
@@ -289,7 +288,7 @@ class ContextoFlujo {
       detalle: [
         descripcion ?? 'Ruta por definir',
         datos.fraccion ? `${datos.fraccion} del lote` : null,
-        datos.toneladas ? `${datos.estimacion ? '≈ ' : ''}${TONELADAS.transform(datos.toneladas)}` : null,
+        datos.toneladas ? `${datos.estimacion ? '≈ ' : ''}${escribirToneladas(datos.toneladas)}` : null,
       ]
         .filter(Boolean)
         .join(', '),
@@ -334,14 +333,16 @@ class ContextoFlujo {
 
 /** `['Zarandeo', 'Molienda', 'Ensacado']` → «Zarandeo, molienda y ensacado». */
 export function describirEtapas(nombres: readonly string[]): string {
-  if (nombres.length === 0) {
-    return '';
+  // Solo la primera etapa conserva la mayúscula: ['Chancado', 'Molienda'] → ['Chancado', 'molienda'].
+  const nombresEnLaFrase: string[] = [];
+  for (const nombre of nombres) {
+    if (nombresEnLaFrase.length === 0) {
+      nombresEnLaFrase.push(nombre);
+    } else {
+      nombresEnLaFrase.push(nombre.toLowerCase());
+    }
   }
-  const minusculas = nombres.map((n, i) => (i === 0 ? n : n.toLowerCase()));
-  if (minusculas.length === 1) {
-    return minusculas[0];
-  }
-  return `${minusculas.slice(0, -1).join(', ')} y ${minusculas[minusculas.length - 1]}`;
+  return unirConComasEY(nombresEnLaFrase); // 'Chancado y molienda'
 }
 
 /**

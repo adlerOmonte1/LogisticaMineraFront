@@ -20,6 +20,7 @@ import { aplicarErrorEnFormulario } from '@shared/formularios/errores-formulario
 import { decimalPositivo, normalizarDecimal } from '@shared/formularios/validadores';
 import { ErrorCampoPipe } from '@shared/pipes/error-campo.pipe';
 import { aIsoLima } from '@shared/utils/fecha-hora';
+import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 
 export interface DatosDestare {
   tara_tn: string;
@@ -51,8 +52,8 @@ export interface DatosDestare {
         Destare del vehículo <span class="monoespaciado">{{ vehiculo().placa }}</span>
       </h2>
       <p class="texto-secundario">
-        La tara se fija una sola vez y se aplica a sus {{ vehiculo().ingresos }}
-        {{ vehiculo().ingresos === 1 ? 'ingreso' : 'ingresos' }} en proceso.
+        La tara se fija una sola vez y se aplica a sus
+        {{ escribirCantidadDeIngresos(vehiculo().ingresos) }} en proceso.
       </p>
       <app-aviso-error [error]="error()" />
 
@@ -161,5 +162,10 @@ export class FormularioDestareComponent {
         Object.entries(this.justificaciones()).filter(([, texto]) => texto.trim() !== ''),
       ),
     });
+  }
+
+  /** 1 → '1 ingreso'; 3 → '3 ingresos'. */
+  protected escribirCantidadDeIngresos(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'ingreso', 'ingresos');
   }
 }

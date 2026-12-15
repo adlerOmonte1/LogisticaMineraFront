@@ -14,6 +14,7 @@ import { InsigniaEstadoComponent } from '@shared/components/insignia-estado/insi
 import { TarjetaEtapaComponent } from '@shared/components/tarjeta-etapa/tarjeta-etapa.component';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
 import { presentarEstadoLote } from '@shared/utils/presentacion-lote';
+import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 
 interface LineaVista {
   nombre: string;
@@ -73,8 +74,7 @@ interface LineaVista {
                   </span>
                 } @else {
                   <span data-prueba="ruta-por-decidir">
-                    Ruta por decidir · {{ trazabilidad().etapas_recorridas }}
-                    {{ trazabilidad().etapas_recorridas === 1 ? 'etapa recorrida' : 'etapas recorridas' }}
+                    Ruta por decidir · {{ escribirEtapasRecorridas(trazabilidad().etapas_recorridas) }}
                   </span>
                 }
                 @if (trazabilidad().proceso_completo) {
@@ -347,5 +347,10 @@ export class PestanaTrazabilidadComponent {
 
   protected estadoDe(etapa: EtapaTrazada): EstadoEtapa {
     return etapa.completada ? 'hecha' : 'pendiente';
+  }
+
+  /** 1 → '1 etapa recorrida'; 3 → '3 etapas recorridas'. */
+  protected escribirEtapasRecorridas(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'etapa recorrida', 'etapas recorridas');
   }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 
+import { RELOJ } from '@core/sesion/reloj';
 import {
   CodigoEtapa,
   CodigoRuta,
@@ -22,10 +23,9 @@ import {
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { DatosDialogoEnvio, DialogoEnvioBase } from '@shared/dialogos/dialogo-envio.base';
 import { normalizarDecimal } from '@shared/formularios/validadores';
-import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
-import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
-import { aIsoLima, separarFechaYHoraLima } from '@shared/utils/fecha-hora';
+import { aIsoLima, obtenerFechaYHoraDeAhoraEnLima } from '@shared/utils/fecha-hora';
 import { sumarFracciones, textoSuma } from '@shared/utils/fraccion';
+import { escribirFechaEnLima, escribirToneladas } from '@shared/utils/formatos';
 import { describirEtapas } from '../../domain/flujo-lote';
 import { CalculoBigbagsComponent, crearGrupoBigbags } from '../calculo-bigbags/calculo-bigbags.component';
 
@@ -61,9 +61,6 @@ interface OpcionRuta {
   descripcion: string;
   empiezaConMolienda: boolean;
 }
-
-const FECHA = new FechaLimaPipe();
-const TONELADAS = new ToneladasPipe();
 
 /**
  * Registrar el paso que ofrece el servidor, como «Registrar paso» de la maqueta. Arriba, la
@@ -297,7 +294,7 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
 
   protected readonly formulario = new FormGroup({
     ruta: new FormControl<CodigoRuta | null>(null),
-    fecha_hora: new FormControl(ahoraLocal(), { nonNullable: true }),
+    fecha_hora: new FormControl(escribirAhoraParaElCampo(inject(RELOJ)()), { nonNullable: true }),
     horas_molienda: new FormControl('', { nonNullable: true }),
     observacion: new FormControl('', { nonNullable: true }),
     bigbags: crearGrupoBigbags(),
@@ -359,11 +356,9 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
 
   private armarContexto(): string {
     const { siguiente, toneladas, anterior } = this.datos;
-    const carga = toneladas
-      ? `${siguiente.carga}, ${TONELADAS.transform(toneladas)}.`
-      : `${siguiente.carga}.`;
+    const carga = toneladas ? `${siguiente.carga}, ${escribirToneladas(toneladas)}.` : `${siguiente.carga}.`;
     const previa = anterior
-      ? `Etapa anterior: ${anterior.etapa_texto}, ${FECHA.transform(anterior.fecha_hora)}.`
+      ? `Etapa anterior: ${anterior.etapa_texto}, ${escribirFechaEnLima(anterior.fecha_hora)}.`
       : siguiente.etapa === 'SECADO'
         ? 'Primera etapa del proceso.'
         : '';
@@ -371,8 +366,11 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
   }
 }
 
-/** «Ahora» en la zona de la planta, con el formato de un `datetime-local`; solo se muestra. */
-function ahoraLocal(): string {
-  const { fecha, hora } = separarFechaYHoraLima(new Date().toISOString());
-  return `${fecha}T${hora}`;
+/**
+ * «Ahora» en la zona de la planta, con el formato de un `datetime-local`; solo se muestra.
+ * Ejemplo: → '2026-12-12T10:30'.
+ */
+function escribirAhoraParaElCampo(ahoraEnMilisegundos: number): string {
+  const ahora = obtenerFechaYHoraDeAhoraEnLima(ahoraEnMilisegundos); // { fecha: '2026-12-12', hora: '10:30' }
+  return `${ahora.fecha}T${ahora.hora}`;
 }

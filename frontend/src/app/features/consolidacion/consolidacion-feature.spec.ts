@@ -11,17 +11,13 @@ import { ArchivoDescargado, DescargaService } from '@core/http/descarga.service'
 import { NotificacionService } from '@core/notificacion/notificacion.service';
 import { Periodo } from '@models/consolidacion.model';
 import { ErrorApi } from '@models/error-api.model';
-import {
-  SelectorPeriodoComponent,
-  compararPeriodos,
-  periodoAnterior,
-  periodoSiguiente,
-} from '@shared/components/selector-periodo/selector-periodo.component';
+import { SelectorPeriodoComponent } from '@shared/components/selector-periodo/selector-periodo.component';
+import { obtenerMesEnCursoEnLima } from '@shared/utils/fecha-hora';
 import { estabilizar } from '../../testing/estabilizar';
 import { crearConsolidado } from '../../testing/fabricas';
 import { CONSOLIDACION_ROUTES } from './consolidacion.routes';
 import { ConsolidacionApiService } from './data-access/consolidacion-api.service';
-import { ConsolidacionPage, leerPeriodo, mesEnCurso } from './pages/consolidacion/consolidacion.page';
+import { ConsolidacionPage, leerPeriodo } from './pages/consolidacion/consolidacion.page';
 import { TablaConsolidadoComponent } from './ui/tabla-consolidado/tabla-consolidado.component';
 
 function montar<T>(componente: Type<T>, proveedores: unknown[] = [], entradas: Record<string, unknown> = {}) {
@@ -70,23 +66,6 @@ describe('ConsolidacionApiService (docs/contrato-api.md §7)', () => {
 });
 
 describe('periodos', () => {
-  it('el anterior y el siguiente cruzan el año', () => {
-    expect(periodoAnterior({ anio: 2026, mes: 1 })).toEqual({ anio: 2025, mes: 12 });
-    expect(periodoSiguiente({ anio: 2026, mes: 12 })).toEqual({ anio: 2027, mes: 1 });
-    expect(periodoSiguiente({ anio: 2026, mes: 5 })).toEqual({ anio: 2026, mes: 6 });
-  });
-
-  it('compara por año y luego por mes', () => {
-    expect(compararPeriodos({ anio: 2026, mes: 11 }, { anio: 2027, mes: 1 })).toBeLessThan(0);
-    expect(compararPeriodos({ anio: 2026, mes: 11 }, { anio: 2026, mes: 11 })).toBe(0);
-    expect(compararPeriodos({ anio: 2026, mes: 12 }, { anio: 2026, mes: 11 })).toBeGreaterThan(0);
-  });
-
-  it('el mes en curso es el de Lima, no el del equipo', () => {
-    // 1 de diciembre a las 03:00 UTC es todavía 30 de noviembre en Lima.
-    expect(mesEnCurso(new Date('2026-12-01T03:00:00Z'))).toEqual({ anio: 2026, mes: 11 });
-  });
-
   it('lee el periodo de la URL y, si no es válido, usa el mes en curso', () => {
     const hoy: Periodo = { anio: 2026, mes: 11 };
     expect(leerPeriodo('2026', '10', hoy)).toEqual({ anio: 2026, mes: 10 });
@@ -189,7 +168,7 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
 
   it('sin periodo en la URL consolida el mes en curso (T05)', () => {
     pagina();
-    expect(api.mensual).toHaveBeenCalledOnceWith(mesEnCurso());
+    expect(api.mensual).toHaveBeenCalledOnceWith(obtenerMesEnCursoEnLima(Date.now()));
   });
 
   it('el periodo de la URL es el que se consolida', () => {

@@ -4,12 +4,12 @@ import { Type } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { Router, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 
 import { API_URL } from '@core/http/api-url.token';
 import { ArchivoDescargado, DescargaService } from '@core/http/descarga.service';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
-import { Periodo } from '@models/consolidacion.model';
+import { Consolidado, Periodo } from '@models/consolidacion.model';
 import { ErrorApi } from '@models/error-api.model';
 import { SelectorPeriodoComponent } from '@shared/components/selector-periodo/selector-periodo.component';
 import { obtenerMesEnCursoEnLima } from '@shared/utils/fecha-hora';
@@ -142,13 +142,16 @@ describe('TablaConsolidadoComponent (HU-M08-01 CA01)', () => {
 });
 
 describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
-  let api: jasmine.SpyObj<ConsolidacionApiService>;
+  let consolidacionApi: jasmine.SpyObj<ConsolidacionApiService>;
   let descarga: jasmine.SpyObj<DescargaService>;
   let notificacion: jasmine.SpyObj<NotificacionService>;
 
   function pagina(entradas: Record<string, unknown> = {}) {
-    api = jasmine.createSpyObj<ConsolidacionApiService>('ConsolidacionApiService', ['mensual', 'exportar']);
-    api.mensual.and.returnValue(of(crearConsolidado()));
+    consolidacionApi = jasmine.createSpyObj<ConsolidacionApiService>('ConsolidacionApiService', [
+      'mensual',
+      'exportar',
+    ]);
+    consolidacionApi.mensual.and.returnValue(of(crearConsolidado()));
     descarga = jasmine.createSpyObj<DescargaService>('DescargaService', ['guardarEnElEquipo']);
     notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
       'mostrarExito',
@@ -158,7 +161,7 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
     return montar(
       ConsolidacionPage,
       [
-        { provide: ConsolidacionApiService, useValue: api },
+        { provide: ConsolidacionApiService, useValue: consolidacionApi },
         { provide: DescargaService, useValue: descarga },
         { provide: NotificacionService, useValue: notificacion },
       ],
@@ -168,12 +171,12 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
 
   it('sin periodo en la URL consolida el mes en curso (T05)', () => {
     pagina();
-    expect(api.mensual).toHaveBeenCalledOnceWith(obtenerMesEnCursoEnLima(Date.now()));
+    expect(consolidacionApi.mensual).toHaveBeenCalledOnceWith(obtenerMesEnCursoEnLima(Date.now()));
   });
 
   it('el periodo de la URL es el que se consolida', () => {
     pagina({ anio: '2026', mes: '10' });
-    expect(api.mensual).toHaveBeenCalledOnceWith({ anio: 2026, mes: 10 });
+    expect(consolidacionApi.mensual).toHaveBeenCalledOnceWith({ anio: 2026, mes: 10 });
   });
 
   it('muestra la tabla, «al corte de hoy», los En proceso con sus códigos y los anulados excluidos (CA01, CA02, CA07, CA09)', () => {
@@ -187,7 +190,7 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
 
   it('un mes pasado no dice «al corte» ni avisa En proceso si el servidor no lo hace', () => {
     const { fixture, raiz } = pagina({ anio: '2026', mes: '9' });
-    api.mensual.and.returnValue(
+    consolidacionApi.mensual.and.returnValue(
       of(
         crearConsolidado({
           mes: 8,
@@ -207,7 +210,7 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
 
   it('un mes sin ingresos muestra el mensaje del servidor en lugar de la tabla (CA03)', () => {
     const { fixture, raiz } = pagina();
-    api.mensual.and.returnValue(
+    consolidacionApi.mensual.and.returnValue(
       of(
         crearConsolidado({
           tipos_mineral: [],
@@ -228,7 +231,7 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
 
   it('un periodo futuro forzado por la URL muestra el rechazo literal del servidor (CA04)', () => {
     const { fixture, raiz } = pagina();
-    api.mensual.and.returnValue(
+    consolidacionApi.mensual.and.returnValue(
       throwError(() => new ErrorApi(400, 'PERIODO_FUTURO', 'No se puede consolidar un periodo futuro')),
     );
     fixture.componentRef.setInput('anio', '2030');
@@ -237,6 +240,38 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
     expect(raiz.querySelector('[role=alert]')?.textContent).toContain(
       'No se puede consolidar un periodo futuro',
     );
+  });
+
+  it('al cambiar de mes rápido muestra el último pedido aunque el anterior responda después (DEF-F003)', () => {
+    const { fixture, raiz } = pagina({ anio: '2026', mes: '10' });
+    const respuestaDeSetiembre = new Subject<Consolidado>();
+    const respuestaDeAgosto = new Subject<Consolidado>();
+    consolidacionApi.mensual.and.returnValues(respuestaDeSetiembre, respuestaDeAgosto);
+
+    fixture.componentRef.setInput('mes', '9');
+    estabilizar(fixture);
+    fixture.componentRef.setInput('mes', '8');
+    estabilizar(fixture);
+    respuestaDeAgosto.next(crearConsolidado({ mes: 8, total_ingresos: 8 }));
+    respuestaDeSetiembre.next(crearConsolidado({ mes: 9, total_ingresos: 9 }));
+    estabilizar(fixture);
+
+    expect(texto(raiz, 'total-ingresos')).toBe('8');
+    expect(respuestaDeSetiembre.observed).toBeFalse();
+  });
+
+  it('al cerrar la pantalla cancela el pedido que no respondió (DEF-F003)', () => {
+    const { fixture } = pagina({ anio: '2026', mes: '10' });
+    const respuestaPendiente = new Subject<Consolidado>();
+    consolidacionApi.mensual.and.returnValue(respuestaPendiente);
+    fixture.componentRef.setInput('mes', '9');
+    estabilizar(fixture);
+
+    expect(respuestaPendiente.observed).toBeTrue();
+
+    fixture.destroy();
+
+    expect(respuestaPendiente.observed).toBeFalse();
   });
 
   it('elegir otro periodo lo lleva a la URL, para poder enlazarlo', () => {
@@ -249,16 +284,16 @@ describe('ConsolidacionPage (HU-M08-01 y 02)', () => {
   it('exporta el periodo elegido y entrega el XLSX con el nombre del servidor (HU-M08-02 CA01)', () => {
     const { raiz } = pagina({ anio: '2026', mes: '10' });
     const archivo = { nombre: 'consolidado_2026_10.xlsx', contenido: new Blob(['x']) };
-    api.exportar.and.returnValue(of(archivo));
+    consolidacionApi.exportar.and.returnValue(of(archivo));
     raiz.querySelector<HTMLButtonElement>('[data-prueba="exportar"]')?.click();
-    expect(api.exportar).toHaveBeenCalledOnceWith({ anio: 2026, mes: 10 });
+    expect(consolidacionApi.exportar).toHaveBeenCalledOnceWith({ anio: 2026, mes: 10 });
     expect(descarga.guardarEnElEquipo).toHaveBeenCalledOnceWith(archivo);
   });
 
   it('exportar un mes vacío avisa con el mensaje del servidor, leído del Blob (HU-M08-02 CA02)', () => {
     const { raiz } = pagina();
     const rechazo = new ErrorApi(400, 'SIN_INGRESOS', 'No hay ingresos registrados para el periodo indicado');
-    api.exportar.and.returnValue(throwError(() => rechazo));
+    consolidacionApi.exportar.and.returnValue(throwError(() => rechazo));
     raiz.querySelector<HTMLButtonElement>('[data-prueba="exportar"]')?.click();
     expect(notificacion.mostrarRechazo).toHaveBeenCalledOnceWith(rechazo);
     expect(descarga.guardarEnElEquipo).not.toHaveBeenCalled();

@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   computed,
   effect,
   inject,
@@ -12,7 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
-import { finalize } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 
 import { DescargaService } from '@core/http/descarga.service';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
@@ -80,7 +81,11 @@ export class ConsolidacionPage {
   protected readonly error = signal<ErrorApi | null>(null);
   protected readonly exportando = signal(false);
 
+  /** El pedido del mes que todavía no respondió: se cancela al pedir otro mes y al cerrar. */
+  private pedidoEnCurso: Subscription | null = null;
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.cancelarPedidoEnCurso());
     effect(() => {
       const periodo = this.periodo();
       untracked(() => this.cargar(periodo));
@@ -105,10 +110,12 @@ export class ConsolidacionPage {
   }
 
   private cargar(periodo: Periodo): void {
+    // Sin cancelar, la respuesta lenta de un mes anterior llegaba después y lo pisaba (DEF-F003).
+    this.cancelarPedidoEnCurso();
     this.cargando.set(true);
     this.error.set(null);
     this.datos.set(null);
-    this.api.mensual(periodo).subscribe({
+    this.pedidoEnCurso = this.api.mensual(periodo).subscribe({
       next: (datos) => {
         this.datos.set(datos);
         this.cargando.set(false);
@@ -118,6 +125,13 @@ export class ConsolidacionPage {
         this.cargando.set(false);
       },
     });
+  }
+
+  private cancelarPedidoEnCurso(): void {
+    if (this.pedidoEnCurso !== null) {
+      this.pedidoEnCurso.unsubscribe();
+      this.pedidoEnCurso = null;
+    }
   }
 
   /** 1 → '1 ingreso anulado excluido'; 2 → '2 ingresos anulados excluidos'. */

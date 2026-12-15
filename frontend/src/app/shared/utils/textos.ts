@@ -1,3 +1,5 @@
+import { UsuarioSesion } from '@models/usuario.model';
+
 /**
  * Elige la palabra en singular o en plural según la cantidad, sin escribir la cantidad. Sirve
  * cuando la cifra va aparte (por ejemplo, en negrita).
@@ -47,4 +49,18 @@ export function unirConComasEY(palabras: readonly string[]): string {
   const todasMenosLaUltima = palabras.slice(0, palabras.length - 1); // ['Oro', 'Plata']
   const ultima = palabras[palabras.length - 1]; // 'Cobre'
   return `${todasMenosLaUltima.join(', ')} y ${ultima}`; // 'Oro, Plata y Cobre'
+}
+
+/**
+ * El nombre con el que se muestra a un usuario: su nombre completo o, si no lo tiene, su usuario.
+ *
+ * Ejemplos:
+ *   nombre_completo 'Rosa Palomino', username 'rpalomino' → 'Rosa Palomino'
+ *   nombre_completo '', username 'rpalomino' → 'rpalomino'
+ */
+export function escribirNombreDelUsuario(usuario: UsuarioSesion): string {
+  if (usuario.nombre_completo) {
+    return usuario.nombre_completo;
+  }
+  return usuario.username;
 }

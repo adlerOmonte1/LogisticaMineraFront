@@ -8,7 +8,11 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router, RouterLink } from '@angular/router';
 
 import { AutorizacionService } from '@core/autorizacion/autorizacion.service';
-import { ACCION_PRINCIPAL, NAVEGACION, filtrarPorPermiso } from '@core/layout/navegacion';
+import {
+  NAVEGACION,
+  filtrarEntradasPermitidas,
+  obtenerAccionPrincipalPermitida,
+} from '@core/layout/navegacion';
 import { SesionService } from '@core/sesion/sesion.service';
 import { InicioDia } from '@models/consulta.model';
 import { ErrorApi } from '@models/error-api.model';
@@ -17,6 +21,7 @@ import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
 import { EtiquetaRolPipe } from '@shared/pipes/etiqueta-rol.pipe';
 import { comoErrorApi } from '@shared/utils/errores';
+import { escribirNombreDelUsuario } from '@shared/utils/textos';
 import { ConsultaApiService } from '../../data-access/consulta-api.service';
 import { BarrasSemanaComponent } from '../../ui/barras-semana/barras-semana.component';
 import { CifraInicioComponent } from '../../ui/cifra-inicio/cifra-inicio.component';
@@ -64,13 +69,21 @@ export class InicioPage implements OnInit {
   protected readonly formulario = new FormGroup({ placa: new FormControl('', { nonNullable: true }) });
 
   protected readonly accesos = computed(() =>
-    filtrarPorPermiso(NAVEGACION, (permiso) => this.autorizacion.puede(permiso)).filter(
-      (item) => item.ruta !== '/inicio',
+    filtrarEntradasPermitidas(NAVEGACION, (permiso) => this.autorizacion.puede(permiso)).filter(
+      (entrada) => entrada.ruta !== '/inicio',
     ),
   );
   protected readonly accionPrincipal = computed(() =>
-    this.autorizacion.puede(ACCION_PRINCIPAL.permiso) ? ACCION_PRINCIPAL : null,
+    obtenerAccionPrincipalPermitida((permiso) => this.autorizacion.puede(permiso)),
   );
+  /** 'Hola, Rosa Palomino'. */
+  protected readonly saludo = computed(() => {
+    const usuario = this.usuario();
+    if (usuario === null) {
+      return '';
+    }
+    return `Hola, ${escribirNombreDelUsuario(usuario)}`;
+  });
 
   ngOnInit(): void {
     this.cargando.set(true);

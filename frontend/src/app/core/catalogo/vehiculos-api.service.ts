@@ -23,7 +23,9 @@ export class VehiculosApiService extends RecursoCatalogoApi<
   }
 
   /** Solo el Administrador, con motivo (HU-M02-01 CA09 a CA11). */
-  modificarTara(id: number, cambio: CambioTara): Observable<Vehiculo> {
-    return this.http.patch<Vehiculo>(this.url(id, 'tara'), cambio).pipe(tap(() => this.invalidarCache()));
+  actualizarTara(id: number, cambio: CambioTara): Observable<Vehiculo> {
+    return this.http
+      .patch<Vehiculo>(this.escribirDireccionDelRegistro(id, 'tara'), cambio)
+      .pipe(tap(() => this.olvidarVigentesGuardados()));
   }
 }

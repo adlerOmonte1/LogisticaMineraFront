@@ -44,7 +44,7 @@ describe('CabeceraIngresoComponent (acciones por rol)', () => {
   function acciones(rol: Rol, detalle: DetalleIngreso): string[] {
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideNoopAnimations()] });
-    TestBed.inject(SesionService).iniciar(crearRespuestaLogin(rol));
+    TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin(rol));
     const fixture = TestBed.createComponent(CabeceraIngresoComponent);
     fixture.componentRef.setInput('detalle', detalle);
     estabilizar(fixture);
@@ -81,7 +81,7 @@ describe('CabeceraIngresoComponent (acciones por rol)', () => {
 
   it('el ingreso sin foto lleva su marca en la cabecera (CA17)', () => {
     TestBed.configureTestingModule({ providers: [provideRouter([]), provideNoopAnimations()] });
-    TestBed.inject(SesionService).iniciar(crearRespuestaLogin('SUPERVISOR'));
+    TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin('SUPERVISOR'));
     const fixture = TestBed.createComponent(CabeceraIngresoComponent);
     fixture.componentRef.setInput(
       'detalle',
@@ -224,7 +224,7 @@ describe('DetalleIngresoPage', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideNoopAnimations(), { provide: ConsultaApiService, useValue: api }],
     });
-    TestBed.inject(SesionService).iniciar(crearRespuestaLogin('ADMINISTRADOR'));
+    TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin('ADMINISTRADOR'));
   });
 
   afterEach(() => localStorage.clear());
@@ -250,7 +250,7 @@ describe('DetalleIngresoPage', () => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideNoopAnimations(), { provide: ConsultaApiService, useValue: api }],
     });
-    TestBed.inject(SesionService).iniciar(crearRespuestaLogin('ADMINISTRADOR'));
+    TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin('ADMINISTRADOR'));
     expect(montar('inexistente').raiz.querySelector('app-pestana-datos')).not.toBeNull();
   });
 

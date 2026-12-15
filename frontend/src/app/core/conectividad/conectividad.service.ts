@@ -5,12 +5,13 @@ import { Injectable, inject, signal } from '@angular/core';
 @Injectable({ providedIn: 'root' })
 export class ConectividadService {
   private readonly ventana = inject(DOCUMENT).defaultView;
-  private readonly estado = signal(this.ventana?.navigator.onLine ?? true);
+  /** Al abrir, lo que dice el navegador; si no hay ventana (pruebas sin navegador), con red. */
+  private readonly hayRed = signal(this.ventana?.navigator.onLine ?? true);
 
-  readonly enLinea = this.estado.asReadonly();
+  readonly enLinea = this.hayRed.asReadonly();
 
   constructor() {
-    this.ventana?.addEventListener('online', () => this.estado.set(true));
-    this.ventana?.addEventListener('offline', () => this.estado.set(false));
+    this.ventana?.addEventListener('online', () => this.hayRed.set(true));
+    this.ventana?.addEventListener('offline', () => this.hayRed.set(false));
   }
 }

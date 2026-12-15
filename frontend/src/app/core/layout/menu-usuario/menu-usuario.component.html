@@ -1,0 +1,21 @@
+<button mat-button type="button" class="usuario" [matMenuTriggerFor]="menu" aria-label="Menú del usuario">
+  <mat-icon>account_circle</mat-icon>
+  <span class="usuario__nombre">{{ nombreDelUsuario() }}</span>
+</button>
+<mat-menu #menu="matMenu" xPosition="before">
+  <div class="usuario__ficha" role="presentation">
+    <strong class="usuario__ficha-nombre">{{ nombreDelUsuario() }}</strong>
+    <span>{{ usuario().rol | etiquetaRol }}</span>
+  </div>
+  <mat-divider />
+  @if (puedeCambiarClave()) {
+    <button mat-menu-item type="button" (click)="cambiarClave.emit()">
+      <mat-icon>key</mat-icon>
+      Cambiar contraseña
+    </button>
+  }
+  <button mat-menu-item type="button" (click)="cerrarSesion.emit()">
+    <mat-icon>logout</mat-icon>
+    Cerrar sesión
+  </button>
+</mat-menu>

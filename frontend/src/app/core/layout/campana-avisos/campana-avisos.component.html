@@ -1,0 +1,28 @@
+<button
+  mat-icon-button
+  type="button"
+  data-prueba="campana"
+  [matMenuTriggerFor]="panel"
+  [attr.aria-label]="etiquetaDeLaCampana()"
+  [matBadge]="textoDelContador()"
+  [matBadgeHidden]="noHayAvisos()"
+  matBadgeColor="warn"
+  matBadgeSize="small"
+  (menuOpened)="pedirAvisosAlAbrirElPanel()"
+>
+  <mat-icon aria-hidden="true">notifications</mat-icon>
+</button>
+<mat-menu #panel="matMenu">
+  @if (noHayAvisos()) {
+    <p class="campana__nota" data-prueba="sin-avisos">{{ textoSinAvisos() }}</p>
+  }
+  @for (aviso of avisosPendientes(); track $index) {
+    <a mat-menu-item class="campana__aviso" [routerLink]="aviso.enlace" data-prueba="aviso">
+      <span class="campana__titulo" data-prueba="aviso-titulo">{{ aviso.titulo }}</span>
+      <span class="campana__detalle">{{ aviso.detalle }}</span>
+    </a>
+  }
+  @if (ultimaLecturaFallo()) {
+    <p class="campana__nota" role="status" data-prueba="aviso-fallo">No se pudieron actualizar los avisos</p>
+  }
+</mat-menu>

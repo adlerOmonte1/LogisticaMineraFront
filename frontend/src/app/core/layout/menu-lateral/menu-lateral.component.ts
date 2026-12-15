@@ -3,9 +3,15 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
-import { GrupoNavegacion, ItemNavegacion } from '../navegacion';
+import { EntradaNavegacion, GrupoNavegacion, elegirComoSeMarcaActiva } from '../navegacion';
 
-/** Barra lateral oscura con las secciones del menú del rol (presentacional). */
+/**
+ * Barra lateral oscura con las secciones del menú del rol. Solo muestra: el armazón decide qué
+ * entradas van y qué pasa al navegar.
+ *
+ * Fija al lado (tableta y escritorio), hasta 1100 px de ancho se reduce a un riel de íconos, como
+ * la maqueta; los textos siguen ahí para el lector de pantalla. En el teléfono flota completa.
+ */
 @Component({
   selector: 'app-menu-lateral',
   standalone: true,
@@ -16,6 +22,11 @@ import { GrupoNavegacion, ItemNavegacion } from '../navegacion';
 })
 export class MenuLateralComponent {
   readonly grupos = input.required<GrupoNavegacion[]>();
-  readonly accionPrincipal = input<ItemNavegacion | null>(null);
+  readonly accionPrincipal = input<EntradaNavegacion | null>(null);
+  /** `true` en tableta y escritorio: el menú queda al lado del contenido y puede ser riel. */
+  readonly fijoAlLado = input(true);
   readonly navego = output<void>();
+
+  // 5. Textos y preguntas que usa la vista
+  protected readonly elegirComoSeMarcaActiva = elegirComoSeMarcaActiva;
 }

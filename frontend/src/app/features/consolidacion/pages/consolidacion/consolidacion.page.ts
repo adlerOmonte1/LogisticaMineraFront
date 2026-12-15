@@ -98,9 +98,9 @@ export class ConsolidacionPage {
       .exportar(this.periodo())
       .pipe(finalize(() => this.exportando.set(false)))
       .subscribe({
-        next: (archivo) => this.descarga.guardar(archivo),
+        next: (archivo) => this.descarga.guardarEnElEquipo(archivo),
         // «No hay ingresos registrados…» llega dentro del Blob y el interceptor lo traduce (CA02).
-        error: (error: unknown) => this.notificacion.rechazo(error),
+        error: (error: unknown) => this.notificacion.mostrarRechazo(error),
       });
   }
 

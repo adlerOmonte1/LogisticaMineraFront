@@ -54,7 +54,7 @@ export abstract class PaginaCatalogoBase<TRecurso extends RegistroCatalogo, TFil
         textoConfirmar: 'Dar de baja',
         advertencia: true,
       },
-      () => this.api.desactivar(recurso.id),
+      () => this.api.desactivarPorId(recurso.id),
       this.textos.desactivado,
     );
   }
@@ -66,7 +66,7 @@ export abstract class PaginaCatalogoBase<TRecurso extends RegistroCatalogo, TFil
         mensaje: 'Vuelve a ofrecerse en el registro de ingresos.',
         textoConfirmar: 'Reactivar',
       },
-      () => this.api.reactivar(recurso.id),
+      () => this.api.reactivarPorId(recurso.id),
       this.textos.reactivado,
     );
   }
@@ -74,28 +74,28 @@ export abstract class PaginaCatalogoBase<TRecurso extends RegistroCatalogo, TFil
   /** Abre un diálogo de alta o edición; si se guarda, avisa y recarga la lista. */
   protected abrirDialogo<C, D>(componente: ComponentType<C>, datos: D, textoExito: string): void {
     this.dialogos
-      .abrir<C, D, TRecurso>(componente, datos)
+      .abrirDialogo<C, D, TRecurso>(componente, datos)
       .pipe(filter(Boolean))
       .subscribe(() => {
-        this.notificacion.exito(textoExito);
+        this.notificacion.mostrarExito(textoExito);
         this.listado.pedirPaginaAlServidor();
       });
   }
 
   private confirmarYEjecutar(
-    confirmacion: Parameters<DialogosService['confirmar']>[0],
+    confirmacion: Parameters<DialogosService['pedirConfirmacion']>[0],
     accion: () => Observable<ConMensaje<TRecurso>>,
     textoPorDefecto: string,
   ): void {
     this.dialogos
-      .confirmar(confirmacion)
+      .pedirConfirmacion(confirmacion)
       .pipe(switchMap((confirmado) => (confirmado ? accion() : EMPTY)))
       .subscribe({
         next: (respuesta) => {
-          this.notificacion.exito(respuesta.mensaje || textoPorDefecto);
+          this.notificacion.mostrarExito(respuesta.mensaje || textoPorDefecto);
           this.listado.pedirPaginaAlServidor();
         },
-        error: (error: unknown) => this.notificacion.rechazo(error),
+        error: (error: unknown) => this.notificacion.mostrarRechazo(error),
       });
   }
 }

@@ -1,4 +1,5 @@
-import { elegirPalabraSegunCantidad, unirConComasEY } from './textos';
+import { crearUsuarioSesion } from '../../testing/fabricas';
+import { elegirPalabraSegunCantidad, escribirNombreDelUsuario, unirConComasEY } from './textos';
 
 describe('elegirPalabraSegunCantidad', () => {
   it('usa el singular solo cuando la cantidad es 1', () => {
@@ -17,5 +18,15 @@ describe('unirConComasEY', () => {
   it('con una sola palabra la deja igual, y sin palabras da un texto vacío', () => {
     expect(unirConComasEY(['Oro'])).toBe('Oro');
     expect(unirConComasEY([])).toBe('');
+  });
+});
+
+describe('escribirNombreDelUsuario', () => {
+  it('muestra el nombre completo y, si no lo hay, el usuario', () => {
+    const conNombre = crearUsuarioSesion({ nombre_completo: 'Rosa Palomino', username: 'rpalomino' });
+    const sinNombre = crearUsuarioSesion({ nombre_completo: '', username: 'rpalomino' });
+
+    expect(escribirNombreDelUsuario(conNombre)).toBe('Rosa Palomino');
+    expect(escribirNombreDelUsuario(sinNombre)).toBe('rpalomino');
   });
 });

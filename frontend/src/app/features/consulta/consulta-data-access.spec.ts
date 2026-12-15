@@ -111,8 +111,8 @@ describe('ConsultaApiService (docs/contrato-api.md §6)', () => {
   });
 
   it('un error al exportar llega como ErrorApi con el mensaje del servidor (CA14)', () => {
-    const descarga = jasmine.createSpyObj<DescargaService>('DescargaService', ['obtener']);
-    descarga.obtener.and.returnValue(throwError(() => new Error('No hay ingresos para exportar')));
+    const descarga = jasmine.createSpyObj<DescargaService>('DescargaService', ['obtenerArchivo']);
+    descarga.obtenerArchivo.and.returnValue(throwError(() => new Error('No hay ingresos para exportar')));
     TestBed.resetTestingModule();
     TestBed.configureTestingModule({
       providers: [

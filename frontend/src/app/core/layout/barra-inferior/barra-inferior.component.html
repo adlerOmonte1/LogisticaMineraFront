@@ -1,0 +1,17 @@
+<nav class="barra" aria-label="Navegación rápida">
+  @for (entrada of entradas(); track entrada.ruta) {
+    <a
+      class="barra__enlace"
+      [class.barra__enlace--principal]="esLaAccionPrincipal(entrada)"
+      [routerLink]="entrada.ruta"
+      routerLinkActive="barra__enlace--activo"
+      [routerLinkActiveOptions]="elegirComoSeMarcaActiva(entrada)"
+      ariaCurrentWhenActive="page"
+    >
+      <span class="barra__icono">
+        <mat-icon aria-hidden="true">{{ entrada.icono }}</mat-icon>
+      </span>
+      <span>{{ entrada.etiqueta }}</span>
+    </a>
+  }
+</nav>

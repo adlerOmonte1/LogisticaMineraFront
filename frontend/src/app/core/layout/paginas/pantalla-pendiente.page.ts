@@ -1,13 +1,12 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { ActivatedRoute, RouterLink } from '@angular/router';
-import { map } from 'rxjs';
+import { RouterLink } from '@angular/router';
 
 import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/encabezado-pagina.component';
 import { EstadoVacioComponent } from '@shared/components/estado-vacio/estado-vacio.component';
 
-export interface DatosPantallaPendiente {
+/** Lo que la ruta de una pantalla pendiente le pasa a la página (ver `rutas-pendientes.ts`). */
+export interface ContenidoDePantallaPendiente {
   titulo: string;
   fase: string;
 }
@@ -21,22 +20,14 @@ export interface DatosPantallaPendiente {
   standalone: true,
   imports: [RouterLink, MatButtonModule, EncabezadoPaginaComponent, EstadoVacioComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (datos(); as datos) {
-      <app-encabezado-pagina [titulo]="datos.titulo" />
-      <section class="tarjeta">
-        <app-estado-vacio
-          icono="construction"
-          [mensaje]="'Esta pantalla se construye en la fase ' + datos.fase"
-        >
-          <a mat-stroked-button routerLink="/inicio">Volver al inicio</a>
-        </app-estado-vacio>
-      </section>
-    }
-  `,
+  templateUrl: './pantalla-pendiente.page.html',
 })
 export class PantallaPendientePage {
-  protected readonly datos = toSignal(
-    inject(ActivatedRoute).data.pipe(map((datos) => datos as DatosPantallaPendiente)),
-  );
+  // Llegan del `data` de la ruta, con los mismos nombres: así los entrega Angular a la página.
+  readonly titulo = input.required<string>();
+  readonly fase = input.required<string>();
+
+  // 2. Valores calculados
+  /** 'FB8' → 'Esta pantalla se construye en la fase FB8'. */
+  protected readonly mensajeDeLaFase = computed(() => `Esta pantalla se construye en la fase ${this.fase()}`);
 }

@@ -58,7 +58,7 @@ export class AbrirLotePage implements OnInit {
   });
 
   ngOnInit(): void {
-    this.tiposMineral.listarVigentes().subscribe({ next: (lista) => this.minerales.set(lista) });
+    this.tiposMineral.listarTodosLosVigentes().subscribe({ next: (lista) => this.minerales.set(lista) });
   }
 
   protected abrir(): void {
@@ -67,7 +67,7 @@ export class AbrirLotePage implements OnInit {
       this.api.abrir({ nombre: nombre.trim(), tipo_mineral, fecha_apertura: fecha_apertura || null }),
       (lote) => {
         if (lote.mensaje) {
-          this.notificacion.exito(lote.mensaje);
+          this.notificacion.mostrarExito(lote.mensaje);
         }
         void this.router.navigate(['/lotes', lote.id]);
       },

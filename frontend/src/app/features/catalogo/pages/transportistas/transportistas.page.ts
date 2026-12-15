@@ -43,14 +43,14 @@ export class TransportistasPage extends PaginaCatalogoBase<Transportista, Filtro
   protected readonly textoNuevo = 'Nuevo transportista';
 
   readonly listado = crearListadoPaginado<Transportista, FiltroCatalogo>(
-    (filtro, pagina) => this.api.listar(filtro, pagina),
+    (filtro, pagina) => this.api.listarPorPagina(filtro, pagina),
     { incluir_inactivos: false },
   );
 
   crear(): void {
     this.abrirDialogo<DialogoTransportistaComponent, DatosDialogoTransportista>(
       DialogoTransportistaComponent,
-      { titulo: this.textoNuevo, transportista: null, guardar: (alta) => this.api.crear(alta) },
+      { titulo: this.textoNuevo, transportista: null, guardar: (alta) => this.api.registrarNuevo(alta) },
       this.textos.registrado,
     );
   }
@@ -61,7 +61,8 @@ export class TransportistasPage extends PaginaCatalogoBase<Transportista, Filtro
       {
         titulo: `Editar ${transportista.razon_social}`,
         transportista,
-        guardar: (valor) => this.api.editar(transportista.id, cambiosRespectoDe(transportista, valor)),
+        guardar: (valor) =>
+          this.api.actualizarPorId(transportista.id, cambiosRespectoDe(transportista, valor)),
       },
       this.textos.guardado,
     );

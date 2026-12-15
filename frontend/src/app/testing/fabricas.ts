@@ -1,5 +1,12 @@
 import { Consolidado } from '@models/consolidacion.model';
-import { Aviso, CalendarioMes, FilaIngreso, InicioDia, ResultadoConsulta } from '@models/consulta.model';
+import {
+  Aviso,
+  CalendarioMes,
+  FilaIngreso,
+  InicioDia,
+  RespuestaAvisos,
+  ResultadoConsulta,
+} from '@models/consulta.model';
 import { Evento } from '@models/evento.model';
 import { Lote, LoteFila, ResumenLote } from '@models/lote.model';
 import { Rol } from '@models/rol.model';
@@ -519,6 +526,11 @@ export function crearAviso(cambios: Partial<Aviso> = {}): Aviso {
     ingreso: 331,
     ...cambios,
   };
+}
+
+/** Lo que responde el servidor al pedir los avisos: la lista y, si no hay nada, su mensaje (CA09). */
+export function crearRespuestaAvisos(avisos: Aviso[], mensaje: string | null = null): RespuestaAvisos {
+  return { cantidad: avisos.length, avisos, mensaje };
 }
 
 /** Noviembre de 2026 con dos minerales, un En proceso y un anulado (el mes en curso de los datos). */

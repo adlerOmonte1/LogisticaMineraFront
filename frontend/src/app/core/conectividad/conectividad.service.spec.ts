@@ -4,10 +4,14 @@ import { ConectividadService } from './conectividad.service';
 
 describe('ConectividadService', () => {
   it('sigue los eventos online y offline del navegador', () => {
-    const servicio = TestBed.inject(ConectividadService);
+    const conectividad = TestBed.inject(ConectividadService);
+
     window.dispatchEvent(new Event('offline'));
-    expect(servicio.enLinea()).toBeFalse();
+    const sinRed = conectividad.enLinea();
     window.dispatchEvent(new Event('online'));
-    expect(servicio.enLinea()).toBeTrue();
+    const conRed = conectividad.enLinea();
+
+    expect(sinRed).toBeFalse();
+    expect(conRed).toBeTrue();
   });
 });

@@ -1,0 +1,22 @@
+<form class="busqueda" role="search" [formGroup]="formulario" (ngSubmit)="buscarIngresoOPlaca()">
+  <mat-icon class="busqueda__icono" aria-hidden="true">search</mat-icon>
+  <input
+    class="busqueda__campo"
+    type="search"
+    formControlName="texto"
+    placeholder="Código o placa"
+    aria-label="Buscar un ingreso por código o placa"
+    autocomplete="off"
+    autocapitalize="characters"
+    data-prueba="busqueda"
+  />
+</form>
+<a
+  mat-icon-button
+  class="busqueda__acceso-del-telefono"
+  routerLink="/consulta"
+  aria-label="Consultar un ingreso"
+  data-prueba="busqueda-en-el-telefono"
+>
+  <mat-icon>search</mat-icon>
+</a>

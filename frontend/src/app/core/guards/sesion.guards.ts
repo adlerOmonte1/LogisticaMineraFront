@@ -3,10 +3,12 @@ import { CanActivateChildFn, CanActivateFn, Router } from '@angular/router';
 
 import { AutorizacionService } from '../autorizacion/autorizacion.service';
 import { Permiso } from '../autorizacion/permisos';
-import { RUTA_CAMBIO_CLAVE, RUTA_INICIO_SESION, RUTA_PRINCIPAL } from '../sesion/autenticacion.service';
+import { RUTA_CAMBIO_CLAVE, RUTA_INICIO_SESION, elegirRutaDeEntrada } from '../sesion/autenticacion.service';
 import { SesionService } from '../sesion/sesion.service';
 
 export const RUTA_ACCESO_DENEGADO = '/acceso-denegado';
+
+// Cada guard devuelve `true` para dejar pasar, o la ruta a la que lleva en su lugar (`parseUrl`).
 
 /** Sin sesión, al inicio de sesión. */
 export const sesionGuard: CanActivateFn = () =>
@@ -18,7 +20,8 @@ export const invitadoGuard: CanActivateFn = () => {
   if (!sesion.autenticado()) {
     return true;
   }
-  return inject(Router).parseUrl(sesion.debeCambiarClave() ? RUTA_CAMBIO_CLAVE : RUTA_PRINCIPAL);
+  const rutaDeEntrada = elegirRutaDeEntrada(sesion.debeCambiarClave()); // '/inicio' o '/cuenta/clave'
+  return inject(Router).parseUrl(rutaDeEntrada);
 };
 
 /** Con la contraseña temporal pendiente, solo se puede cambiarla (HU-M01-01 CA09). */

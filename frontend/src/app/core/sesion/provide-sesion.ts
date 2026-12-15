@@ -13,7 +13,7 @@ export function provideSesion(): EnvironmentProviders {
     {
       provide: ENVIRONMENT_INITIALIZER,
       multi: true,
-      useValue: () => inject(RenovacionSesionService).vigilar(),
+      useValue: () => inject(RenovacionSesionService).vigilarCadaMinuto(),
     },
   ]);
 }

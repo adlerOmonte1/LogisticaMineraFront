@@ -1,15 +1,9 @@
 {
   "root": true,
-  "ignorePatterns": [
-    "projects/**/*",
-    "dist/**/*",
-    "coverage/**/*"
-  ],
+  "ignorePatterns": ["projects/**/*", "dist/**/*", "coverage/**/*"],
   "overrides": [
     {
-      "files": [
-        "*.ts"
-      ],
+      "files": ["*.ts"],
       "extends": [
         "eslint:recommended",
         "plugin:@typescript-eslint/recommended",
@@ -47,25 +41,17 @@
             "argsIgnorePattern": "^_"
           }
         ],
-        "eqeqeq": [
-          "error",
-          "always"
-        ],
+        "eqeqeq": ["error", "always"],
         "no-console": [
           "error",
           {
-            "allow": [
-              "error"
-            ]
+            "allow": ["error"]
           }
         ],
         "@angular-eslint/component-class-suffix": [
           "error",
           {
-            "suffixes": [
-              "Component",
-              "Page"
-            ]
+            "suffixes": ["Component", "Page"]
           }
         ],
         "import/no-restricted-paths": [
@@ -75,57 +61,43 @@
               {
                 "target": "./src/app/features/auth",
                 "from": "./src/app/features",
-                "except": [
-                  "./auth"
-                ],
+                "except": ["./auth"],
                 "message": "Un feature no importa de otro feature: lo compartido sube a shared/ o models/, y entre features se navega por URL."
               },
               {
                 "target": "./src/app/features/catalogo",
                 "from": "./src/app/features",
-                "except": [
-                  "./catalogo"
-                ],
+                "except": ["./catalogo"],
                 "message": "Un feature no importa de otro feature: lo compartido sube a shared/ o models/, y entre features se navega por URL."
               },
               {
                 "target": "./src/app/features/ingresos",
                 "from": "./src/app/features",
-                "except": [
-                  "./ingresos"
-                ],
+                "except": ["./ingresos"],
                 "message": "Un feature no importa de otro feature: lo compartido sube a shared/ o models/, y entre features se navega por URL."
               },
               {
                 "target": "./src/app/features/trazabilidad",
                 "from": "./src/app/features",
-                "except": [
-                  "./trazabilidad"
-                ],
+                "except": ["./trazabilidad"],
                 "message": "Un feature no importa de otro feature: lo compartido sube a shared/ o models/, y entre features se navega por URL."
               },
               {
                 "target": "./src/app/features/consulta",
                 "from": "./src/app/features",
-                "except": [
-                  "./consulta"
-                ],
+                "except": ["./consulta"],
                 "message": "Un feature no importa de otro feature: lo compartido sube a shared/ o models/, y entre features se navega por URL."
               },
               {
                 "target": "./src/app/features/consolidacion",
                 "from": "./src/app/features",
-                "except": [
-                  "./consolidacion"
-                ],
+                "except": ["./consolidacion"],
                 "message": "Un feature no importa de otro feature: lo compartido sube a shared/ o models/, y entre features se navega por URL."
               },
               {
                 "target": "./src/app/features/auditoria",
                 "from": "./src/app/features",
-                "except": [
-                  "./auditoria"
-                ],
+                "except": ["./auditoria"],
                 "message": "Un feature no importa de otro feature: lo compartido sube a shared/ o models/, y entre features se navega por URL."
               },
               {
@@ -140,20 +112,14 @@
               },
               {
                 "target": "./src/app/models",
-                "from": [
-                  "./src/app/core",
-                  "./src/app/shared",
-                  "./src/app/features"
-                ],
+                "from": ["./src/app/core", "./src/app/shared", "./src/app/features"],
                 "message": "models/ solo describe formas: no depende de nada."
               }
             ]
           }
         ]
       },
-      "plugins": [
-        "import"
-      ],
+      "plugins": ["import"],
       "settings": {
         "import/resolver": {
           "typescript": {
@@ -168,9 +134,7 @@
         "src/app/features/*/ui/**/*.ts",
         "src/app/shared/**/*.ts"
       ],
-      "excludedFiles": [
-        "*.spec.ts"
-      ],
+      "excludedFiles": ["*.spec.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -186,9 +150,7 @@
       }
     },
     {
-      "files": [
-        "*.html"
-      ],
+      "files": ["*.html"],
       "extends": [
         "plugin:@angular-eslint/template/recommended",
         "plugin:@angular-eslint/template/accessibility"
@@ -196,9 +158,7 @@
       "rules": {}
     },
     {
-      "files": [
-        "*.ts"
-      ],
+      "files": ["*.ts"],
       "rules": {
         "id-denylist": [
           "warn",
@@ -221,9 +181,7 @@
           {
             "min": 2,
             "properties": "never",
-            "exceptions": [
-              "_"
-            ]
+            "exceptions": ["_"]
           }
         ],
         "no-nested-ternary": "warn",
@@ -249,12 +207,8 @@
       }
     },
     {
-      "files": [
-        "*.ts"
-      ],
-      "excludedFiles": [
-        "*.spec.ts"
-      ],
+      "files": ["*.ts"],
+      "excludedFiles": ["*.spec.ts"],
       "rules": {
         "max-lines": [
           "warn",
@@ -275,21 +229,15 @@
       }
     },
     {
-      "files": [
-        "src/app/shared/**/*.ts"
-      ],
-      "excludedFiles": [
-        "*.spec.ts"
-      ],
+      "files": ["src/app/shared/**/*.ts"],
+      "excludedFiles": ["*.spec.ts"],
       "rules": {
         "@typescript-eslint/no-restricted-imports": [
           "warn",
           {
             "patterns": [
               {
-                "group": [
-                  "@core/*"
-                ],
+                "group": ["@core/*"],
                 "message": "shared/ no depende de core/ (secci\u00f3n 4.4 del plan de refactor)."
               }
             ]
@@ -298,12 +246,8 @@
       }
     },
     {
-      "files": [
-        "src/app/features/*/ui/**/*.ts"
-      ],
-      "excludedFiles": [
-        "*.spec.ts"
-      ],
+      "files": ["src/app/features/*/ui/**/*.ts"],
+      "excludedFiles": ["*.spec.ts"],
       "rules": {
         "no-restricted-syntax": [
           "warn",
@@ -315,9 +259,7 @@
       }
     },
     {
-      "files": [
-        "*.html"
-      ],
+      "files": ["*.html"],
       "rules": {
         "@angular-eslint/template/conditional-complexity": [
           "warn",
@@ -331,7 +273,8 @@
       "files": [
         "src/app/features/consulta/pages/calendario/**/*.ts",
         "src/app/features/consulta/data-access/consulta-api.service.ts",
-        "src/app/shared/**/*.ts"
+        "src/app/shared/**/*.ts",
+        "src/app/core/**/*.ts"
       ],
       "rules": {
         "id-denylist": [
@@ -355,9 +298,7 @@
           {
             "min": 2,
             "properties": "never",
-            "exceptions": [
-              "_"
-            ]
+            "exceptions": ["_"]
           }
         ],
         "no-nested-ternary": "error",
@@ -399,18 +340,14 @@
       }
     },
     {
-      "files": [
-        "src/app/shared/**/*.ts"
-      ],
+      "files": ["src/app/shared/**/*.ts"],
       "rules": {
         "@typescript-eslint/no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": [
-                  "@core/*"
-                ],
+                "group": ["@core/*"],
                 "message": "shared/ no depende de core/ (secci\u00f3n 4.4 del plan de refactor)."
               }
             ]
@@ -419,9 +356,7 @@
       }
     },
     {
-      "files": [
-        "src/app/**/*.spec.ts"
-      ],
+      "files": ["src/app/**/*.spec.ts"],
       "rules": {
         "max-lines-per-function": "off",
         "@angular-eslint/component-max-inline-declarations": "off"

@@ -5,18 +5,24 @@ import { ErrorApi } from '@models/error-api.model';
 import { NotificacionService } from './notificacion.service';
 
 describe('NotificacionService', () => {
-  let servicio: NotificacionService;
+  let notificacion: NotificacionService;
   let snackBar: jasmine.SpyObj<MatSnackBar>;
 
   beforeEach(() => {
     snackBar = jasmine.createSpyObj<MatSnackBar>('MatSnackBar', ['open']);
     TestBed.configureTestingModule({ providers: [{ provide: MatSnackBar, useValue: snackBar }] });
-    servicio = TestBed.inject(NotificacionService);
+    notificacion = TestBed.inject(NotificacionService);
   });
 
+  /** El snackbar se descarga en diferido: hay que dejar pasar un turno antes de mirarlo. */
+  function esperarQueCargueElSnackBar(): Promise<void> {
+    return new Promise((resolver) => setTimeout(resolver));
+  }
+
   it('muestra el mensaje tal cual, con la clase de su tipo', async () => {
-    servicio.exito('Usuario reactivado');
-    await new Promise((resolver) => setTimeout(resolver));
+    notificacion.mostrarExito('Usuario reactivado');
+    await esperarQueCargueElSnackBar();
+
     expect(snackBar.open).toHaveBeenCalledWith(
       'Usuario reactivado',
       'Cerrar',
@@ -25,11 +31,13 @@ describe('NotificacionService', () => {
   });
 
   it('un rechazo muestra el mensaje de un 400 o 409, pero no repite lo que avisó el interceptor', async () => {
-    servicio.rechazo(new ErrorApi(400, 'DESACTIVAR_PROPIA', 'No puede desactivar su propia cuenta'));
-    servicio.rechazo(new ErrorApi(403, 'ACCION_NO_AUTORIZADA', 'Acción no autorizada'));
-    servicio.rechazo(new ErrorApi(0, 'SIN_CONEXION', 'Sin red'));
-    servicio.rechazo(new Error('no es de la API'));
-    await new Promise((resolver) => setTimeout(resolver));
+    notificacion.mostrarRechazo(
+      new ErrorApi(400, 'DESACTIVAR_PROPIA', 'No puede desactivar su propia cuenta'),
+    );
+    notificacion.mostrarRechazo(new ErrorApi(403, 'ACCION_NO_AUTORIZADA', 'Acción no autorizada'));
+    notificacion.mostrarRechazo(new ErrorApi(0, 'SIN_CONEXION', 'Sin red'));
+    notificacion.mostrarRechazo(new Error('no es de la API'));
+    await esperarQueCargueElSnackBar();
 
     expect(snackBar.open).toHaveBeenCalledTimes(1);
     expect(snackBar.open.calls.mostRecent().args[0]).toBe('No puede desactivar su propia cuenta');

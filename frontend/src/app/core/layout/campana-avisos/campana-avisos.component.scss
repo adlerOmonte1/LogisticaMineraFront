@@ -1,0 +1,31 @@
+// El panel de la campana: un texto cuando no hay avisos y, por aviso, su título y su detalle.
+.campana__nota {
+  margin: 0;
+  padding: var(--espacio-medio) var(--espacio-normal);
+  color: var(--label-2);
+}
+
+.campana__aviso {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  height: auto;
+  min-height: 52px;
+  padding-block: var(--espacio-chico);
+}
+
+.campana__titulo,
+.campana__detalle {
+  display: block;
+  white-space: normal;
+}
+
+.campana__titulo {
+  font-weight: 600;
+}
+
+.campana__detalle {
+  color: var(--label-2);
+  font-size: var(--letra-etiqueta);
+}

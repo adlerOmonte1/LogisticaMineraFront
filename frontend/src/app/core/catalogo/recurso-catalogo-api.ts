@@ -3,7 +3,7 @@ import { inject } from '@angular/core';
 import { Observable, catchError, shareReplay, tap, throwError } from 'rxjs';
 
 import { API_URL } from '../http/api-url.token';
-import { recorrerPaginas } from '../http/paginacion';
+import { pedirTodasLasPaginas } from '../http/paginacion';
 import { crearParametros } from '../http/parametros-http';
 import { ConMensaje, Pagina } from '@models/pagina.model';
 
@@ -20,8 +20,8 @@ export interface RegistroCatalogo {
 
 /** Baja lógica y reactivación (D-07, D-22). Lo único que necesita la página base. */
 export interface EstadoCatalogoApi<T> {
-  desactivar(id: number): Observable<ConMensaje<T>>;
-  reactivar(id: number): Observable<ConMensaje<T>>;
+  desactivarPorId(id: number): Observable<ConMensaje<T>>;
+  reactivarPorId(id: number): Observable<ConMensaje<T>>;
 }
 
 /**
@@ -29,8 +29,11 @@ export interface EstadoCatalogoApi<T> {
  * (`CatalogoViewSet`): listar, crear, ver, editar, desactivar y reactivar; aquí se escribe una
  * vez y cada servicio solo añade lo propio (abierto a extensión, cerrado a modificación).
  *
- * `listarVigentes()` guarda en memoria la lista completa para los selectores (D-F16) y se
- * invalida con cada escritura propia.
+ * Los tipos son: `TRecurso`, el registro (un vehículo); `TAlta`, lo que se envía para crearlo;
+ * `TCambios`, lo que se envía para editarlo; `TFiltro`, los filtros propios de su listado.
+ *
+ * `listarTodosLosVigentes()` guarda en memoria la lista completa para los selectores (D-F16) y
+ * la olvida con cada escritura propia, para que el próximo selector vea el cambio.
  */
 export abstract class RecursoCatalogoApi<
   TRecurso extends RegistroCatalogo,
@@ -40,59 +43,81 @@ export abstract class RecursoCatalogoApi<
 > implements EstadoCatalogoApi<TRecurso>
 {
   protected readonly http = inject(HttpClient);
-  protected readonly base: string;
-  private vigentes$: Observable<TRecurso[]> | null = null;
+  /** '/api/v1/catalogo/vehiculos/' */
+  protected readonly direccionDelCatalogo: string;
+  private vigentesGuardados: Observable<TRecurso[]> | null = null;
 
+  /** `recurso` es el tramo de la dirección: 'vehiculos', 'transportistas' o 'tipos-mineral'. */
   protected constructor(recurso: string) {
-    this.base = `${inject(API_URL)}/catalogo/${recurso}/`;
+    this.direccionDelCatalogo = `${inject(API_URL)}/catalogo/${recurso}/`;
   }
 
-  listar(filtro: TFiltro & FiltroCatalogo, pagina = 1): Observable<Pagina<TRecurso>> {
-    return this.http.get<Pagina<TRecurso>>(this.base, {
+  /** Una página del listado, con sus filtros: `{ incluir_inactivos: true }`, página 2 → `?incluir_inactivos=1&page=2`. */
+  listarPorPagina(filtro: TFiltro & FiltroCatalogo, pagina = 1): Observable<Pagina<TRecurso>> {
+    return this.http.get<Pagina<TRecurso>>(this.direccionDelCatalogo, {
       params: crearParametros({ ...filtro, page: pagina }),
     });
   }
 
-  listarVigentes(): Observable<TRecurso[]> {
-    this.vigentes$ ??= recorrerPaginas<TRecurso>(this.http, this.base).pipe(
-      catchError((error: unknown) => {
-        this.invalidarCache();
-        return throwError(() => error);
-      }),
-      shareReplay(1),
-    );
-    return this.vigentes$;
+  /**
+   * Todos los vigentes, de todas las páginas, para un selector. La primera vez los pide; las
+   * siguientes devuelve lo guardado, sin otro pedido. `shareReplay(1)` guarda la última respuesta
+   * y se la da a cada selector que la pida. Si el pedido falla, no se guarda nada.
+   */
+  listarTodosLosVigentes(): Observable<TRecurso[]> {
+    if (this.vigentesGuardados === null) {
+      this.vigentesGuardados = pedirTodasLasPaginas<TRecurso>(this.http, this.direccionDelCatalogo).pipe(
+        catchError((error: unknown) => {
+          this.olvidarVigentesGuardados();
+          return throwError(() => error);
+        }),
+        shareReplay(1),
+      );
+    }
+    return this.vigentesGuardados;
   }
 
-  obtener(id: number): Observable<TRecurso> {
-    return this.http.get<TRecurso>(this.url(id));
+  obtenerPorId(id: number): Observable<TRecurso> {
+    return this.http.get<TRecurso>(this.escribirDireccionDelRegistro(id));
   }
 
-  crear(alta: TAlta): Observable<TRecurso> {
-    return this.http.post<TRecurso>(this.base, alta).pipe(tap(() => this.invalidarCache()));
-  }
-
-  editar(id: number, cambios: TCambios): Observable<TRecurso> {
-    return this.http.patch<TRecurso>(this.url(id), cambios).pipe(tap(() => this.invalidarCache()));
-  }
-
-  desactivar(id: number): Observable<ConMensaje<TRecurso>> {
+  registrarNuevo(alta: TAlta): Observable<TRecurso> {
     return this.http
-      .patch<ConMensaje<TRecurso>>(this.url(id, 'desactivar'), {})
-      .pipe(tap(() => this.invalidarCache()));
+      .post<TRecurso>(this.direccionDelCatalogo, alta)
+      .pipe(tap(() => this.olvidarVigentesGuardados()));
   }
 
-  reactivar(id: number): Observable<ConMensaje<TRecurso>> {
+  actualizarPorId(id: number, cambios: TCambios): Observable<TRecurso> {
     return this.http
-      .patch<ConMensaje<TRecurso>>(this.url(id, 'reactivar'), {})
-      .pipe(tap(() => this.invalidarCache()));
+      .patch<TRecurso>(this.escribirDireccionDelRegistro(id), cambios)
+      .pipe(tap(() => this.olvidarVigentesGuardados()));
   }
 
-  invalidarCache(): void {
-    this.vigentes$ = null;
+  desactivarPorId(id: number): Observable<ConMensaje<TRecurso>> {
+    return this.http
+      .patch<ConMensaje<TRecurso>>(this.escribirDireccionDelRegistro(id, 'desactivar'), {})
+      .pipe(tap(() => this.olvidarVigentesGuardados()));
   }
 
-  protected url(id: number, accion?: string): string {
-    return accion ? `${this.base}${id}/${accion}/` : `${this.base}${id}/`;
+  reactivarPorId(id: number): Observable<ConMensaje<TRecurso>> {
+    return this.http
+      .patch<ConMensaje<TRecurso>>(this.escribirDireccionDelRegistro(id, 'reactivar'), {})
+      .pipe(tap(() => this.olvidarVigentesGuardados()));
+  }
+
+  /** Tras un cambio hecho fuera de este servicio, el próximo selector vuelve a pedir la lista. */
+  olvidarVigentesGuardados(): void {
+    this.vigentesGuardados = null;
+  }
+
+  /**
+   * La dirección de un registro, con una acción opcional al final.
+   * Ejemplos: (7) → '/api/v1/catalogo/vehiculos/7/'; (7, 'tara') → '/api/v1/catalogo/vehiculos/7/tara/'.
+   */
+  protected escribirDireccionDelRegistro(id: number, accion?: string): string {
+    if (accion === undefined) {
+      return `${this.direccionDelCatalogo}${id}/`;
+    }
+    return `${this.direccionDelCatalogo}${id}/${accion}/`;
   }
 }

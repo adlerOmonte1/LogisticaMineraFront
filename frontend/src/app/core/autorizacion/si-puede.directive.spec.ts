@@ -12,26 +12,26 @@ import { SiPuedeDirective } from './si-puede.directive';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<button *appSiPuede="'MODIFICAR_TARA'"><mat-icon>scale</mat-icon>Modificar tara</button>`,
 })
-class AnfitrionComponent {}
+class PantallaConBotonDeTaraComponent {}
 
-describe('SiPuedeDirective', () => {
+describe('SiPuedeDirective (HU-M01-03 CA02)', () => {
   afterEach(() => localStorage.clear());
 
   it('muestra el contenido solo al rol con el permiso y reacciona al cambio de sesión', () => {
     const sesion = TestBed.inject(SesionService);
-    sesion.iniciar(crearRespuestaLogin('ADMINISTRATIVO'));
-    const fixture = TestBed.createComponent(AnfitrionComponent);
+    sesion.guardarSesionIniciada(crearRespuestaLogin('ADMINISTRATIVO'));
+    const fixture = TestBed.createComponent(PantallaConBotonDeTaraComponent);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
 
-    sesion.iniciar(crearRespuestaLogin('ADMINISTRADOR'));
+    sesion.guardarSesionIniciada(crearRespuestaLogin('ADMINISTRADOR'));
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button')).not.toBeNull();
 
     // El contenido nace en un effect: sus componentes hijos deben inicializarse igual.
     expect(fixture.nativeElement.querySelector('mat-icon').classList).toContain('material-icons');
 
-    sesion.finalizar();
+    sesion.olvidarSesion();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
   });

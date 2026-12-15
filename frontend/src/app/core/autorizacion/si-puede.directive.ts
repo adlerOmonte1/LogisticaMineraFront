@@ -20,6 +20,8 @@ export class SiPuedeDirective {
   private visible = false;
 
   constructor() {
+    // `effect` vuelve a correr solo cuando cambia algo que lee: el rol de la sesión o el permiso
+    // pedido. Así el botón aparece o desaparece al iniciar o cerrar sesión, sin recargar la pantalla.
     effect(() => {
       const puede = this.autorizacion.puede(this.appSiPuede());
       if (puede && !this.visible) {

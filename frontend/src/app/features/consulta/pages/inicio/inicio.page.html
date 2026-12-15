@@ -1,8 +1,5 @@
 @if (usuario(); as usuario) {
-  <app-encabezado-pagina
-    [titulo]="'Hola, ' + (usuario.nombre_completo || usuario.username)"
-    [subtitulo]="usuario.rol | etiquetaRol"
-  >
+  <app-encabezado-pagina [titulo]="saludo()" [subtitulo]="usuario.rol | etiquetaRol">
     @if (accionPrincipal(); as accion) {
       <a mat-flat-button color="primary" [routerLink]="accion.ruta">
         <mat-icon>{{ accion.icono }}</mat-icon>

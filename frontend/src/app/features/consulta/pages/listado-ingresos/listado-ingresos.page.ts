@@ -114,7 +114,7 @@ export class ListadoIngresosPage implements OnInit {
 
   ngOnInit(): void {
     this.listado.pedirPaginaAlServidor();
-    this.tiposMineral.listarVigentes().subscribe({ next: (lista) => this.minerales.set(lista) });
+    this.tiposMineral.listarTodosLosVigentes().subscribe({ next: (lista) => this.minerales.set(lista) });
   }
 
   protected filtrar(cambios: Partial<FiltroListado>): void {
@@ -136,9 +136,9 @@ export class ListadoIngresosPage implements OnInit {
       .exportarIngresosEnCsv(this.listado.filtro())
       .pipe(finalize(() => this.exportando.set(false)))
       .subscribe({
-        next: (archivo) => this.descarga.guardar(archivo),
+        next: (archivo) => this.descarga.guardarEnElEquipo(archivo),
         // «No hay ingresos para exportar» llega dentro de un Blob y el interceptor lo traduce (CA14).
-        error: (error: unknown) => this.notificacion.rechazo(error),
+        error: (error: unknown) => this.notificacion.mostrarRechazo(error),
       });
   }
 

@@ -72,7 +72,7 @@ export class LotesPage implements OnInit {
 
   ngOnInit(): void {
     this.listado.pedirPaginaAlServidor();
-    this.tiposMineral.listarVigentes().subscribe({ next: (lista) => this.minerales.set(lista) });
+    this.tiposMineral.listarTodosLosVigentes().subscribe({ next: (lista) => this.minerales.set(lista) });
     this.catalogo.catalogo().subscribe({ next: (catalogo) => this.rutas.set(catalogo.rutas) });
   }
 

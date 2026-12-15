@@ -23,6 +23,6 @@ export class ConsolidacionApiService {
 
   /** XLSX con el nombre que pone el servidor; un mes vacío vuelve como error dentro del Blob. */
   exportar({ anio, mes }: Periodo): Observable<ArchivoDescargado> {
-    return this.descarga.obtener(`${this.base}exportar/`, crearParametros({ anio, mes }));
+    return this.descarga.obtenerArchivo(`${this.base}exportar/`, crearParametros({ anio, mes }));
   }
 }

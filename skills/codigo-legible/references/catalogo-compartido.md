@@ -58,6 +58,7 @@ Reglas del tema:
 | `escribirCantidadEnSingularOPlural(cantidad, singular, plural)` | Cantidad con su palabra bien conjugada. Reemplaza al ternario `=== 1 ? … : …` | `(1, 'ingreso', 'ingresos')` → `'1 ingreso'`; `(3, …)` → `'3 ingresos'` |
 | `elegirPalabraSegunCantidad(cantidad, singular, plural)` | Solo la palabra, cuando la cifra va aparte (en negrita) | `(1, 'elegido', 'elegidos')` → `'elegido'` |
 | `unirConComasEY(palabras)` | Une una lista como se escribe en español | `['Oro', 'Plata', 'Cobre']` → `'Oro, Plata y Cobre'` |
+| `escribirNombreDelUsuario(usuario)` | El nombre con que se muestra a un usuario: el completo o, si no lo tiene, su usuario | nombre `'Rosa Palomino'` → `'Rosa Palomino'`; nombre vacío y usuario `'rpalomino'` → `'rpalomino'` |
 
 Pantallas que ya tienen un atajo de esta función: `escribirCantidadDeIngresos(n)` y
 `escribirCantidadDeDiasConLlegadas(n)`, ambas en el calendario.
@@ -101,8 +102,12 @@ para una vista previa.
 | `crearPedidoAlServidor<T>()` | `shared/listados/pedido-al-servidor.ts` | Un pedido simple de la pantalla: `pedir(observable)`, `respuesta()`, `cargando()`, `error()`. Cancela el pedido anterior y el que esté en curso al cerrar la pantalla |
 | `crearListadoPaginado(...)` | `shared/listados/listado-paginado.ts` | Listado paginado con filtros: `filtrar(cambios)`, `irAPagina(n)`, `pedirPaginaAlServidor()`, `filas()`, `paginaRecibida()`. Cancela la consulta anterior |
 | `crearParametros(objeto)` | `core/http/parametros-http.ts` | Objeto → `?clave=valor`, sin lo vacío. `{ anio: 2026, dia: null }` → `?anio=2026` |
-| `DescargaService` | `core/http/descarga.service.ts` | Descargas (CSV) con el nombre que manda el servidor |
-| `NotificacionService` | `core/notificacion/` | Avisos breves de éxito o de rechazo |
+| `pedirTodasLasPaginas(http, url)` | `core/http/paginacion.ts` | Todas las páginas de un listado, juntas. Página 1 → [A, B], página 2 → [C] → [A, B, C] |
+| `DescargaService` | `core/http/descarga.service.ts` | `obtenerArchivo(url, parametros)` pide un CSV o XLSX con el nombre que manda el servidor; `guardarEnElEquipo(archivo)` lo entrega como descarga |
+| `NotificacionService` | `core/notificacion/` | Avisos breves: `mostrarExito(mensaje)`, `mostrarError(mensaje)` y `mostrarRechazo(error)`, que no repite lo que ya avisó el interceptor (403, red, 5xx) |
+| `DialogosService` | `core/dialogos/` | `abrirDialogo(componente, contenido)`, `abrirPanelLateral(…)` y `pedirConfirmacion(confirmacion)` → `true` solo si se confirma |
+| Servicios del catálogo | `core/catalogo/` | `listarPorPagina(filtro, pagina)`, `listarTodosLosVigentes()` (guardados en memoria, D-F16), `obtenerPorId`, `registrarNuevo`, `actualizarPorId`, `desactivarPorId`, `reactivarPorId` y, en vehículos, `actualizarTara` |
+| `TIEMPO_MAXIMO_DE_ESPERA_MS` | `core/http/tiempo-de-espera.interceptor.ts` | 30 s: lo más que se espera una respuesta (D-F54). El interceptor lo aplica a todo pedido; no se escribe en ningún servicio |
 
 Cómo encajan con las páginas, con un pedido de punta a punta: `docs/flujo-de-la-logica.md`.
 
@@ -150,6 +155,14 @@ La lógica repetida que se encontró el 12/12/2026 (zona horaria, «hoy» y el m
 anterior y siguiente, pipes creados como constante, plurales con ternario y uniones con «y») quedó
 unificada en la etapa R3 (14/12/2026): no queda lógica por unificar. Si aparece una copia nueva,
 se anota aquí con su etapa.
+
+Nombres que quedan para la etapa de su módulo (detectados en R4, 15/12/2026):
+
+| Qué | Dónde está hoy | Etapa |
+|---|---|---|
+| El servicio inyectado se llama `api` | Páginas del catálogo, inicio, listado de ingresos y otras de cada módulo | La de cada módulo (R5 a R12) |
+| `confirmarYEjecutar` usa `Parameters<DialogosService['pedirConfirmacion']>[0]` en lugar de `DatosConfirmacion` | `features/catalogo/pages/pagina-catalogo.base.ts` | R6 |
+| Letra suelta `i` en el `for` de `estabilizar` | `testing/estabilizar.ts` | R13 |
 
 Estilos que quedan para la etapa de su módulo (detectados en el recorrido de R2, 14/12/2026):
 

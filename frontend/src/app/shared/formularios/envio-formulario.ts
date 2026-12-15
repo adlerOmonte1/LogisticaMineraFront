@@ -2,8 +2,8 @@ import { signal } from '@angular/core';
 import { FormGroup } from '@angular/forms';
 import { Observable, finalize } from 'rxjs';
 
-import { comoErrorApi } from '@core/errores/error-inesperado';
 import { ErrorApi } from '@models/error-api.model';
+import { comoErrorApi } from '@shared/utils/errores';
 import { aplicarErrorEnFormulario } from './errores-formulario';
 
 /**

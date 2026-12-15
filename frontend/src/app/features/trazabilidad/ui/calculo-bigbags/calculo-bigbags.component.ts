@@ -15,6 +15,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { escribirToneladas } from '@shared/utils/formatos';
 
 export type GrupoBigbags = FormGroup<{
   cantidad: FormControl<string>;
@@ -31,7 +32,6 @@ export function crearGrupoBigbags(): GrupoBigbags {
 }
 
 const TOLERANCIA_TN = 0.005;
-const TONELADAS = new ToneladasPipe();
 
 /**
  * Bigbags llenados en el ensacado, como el bloque de la maqueta: la cantidad, el peso
@@ -175,9 +175,9 @@ export class CalculoBigbagsComponent implements OnInit {
     const previo = this.previo();
     const ensacado =
       previo > 0
-        ? `, ya ensacado ≈ ${TONELADAS.transform(previo)}, pendiente ≈ ${TONELADAS.transform(this.pendiente())}`
+        ? `, ya ensacado ≈ ${escribirToneladas(previo)}, pendiente ≈ ${escribirToneladas(this.pendiente())}`
         : '';
-    return `Registrado: ${TONELADAS.transform(this.toneladas())}${ensacado}. Ingrese la cantidad y el sistema calcula cuánto pesa cada bigbag.`;
+    return `Registrado: ${escribirToneladas(this.toneladas())}${ensacado}. Ingrese la cantidad y el sistema calcula cuánto pesa cada bigbag.`;
   });
 
   protected readonly cuenta = computed(() => {

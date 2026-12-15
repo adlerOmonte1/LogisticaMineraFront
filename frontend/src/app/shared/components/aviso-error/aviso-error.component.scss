@@ -1,0 +1,11 @@
+.aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radio-control);
+  color: var(--red);
+  background: color-mix(in srgb, var(--red-b) 10%, transparent);
+  font-weight: 500;
+}

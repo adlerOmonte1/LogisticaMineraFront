@@ -1,0 +1,14 @@
+@if (porcentaje() === null) {
+  <span class="indicador indicador--vacio"
+    ><mat-icon aria-hidden="true">edit</mat-icon>Sin lectura: complete el dato</span
+  >
+} @else if (dudoso()) {
+  <span class="indicador indicador--dudoso" role="status">
+    <mat-icon aria-hidden="true">warning</mat-icon>
+    <span>{{ aviso() }} · {{ porcentaje() }} %</span>
+  </span>
+} @else {
+  <span class="indicador indicador--ok"
+    ><mat-icon aria-hidden="true">check_circle</mat-icon>Confianza {{ porcentaje() }} %</span
+  >
+}

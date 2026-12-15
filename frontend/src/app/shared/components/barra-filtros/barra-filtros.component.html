@@ -1,0 +1,15 @@
+<section class="barra" aria-label="Filtros">
+  <div class="barra__superior">
+    <ng-content select="[segmentos]" />
+    <button type="button" class="barra__limpiar" data-prueba="limpiar" (click)="limpiar.emit()">
+      <mat-icon aria-hidden="true">filter_alt_off</mat-icon>
+      Limpiar filtros
+      @if (activos() > 0) {
+        <span class="barra__activos" data-prueba="filtros-activos">{{ activos() }}</span>
+      }
+    </button>
+  </div>
+  <div class="barra__campos" [style.--columnas]="columnas()">
+    <ng-content />
+  </div>
+</section>

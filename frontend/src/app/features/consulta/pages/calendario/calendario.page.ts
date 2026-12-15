@@ -12,17 +12,20 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Subscription } from 'rxjs';
 
-import { comoErrorApi } from '@core/errores/error-inesperado';
+import { RELOJ } from '@core/sesion/reloj';
 import { CalendarioMes, DiaCalendario } from '@models/consulta.model';
 import { ErrorApi } from '@models/error-api.model';
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/encabezado-pagina.component';
 import { EstadoVacioComponent } from '@shared/components/estado-vacio/estado-vacio.component';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { comoErrorApi } from '@shared/utils/errores';
 import {
   NOMBRES_CORTOS_DE_LOS_DIAS,
+  calcularMesAnterior,
+  calcularMesSiguiente,
+  obtenerMesEnCursoEnLima,
   obtenerNombreDelMes,
-  separarFechaYHoraLima,
 } from '@shared/utils/fecha-hora';
 import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 import { ConsultaApiService } from '../../data-access/consulta-api.service';
@@ -52,6 +55,7 @@ import { TablaIngresosComponent } from '../../ui/tabla-ingresos/tabla-ingresos.c
 })
 export class CalendarioPage implements OnInit, OnDestroy {
   private readonly consultaApi = inject(ConsultaApiService);
+  private readonly reloj = inject(RELOJ);
 
   /** El pedido al servidor que todavía no respondió. Se cancela si el usuario cambia de mes antes. */
   private pedidoEnCurso: Subscription | null = null;
@@ -104,34 +108,20 @@ export class CalendarioPage implements OnInit, OnDestroy {
 
   /** Botón «Mes actual». El mes se toma con la hora de Lima, no con la del teléfono. */
   protected mostrarMesActual(): void {
-    const fechaDeHoy = separarFechaYHoraLima(new Date().toISOString()).fecha; // '2026-12-12'
-    const anio = Number(fechaDeHoy.slice(0, 4)); // 2026
-    const mes = Number(fechaDeHoy.slice(5, 7)); // 12
-    this.mostrarMes(anio, mes);
+    const mesEnCurso = obtenerMesEnCursoEnLima(this.reloj()); // { anio: 2026, mes: 12 }
+    this.mostrarMes(mesEnCurso.anio, mesEnCurso.mes);
   }
 
   /** Flecha «Mes anterior». */
   protected mostrarMesAnterior(): void {
-    let anio = this.anioMostrado();
-    let mes = this.mesMostrado() - 1;
-    if (mes === 0) {
-      // Antes de enero viene diciembre del año anterior
-      mes = 12;
-      anio = anio - 1;
-    }
-    this.mostrarMes(anio, mes);
+    const anterior = calcularMesAnterior({ anio: this.anioMostrado(), mes: this.mesMostrado() });
+    this.mostrarMes(anterior.anio, anterior.mes); // enero de 2027 → diciembre de 2026
   }
 
   /** Flecha «Mes siguiente». */
   protected mostrarMesSiguiente(): void {
-    let anio = this.anioMostrado();
-    let mes = this.mesMostrado() + 1;
-    if (mes === 13) {
-      // Después de diciembre viene enero del año siguiente
-      mes = 1;
-      anio = anio + 1;
-    }
-    this.mostrarMes(anio, mes);
+    const siguiente = calcularMesSiguiente({ anio: this.anioMostrado(), mes: this.mesMostrado() });
+    this.mostrarMes(siguiente.anio, siguiente.mes); // diciembre de 2026 → enero de 2027
   }
 
   /** Tocar una casilla del calendario: se piden al servidor los ingresos de ese día. */

@@ -8,6 +8,7 @@ import { EstadoVacioComponent } from '@shared/components/estado-vacio/estado-vac
 import { InsigniaEstadoComponent } from '@shared/components/insignia-estado/insignia-estado.component';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 
 /**
  * Composición del lote como la tabla de la maqueta: una fila de grupo por tipo de mineral con
@@ -34,7 +35,7 @@ import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
     <div class="cabecera">
       <h2 id="titulo-composicion" class="titulo">Composición del lote</h2>
       <span class="resumen">
-        {{ total().ingresos }} {{ total().ingresos === 1 ? 'ingreso' : 'ingresos' }}
+        {{ escribirCantidadDeIngresos(total().ingresos) }}
         @if (composicion().length > 1) {
           de {{ composicion().length }} tipos de mineral
         }
@@ -77,7 +78,7 @@ import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
                     <div class="grupo__titulo">
                       <strong data-prueba="mineral">{{ grupo.tipo_mineral.nombre }}</strong>
                       <span class="resumen" data-prueba="resumen-mineral">
-                        {{ grupo.cantidad }} {{ grupo.cantidad === 1 ? 'ingreso' : 'ingresos' }} ·
+                        {{ escribirCantidadDeIngresos(grupo.cantidad) }} ·
                         {{ grupo.toneladas | toneladas }}
                       </span>
                       @if (grupo.otro_mineral) {
@@ -158,10 +159,7 @@ import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
             }
             <tfoot>
               <tr data-prueba="total">
-                <td colspan="2">
-                  Total del lote · {{ total().ingresos }}
-                  {{ total().ingresos === 1 ? 'ingreso registrado' : 'ingresos registrados' }}
-                </td>
+                <td colspan="2">Total del lote · {{ escribirIngresosRegistrados(total().ingresos) }}</td>
                 <td class="derecha monoespaciado">{{ total().toneladas | toneladas }}</td>
                 @if (editable()) {
                   <td></td>
@@ -374,4 +372,14 @@ export class ComposicionLoteComponent {
   protected readonly sinIngresos = computed(
     () => this.composicion().length <= 1 && this.composicion().every((g) => g.ingresos.length === 0),
   );
+
+  /** 1 → '1 ingreso'; 5 → '5 ingresos'. */
+  protected escribirCantidadDeIngresos(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'ingreso', 'ingresos');
+  }
+
+  /** 1 → '1 ingreso registrado'; 5 → '5 ingresos registrados'. */
+  protected escribirIngresosRegistrados(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'ingreso registrado', 'ingresos registrados');
+  }
 }

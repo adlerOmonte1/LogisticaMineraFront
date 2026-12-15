@@ -72,7 +72,7 @@ describe('FormularioVehiculoComponent', () => {
     const opciones = (
       fixture.componentInstance as unknown as { opcionesTransportista(): { id: number }[] }
     ).opcionesTransportista();
-    expect(opciones.map((o) => o.id)).toEqual([9]);
+    expect(opciones.map((opcion) => opcion.id)).toEqual([9]);
   });
 
   it('usa la placa sugerida del ticket en el alta desde el registro', () => {

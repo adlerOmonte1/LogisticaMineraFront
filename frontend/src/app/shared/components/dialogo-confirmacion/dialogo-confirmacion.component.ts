@@ -16,25 +16,18 @@ export interface DatosConfirmacion {
   standalone: true,
   imports: [MatDialogModule, MatButtonModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h2 mat-dialog-title>{{ datos.titulo }}</h2>
-    <mat-dialog-content>
-      <p>{{ datos.mensaje }}</p>
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
-      <button
-        mat-flat-button
-        type="button"
-        [color]="datos.advertencia ? 'warn' : 'primary'"
-        [mat-dialog-close]="true"
-        cdkFocusInitial
-      >
-        {{ datos.textoConfirmar }}
-      </button>
-    </mat-dialog-actions>
-  `,
+  templateUrl: './dialogo-confirmacion.component.html',
 })
 export class DialogoConfirmacionComponent {
-  protected readonly datos = inject<DatosConfirmacion>(MAT_DIALOG_DATA);
+  protected readonly confirmacion = inject<DatosConfirmacion>(MAT_DIALOG_DATA);
+
+  /** Una acción que cambia el estado de un registro (anular, dar de baja) se confirma en rojo. */
+  protected readonly colorDelBotonConfirmar = this.elegirColorDelBotonConfirmar();
+
+  private elegirColorDelBotonConfirmar(): 'warn' | 'primary' {
+    if (this.confirmacion.advertencia) {
+      return 'warn';
+    }
+    return 'primary';
+  }
 }

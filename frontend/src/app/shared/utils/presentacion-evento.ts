@@ -1,12 +1,11 @@
 import { AccionEvento, Evento } from '@models/evento.model';
 import type { TonoInsignia } from '../components/insignia-estado/insignia-estado.component';
-import { FechaLimaPipe } from '../pipes/fecha-lima.pipe';
+import { escribirFechaEnLima } from './formatos';
 
 /** Una cadena vacía o nula se ve igual que un valor ausente: un guion. */
 const SIN_VALOR = '—';
 
 const FECHA_HORA_ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
-const FECHA = new FechaLimaPipe();
 
 /**
  * Cómo se lee un valor guardado en un evento (JSON libre del servidor). No se interpreta ni
@@ -27,7 +26,7 @@ export function textoValor(valor: unknown): string {
   }
   // Una fecha y hora del servidor se lee en la zona de la planta, no como `…T09:15:00-05:00`.
   if (typeof valor === 'string' && FECHA_HORA_ISO.test(valor)) {
-    return FECHA.transform(valor);
+    return escribirFechaEnLima(valor);
   }
   return String(valor);
 }
@@ -72,8 +71,8 @@ const TONO_POR_ACCION: Readonly<Record<AccionEvento, TonoInsignia>> = {
   CORREGIR_DATO: 'aviso',
   ANULAR: 'error',
   ACCESO_RECHAZADO: 'error',
-  RECONOCER: 'info',
-  EXPORTAR: 'info',
+  RECONOCER: 'informativo',
+  EXPORTAR: 'informativo',
   INICIAR_SESION: 'neutro',
   CERRAR_SESION: 'neutro',
 };

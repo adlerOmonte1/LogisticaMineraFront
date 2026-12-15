@@ -1,0 +1,16 @@
+<nav mat-tab-nav-bar [tabPanel]="panel" [attr.aria-label]="etiqueta()">
+  @for (pestana of pestanas(); track pestana.ruta) {
+    <a
+      mat-tab-link
+      [routerLink]="pestana.ruta"
+      routerLinkActive
+      #activa="routerLinkActive"
+      [active]="activa.isActive"
+    >
+      {{ pestana.etiqueta }}
+    </a>
+  }
+</nav>
+<mat-tab-nav-panel #panel class="panel">
+  <router-outlet />
+</mat-tab-nav-panel>

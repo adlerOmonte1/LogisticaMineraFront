@@ -82,7 +82,10 @@ export class FormularioVehiculoComponent implements OnInit {
   protected readonly opcionesTransportista = computed<OpcionTransportista[]>(() => {
     const vigentes: OpcionTransportista[] = [...this.transportistas()];
     const vehiculo = this.vehiculo();
-    if (vehiculo?.transportista && !vigentes.some((t) => t.id === vehiculo.transportista)) {
+    if (
+      vehiculo?.transportista &&
+      !vigentes.some((transportista) => transportista.id === vehiculo.transportista)
+    ) {
       vigentes.push({ id: vehiculo.transportista, razon_social: vehiculo.transportista_nombre ?? '—' });
     }
     return vigentes;

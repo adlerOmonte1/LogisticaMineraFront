@@ -76,15 +76,21 @@ describe('reducir-imagen', () => {
     lienzo.height = 2400;
     const contexto = lienzo.getContext('2d');
     // Ruido para que el PNG original pese más que el megabyte.
-    const datos = contexto?.createImageData(3200, 2400);
-    if (datos && contexto) {
-      for (let i = 0; i < datos.data.length; i++) {
-        datos.data[i] = i % 4 === 3 ? 255 : Math.floor(Math.random() * 256);
+    const pixeles = contexto?.createImageData(3200, 2400);
+    if (pixeles && contexto) {
+      // Cada píxel ocupa 4 posiciones (rojo, verde, azul, opacidad): la opacidad va siempre en 255.
+      for (let posicion = 0; posicion < pixeles.data.length; posicion++) {
+        const esLaOpacidad = posicion % 4 === 3;
+        if (esLaOpacidad) {
+          pixeles.data[posicion] = 255;
+        } else {
+          pixeles.data[posicion] = Math.floor(Math.random() * 256);
+        }
       }
-      contexto.putImageData(datos, 0, 0);
+      contexto.putImageData(pixeles, 0, 0);
     }
     const original = await new Promise<Blob>((resolver) =>
-      lienzo.toBlob((b) => resolver(b as Blob), 'image/png'),
+      lienzo.toBlob((imagen) => resolver(imagen as Blob), 'image/png'),
     );
     expect(original.size).toBeGreaterThan(PESO_SIN_REDUCIR_BYTES);
 

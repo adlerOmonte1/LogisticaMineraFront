@@ -18,7 +18,6 @@ import { Router, RouterLink } from '@angular/router';
 import { filter, forkJoin } from 'rxjs';
 
 import { DialogosService } from '@core/dialogos/dialogos.service';
-import { comoErrorApi } from '@core/errores/error-inesperado';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
 import { ErrorApi } from '@models/error-api.model';
 import { CodigoDestino, DestinoCatalogo, Lote, ResumenLote } from '@models/lote.model';
@@ -26,6 +25,7 @@ import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.
 import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/encabezado-pagina.component';
 import { EnvioFormulario } from '@shared/formularios/envio-formulario';
 import { ErrorCampoPipe } from '@shared/pipes/error-campo.pipe';
+import { comoErrorApi } from '@shared/utils/errores';
 import { CatalogoRecorridoApiService } from '../../data-access/catalogo-recorrido-api.service';
 import { LotesApiService } from '../../data-access/lotes-api.service';
 import { ResumenCierreComponent } from '../../ui/resumen-cierre/resumen-cierre.component';

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, ElementRef, input, signal, viewChild } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  computed,
+  input,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
@@ -23,6 +31,15 @@ export class VisorImagenComponent {
   readonly estado = input<EstadoVisor>('listo');
 
   protected readonly tamanoReal = signal(false);
+
+  // Textos del botón que alterna entre ver la imagen ajustada y en tamaño real.
+  protected readonly iconoDelBotonDeTamano = computed(() => (this.tamanoReal() ? 'zoom_out' : 'zoom_in'));
+  protected readonly textoDelBotonDeTamano = computed(() =>
+    this.tamanoReal() ? 'Ajustar a la pantalla' : 'Tamaño real',
+  );
+  protected readonly descripcionDelBotonDeTamano = computed(() =>
+    this.tamanoReal() ? 'Ajustar a la pantalla' : 'Ver en tamaño real',
+  );
   private readonly dialogo = viewChild.required<ElementRef<HTMLDialogElement>>('dialogo');
 
   protected ampliar(): void {

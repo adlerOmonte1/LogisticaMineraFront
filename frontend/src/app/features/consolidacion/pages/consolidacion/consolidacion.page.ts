@@ -14,24 +14,20 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import { comoErrorApi } from '@core/errores/error-inesperado';
 import { DescargaService } from '@core/http/descarga.service';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
+import { RELOJ } from '@core/sesion/reloj';
 import { Consolidado, Periodo } from '@models/consolidacion.model';
 import { ErrorApi } from '@models/error-api.model';
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/encabezado-pagina.component';
 import { EstadoVacioComponent } from '@shared/components/estado-vacio/estado-vacio.component';
 import { SelectorPeriodoComponent } from '@shared/components/selector-periodo/selector-periodo.component';
-import { separarFechaYHoraLima } from '@shared/utils/fecha-hora';
+import { comoErrorApi } from '@shared/utils/errores';
+import { obtenerMesEnCursoEnLima } from '@shared/utils/fecha-hora';
+import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 import { ConsolidacionApiService } from '../../data-access/consolidacion-api.service';
 import { TablaConsolidadoComponent } from '../../ui/tabla-consolidado/tabla-consolidado.component';
-
-/** El mes en curso en la zona de la planta, no en la del equipo (D-F17). */
-export function mesEnCurso(ahora = new Date()): Periodo {
-  const [anio, mes] = separarFechaYHoraLima(ahora.toISOString()).fecha.split('-').map(Number);
-  return { anio, mes };
-}
 
 /** `?anio=&mes=` de la URL; lo que no sea un mes válido cae en el mes en curso. */
 export function leerPeriodo(anio: string | undefined, mes: string | undefined, porDefecto: Periodo): Periodo {
@@ -75,7 +71,8 @@ export class ConsolidacionPage {
   private readonly notificacion = inject(NotificacionService);
   private readonly router = inject(Router);
 
-  protected readonly limite = mesEnCurso();
+  /** El mes en curso en la zona de la planta, no en la del equipo (D-F17). */
+  protected readonly limite = obtenerMesEnCursoEnLima(inject(RELOJ)());
   protected readonly periodo = computed(() => leerPeriodo(this.anio(), this.mes(), this.limite));
 
   protected readonly datos = signal<Consolidado | null>(null);
@@ -121,5 +118,14 @@ export class ConsolidacionPage {
         this.cargando.set(false);
       },
     });
+  }
+
+  /** 1 → '1 ingreso anulado excluido'; 2 → '2 ingresos anulados excluidos'. */
+  protected escribirAnuladosExcluidos(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(
+      cantidad,
+      'ingreso anulado excluido',
+      'ingresos anulados excluidos',
+    );
   }
 }

@@ -14,7 +14,7 @@ describe('ListadoPaginado', () => {
     const cargador = jasmine.createSpy('cargador').and.returnValue(of(paginaDe(['a', 'b'])));
     const listado = new ListadoPaginado<string, Filtro>(cargador, { rol: null });
 
-    listado.cargar();
+    listado.pedirPaginaAlServidor();
 
     expect(cargador).toHaveBeenCalledWith({ rol: null }, 1);
     expect(listado.filas()).toEqual(['a', 'b']);
@@ -39,8 +39,8 @@ describe('ListadoPaginado', () => {
     const cargador = jasmine.createSpy('cargador').and.returnValues(lenta, of(paginaDe(['reciente'])));
     const listado = new ListadoPaginado<string, Filtro>(cargador, { rol: null });
 
-    listado.cargar();
-    listado.cargar();
+    listado.pedirPaginaAlServidor();
+    listado.pedirPaginaAlServidor();
     lenta.next(paginaDe(['vieja']));
 
     expect(listado.filas()).toEqual(['reciente']);
@@ -50,7 +50,7 @@ describe('ListadoPaginado', () => {
     const error = new ErrorApi(500, 'ERROR_DEL_SERVIDOR', 'falla');
     const listado = new ListadoPaginado<string, Filtro>(() => throwError(() => error), { rol: null });
 
-    listado.cargar();
+    listado.pedirPaginaAlServidor();
 
     expect(listado.error()).toBe(error);
     expect(listado.cargando()).toBeFalse();

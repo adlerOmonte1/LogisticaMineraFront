@@ -1,0 +1,50 @@
+<article
+  class="etapa"
+  [class.etapa--hecha]="estado() === 'hecha'"
+  [class.etapa--siguiente]="estado() === 'siguiente'"
+  data-prueba="etapa"
+  [attr.data-estado]="estado()"
+  [attr.data-completada]="estado() === 'hecha'"
+>
+  <div class="etapa__cabecera">
+    <span class="etapa__marca" aria-hidden="true">
+      @if (estado() === 'hecha') {
+        <mat-icon>check</mat-icon>
+      } @else if (numero() !== null) {
+        {{ numero() }}
+      } @else {
+        <mat-icon>{{ icono() }}</mat-icon>
+      }
+    </span>
+    <h3 class="etapa__nombre" data-prueba="etapa-nombre">{{ nombre() }}</h3>
+  </div>
+  <span [class]="'pildora pildora--' + presentacion().tono">
+    <i aria-hidden="true"></i>
+    <span data-prueba="etapa-estado">{{ presentacion().texto }}</span>
+  </span>
+  @if (estado() === 'hecha') {
+    <p class="etapa__registro">
+      <span class="monoespaciado" data-prueba="etapa-fecha">{{ fecha() | fechaLima }}</span
+      >,
+      <span data-prueba="etapa-usuario">{{ usuario() }}</span>
+    </p>
+  } @else if (descripcion()) {
+    <p class="etapa__registro">{{ descripcion() }}</p>
+  }
+  <ng-content />
+  @if (observacion()) {
+    <p class="etapa__observacion">{{ observacion() }}</p>
+  }
+  @if (textoAccion(); as texto) {
+    <button
+      mat-flat-button
+      color="primary"
+      type="button"
+      class="etapa__accion"
+      data-prueba="siguiente"
+      (click)="accionar.emit()"
+    >
+      {{ texto }}
+    </button>
+  }
+</article>

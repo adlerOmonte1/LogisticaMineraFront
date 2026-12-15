@@ -1,0 +1,33 @@
+<button
+  mat-icon-button
+  type="button"
+  [matMenuTriggerFor]="menu"
+  [attr.aria-label]="'Acciones de ' + nombre()"
+>
+  <mat-icon>more_vert</mat-icon>
+</button>
+<mat-menu #menu="matMenu" xPosition="before">
+  @if (editable()) {
+    <button mat-menu-item type="button" (click)="editar.emit()">
+      <mat-icon>edit</mat-icon>
+      Editar
+    </button>
+  }
+  @for (accion of extrasVisibles(); track accion.id) {
+    <button mat-menu-item type="button" (click)="accionExtra.emit(accion.id)">
+      <mat-icon>{{ accion.icono }}</mat-icon>
+      {{ accion.etiqueta }}
+    </button>
+  }
+  @if (activo()) {
+    <button mat-menu-item type="button" (click)="desactivar.emit()">
+      <mat-icon>block</mat-icon>
+      {{ textoDesactivar() }}
+    </button>
+  } @else {
+    <button mat-menu-item type="button" (click)="reactivar.emit()">
+      <mat-icon>restore</mat-icon>
+      Reactivar
+    </button>
+  }
+</mat-menu>

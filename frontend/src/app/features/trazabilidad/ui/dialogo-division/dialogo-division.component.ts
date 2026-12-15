@@ -11,8 +11,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { CodigoRuta, ParteNueva, RespuestaLote, RutaCatalogo } from '@models/lote.model';
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { DatosDialogoEnvio, DialogoEnvioBase } from '@shared/dialogos/dialogo-envio.base';
-import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
 import { parsearFraccion, sumarFracciones, textoSuma } from '@shared/utils/fraccion';
+import { escribirToneladas } from '@shared/utils/formatos';
 
 export interface DatosDialogoDivision extends DatosDialogoEnvio<ParteNueva[], RespuestaLote> {
   rutas: readonly RutaCatalogo[];
@@ -42,8 +42,6 @@ function nuevaParte(
   });
 }
 
-const TONELADAS = new ToneladasPipe();
-
 /**
  * Dividir el lote en partes, cada una con su nombre, su fracción (`1/3`, `0.5`) y su ruta.
  * Mientras se escribe se muestra la suma y cuánto falta para la unidad (RNF-M06-10, HU-M06-04
@@ -68,7 +66,7 @@ const TONELADAS = new ToneladasPipe();
     <h2 mat-dialog-title>{{ titulo }}</h2>
     <p class="contexto">
       Indique la fracción de cada parte y su ruta; las fracciones deben sumar la unidad.
-      @if (datos.toneladas) {
+      @if (datosDelDialogo.toneladas) {
         Total del lote: {{ total }}.
       }
     </p>
@@ -115,7 +113,7 @@ const TONELADAS = new ToneladasPipe();
                 <mat-form-field>
                   <mat-label>Ruta</mat-label>
                   <mat-select formControlName="ruta" data-prueba="ruta">
-                    @for (ruta of datos.rutas; track ruta.codigo) {
+                    @for (ruta of datosDelDialogo.rutas; track ruta.codigo) {
                       <mat-option [value]="ruta.codigo">{{ ruta.nombre }}</mat-option>
                     }
                   </mat-select>
@@ -255,14 +253,22 @@ export class DialogoDivisionComponent extends DialogoEnvioBase<
   protected readonly textoSuma = textoSuma;
 
   protected readonly partes = new FormArray(
-    this.datos.nombreLote
+    this.datosDelDialogo.nombreLote
       ? [
-          nuevaParte(`${this.datos.nombreLote} Molido`, '1/2', this.rutaSiExiste('MOLIENDA_ENSACADO')),
-          nuevaParte(`${this.datos.nombreLote} Zaranda`, '1/2', this.rutaSiExiste('ZARANDEO_ENSACADO')),
+          nuevaParte(
+            `${this.datosDelDialogo.nombreLote} Molido`,
+            '1/2',
+            this.rutaSiExiste('MOLIENDA_ENSACADO'),
+          ),
+          nuevaParte(
+            `${this.datosDelDialogo.nombreLote} Zaranda`,
+            '1/2',
+            this.rutaSiExiste('ZARANDEO_ENSACADO'),
+          ),
         ]
       : [nuevaParte(), nuevaParte()],
   );
-  protected readonly total = TONELADAS.transform(this.datos.toneladas);
+  protected readonly total = escribirToneladas(this.datosDelDialogo.toneladas);
   protected readonly formulario = new FormGroup({ partes: this.partes });
 
   private readonly valores = toSignal(this.partes.valueChanges, { initialValue: this.partes.getRawValue() });
@@ -270,17 +276,17 @@ export class DialogoDivisionComponent extends DialogoEnvioBase<
 
   /** ≈ toneladas de cada parte mientras se escribe: estimación, como la hará el servidor. */
   protected readonly estimadas = computed(() => {
-    const total = Number(this.datos.toneladas);
+    const total = Number(this.datosDelDialogo.toneladas);
     return this.valores().map((p) => {
       const fraccion = parsearFraccion(p.fraccion ?? '');
-      return this.datos.toneladas && fraccion !== null && fraccion > 0
-        ? TONELADAS.transform(total * fraccion)
+      return this.datosDelDialogo.toneladas && fraccion !== null && fraccion > 0
+        ? escribirToneladas(total * fraccion)
         : null;
     });
   });
 
   private rutaSiExiste(codigo: CodigoRuta): CodigoRuta | '' {
-    return this.datos.rutas.some((r) => r.codigo === codigo) ? codigo : '';
+    return this.datosDelDialogo.rutas.some((r) => r.codigo === codigo) ? codigo : '';
   }
 
   protected agregar(): void {

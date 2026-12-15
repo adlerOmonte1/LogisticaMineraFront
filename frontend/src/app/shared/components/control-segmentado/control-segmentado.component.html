@@ -1,0 +1,18 @@
+<div class="segmentos" role="tablist" [attr.aria-label]="etiqueta()">
+  @for (opcion of opciones(); track opcion.valor) {
+    <button
+      type="button"
+      role="tab"
+      class="segmentos__opcion"
+      [class.segmentos__opcion--activa]="opcion.valor === valor()"
+      [attr.aria-selected]="opcion.valor === valor()"
+      [attr.data-prueba]="'segmento-' + (opcion.valor ?? 'todos')"
+      (click)="cambio.emit(opcion.valor)"
+    >
+      {{ opcion.texto }}
+      @if (opcion.cantidad !== null && opcion.cantidad !== undefined) {
+        <span class="segmentos__cantidad">{{ opcion.cantidad }}</span>
+      }
+    </button>
+  }
+</div>

@@ -67,7 +67,9 @@ describe('Componentes compartidos', () => {
     fixture.componentInstance.reactivar.subscribe(() => elegidas.push('reactivar'));
     fixture.nativeElement.querySelector('button').click();
     fixture.detectChanges();
-    const opciones = [...document.querySelectorAll('.mat-mdc-menu-item')].map((b) => b.textContent?.trim());
+    const opciones = [...document.querySelectorAll('.mat-mdc-menu-item')].map((opcion) =>
+      opcion.textContent?.trim(),
+    );
     expect(opciones.some((texto) => texto?.includes('Modificar tara'))).toBeFalse();
     (document.querySelector('.mat-mdc-menu-item:last-child') as HTMLElement).click();
     expect(elegidas).toEqual(['reactivar']);

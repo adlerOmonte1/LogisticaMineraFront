@@ -1,23 +1,24 @@
 <mat-sidenav-container class="armazon">
   @if (mostrarNavegacion()) {
     <mat-sidenav
-      class="armazon__lateral"
-      [mode]="esEscritorio() ? 'side' : 'over'"
-      [opened]="esEscritorio()"
-      [fixedInViewport]="!esEscritorio()"
+      class="armazon__menu-lateral"
+      [mode]="modoDelMenuLateral()"
+      [opened]="menuLateralAbierto()"
+      [fixedInViewport]="esTelefono()"
     >
       <app-menu-lateral
-        [grupos]="grupos()"
+        [grupos]="gruposDelMenu()"
         [accionPrincipal]="accionPrincipal()"
-        (navego)="cerrarMenuEnMovil()"
+        [fijoAlLado]="menuLateralAbierto()"
+        (navego)="cerrarMenuLateralEnElTelefono()"
       />
     </mat-sidenav>
   }
 
   <mat-sidenav-content class="armazon__cuerpo">
     <mat-toolbar class="armazon__cabecera">
-      @if (mostrarNavegacion() && !esEscritorio()) {
-        <button mat-icon-button type="button" aria-label="Abrir el menú" (click)="alternarMenu()">
+      @if (mostrarNavegacionDelTelefono()) {
+        <button mat-icon-button type="button" aria-label="Abrir el menú" (click)="abrirOCerrarMenuLateral()">
           <mat-icon>menu</mat-icon>
         </button>
       }
@@ -43,8 +44,8 @@
       <router-outlet />
     </main>
 
-    @if (mostrarNavegacion() && !esEscritorio()) {
-      <app-barra-inferior [items]="itemsBarraInferior()" />
+    @if (mostrarNavegacionDelTelefono()) {
+      <app-barra-inferior [entradas]="entradasDeLaBarraInferior()" />
     }
   </mat-sidenav-content>
 </mat-sidenav-container>

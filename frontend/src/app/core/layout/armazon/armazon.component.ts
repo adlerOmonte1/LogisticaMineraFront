@@ -1,10 +1,10 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { ChangeDetectionStrategy, Component, computed, inject, viewChild } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatDrawerMode, MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import { Router, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 
@@ -19,15 +19,20 @@ import { FranjaConexionComponent } from '../franja-conexion/franja-conexion.comp
 import { MenuLateralComponent } from '../menu-lateral/menu-lateral.component';
 import { MenuUsuarioComponent } from '../menu-usuario/menu-usuario.component';
 import {
-  ACCION_PRINCIPAL,
   NAVEGACION,
   agruparPorSeccion,
-  filtrarPorPermiso,
-  itemsDeBarraInferior,
+  elegirEntradasDeLaBarraInferior,
+  filtrarEntradasPermitidas,
+  obtenerAccionPrincipalPermitida,
 } from '../navegacion';
 
-/** Ancho desde el que la barra lateral queda fija (tableta horizontal y escritorio). */
-const CONSULTA_ESCRITORIO = '(min-width: 1024px)';
+/**
+ * Hasta este ancho la pantalla es de teléfono: el menú lateral se oculta (se abre con su botón) y
+ * aparece la barra inferior. Es el ancho del mixin `telefono` de `src/styles/_puntos-de-corte.scss`:
+ * si cambia allí, cambia aquí. Entre 760 y 1100 px el menú es un riel de íconos, y eso lo resuelve
+ * solo el CSS.
+ */
+const CONSULTA_DEL_TELEFONO = '(max-width: 760px)';
 
 /**
  * Armazón de toda pantalla con sesión. Construye el menú con el rol de la sesión
@@ -58,36 +63,59 @@ export class ArmazonComponent {
   private readonly autorizacion = inject(AutorizacionService);
   private readonly autenticacion = inject(AutenticacionService);
   private readonly router = inject(Router);
+  private readonly menuLateral = viewChild(MatSidenav);
 
+  // 1. Datos que muestra la pantalla
   protected readonly usuario = this.sesion.usuario;
-  protected readonly debeCambiarClave = this.sesion.debeCambiarClave;
   protected readonly enLinea = inject(ConectividadService).enLinea;
-  protected readonly esEscritorio = toSignal(
+  /**
+   * Si la pantalla es de teléfono. El ancho cambia sin que nadie toque la aplicación (se gira el
+   * teléfono, se achica la ventana) y `BreakpointObserver` lo avisa como observable: `toSignal` lo
+   * convierte en un dato de la pantalla, que se actualiza solo.
+   */
+  protected readonly esTelefono = toSignal(
     inject(BreakpointObserver)
-      .observe(CONSULTA_ESCRITORIO)
+      .observe(CONSULTA_DEL_TELEFONO)
       .pipe(map((estado) => estado.matches)),
-    { initialValue: true },
+    { initialValue: false },
   );
 
-  private readonly itemsPermitidos = computed(() =>
-    filtrarPorPermiso(NAVEGACION, (permiso) => this.autorizacion.puede(permiso)),
+  // 2. Valores calculados: se vuelven a calcular solos cuando cambian sus datos
+  /** Con la contraseña temporal pendiente no hay menú, búsqueda ni avisos (HU-M01-01 CA09). */
+  protected readonly mostrarNavegacion = computed(() => !this.sesion.debeCambiarClave());
+  /** El botón del menú y la barra inferior: solo en el teléfono, y solo si hay navegación. */
+  protected readonly mostrarNavegacionDelTelefono = computed(
+    () => this.mostrarNavegacion() && this.esTelefono(),
   );
-  protected readonly grupos = computed(() => agruparPorSeccion(this.itemsPermitidos()));
-  protected readonly itemsBarraInferior = computed(() => itemsDeBarraInferior(this.itemsPermitidos()));
+  private readonly entradasPermitidas = computed(() =>
+    filtrarEntradasPermitidas(NAVEGACION, (permiso) => this.autorizacion.puede(permiso)),
+  );
+  protected readonly gruposDelMenu = computed(() => agruparPorSeccion(this.entradasPermitidas()));
+  protected readonly entradasDeLaBarraInferior = computed(() =>
+    elegirEntradasDeLaBarraInferior(this.entradasPermitidas()),
+  );
   protected readonly accionPrincipal = computed(() =>
-    this.autorizacion.puede(ACCION_PRINCIPAL.permiso) ? ACCION_PRINCIPAL : null,
+    obtenerAccionPrincipalPermitida((permiso) => this.autorizacion.puede(permiso)),
   );
-  protected readonly mostrarNavegacion = computed(() => !this.debeCambiarClave());
+  /** En el teléfono el menú flota sobre la pantalla; en tableta y escritorio queda fijo al lado. */
+  protected readonly modoDelMenuLateral = computed<MatDrawerMode>(() => {
+    if (this.esTelefono()) {
+      return 'over';
+    }
+    return 'side';
+  });
+  /** Fijo al lado, el menú está siempre abierto; en el teléfono empieza cerrado. */
+  protected readonly menuLateralAbierto = computed(() => !this.esTelefono());
 
-  private readonly lateral = viewChild(MatSidenav);
-
-  alternarMenu(): void {
-    void this.lateral()?.toggle();
+  // 4. Acciones del usuario, en el orden en que aparecen en pantalla
+  abrirOCerrarMenuLateral(): void {
+    void this.menuLateral()?.toggle();
   }
 
-  cerrarMenuEnMovil(): void {
-    if (!this.esEscritorio()) {
-      void this.lateral()?.close();
+  /** Al elegir una entrada en el teléfono, el menú se cierra para dejar ver la pantalla. */
+  cerrarMenuLateralEnElTelefono(): void {
+    if (this.esTelefono()) {
+      void this.menuLateral()?.close();
     }
   }
 

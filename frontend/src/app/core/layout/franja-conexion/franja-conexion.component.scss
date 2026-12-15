@@ -1,0 +1,11 @@
+// Aviso a lo ancho, bajo la cabecera, mientras el navegador no tiene red.
+.franja {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-chico);
+  padding: var(--espacio-chico) var(--espacio-normal);
+  background: var(--orange);
+  color: var(--texto-sobre-color);
+  font-size: var(--letra-base);
+  font-weight: 500;
+}

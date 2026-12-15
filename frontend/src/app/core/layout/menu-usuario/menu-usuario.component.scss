@@ -1,0 +1,27 @@
+@use 'puntos-de-corte' as *;
+
+.usuario__nombre {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.usuario__ficha {
+  display: grid;
+  padding: var(--espacio-chico) var(--espacio-normal) var(--espacio-medio);
+  color: var(--label-2);
+  font-size: var(--letra-etiqueta);
+}
+
+.usuario__ficha-nombre {
+  color: var(--label);
+  font-size: var(--letra-subtitulo);
+}
+
+// En el teléfono queda solo el ícono, como el avatar de la barra de la maqueta.
+@include telefono {
+  .usuario__nombre {
+    display: none;
+  }
+}

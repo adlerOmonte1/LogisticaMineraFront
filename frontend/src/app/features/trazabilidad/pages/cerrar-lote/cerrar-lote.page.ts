@@ -18,7 +18,7 @@ import { Router, RouterLink } from '@angular/router';
 import { filter, forkJoin } from 'rxjs';
 
 import { DialogosService } from '@core/dialogos/dialogos.service';
-import { comoErrorApi } from '@core/errores/error-inesperado';
+import { comoErrorApi } from '@shared/utils/errores';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
 import { ErrorApi } from '@models/error-api.model';
 import { CodigoDestino, DestinoCatalogo, Lote, ResumenLote } from '@models/lote.model';

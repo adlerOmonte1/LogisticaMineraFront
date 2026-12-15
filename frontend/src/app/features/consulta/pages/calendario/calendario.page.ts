@@ -12,7 +12,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Subscription } from 'rxjs';
 
-import { comoErrorApi } from '@core/errores/error-inesperado';
+import { comoErrorApi } from '@shared/utils/errores';
 import { CalendarioMes, DiaCalendario } from '@models/consulta.model';
 import { ErrorApi } from '@models/error-api.model';
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';

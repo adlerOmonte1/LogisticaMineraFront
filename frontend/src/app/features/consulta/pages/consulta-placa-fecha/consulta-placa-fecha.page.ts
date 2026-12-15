@@ -16,7 +16,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 
-import { comoErrorApi } from '@core/errores/error-inesperado';
+import { comoErrorApi } from '@shared/utils/errores';
 import { FilaIngreso, FiltroBusqueda } from '@models/consulta.model';
 import { DetalleIngreso } from '@models/detalle-ingreso.model';
 import { ErrorApi } from '@models/error-api.model';

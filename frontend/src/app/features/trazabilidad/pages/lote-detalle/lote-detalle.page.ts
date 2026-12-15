@@ -18,7 +18,7 @@ import { EMPTY, Observable, filter, switchMap } from 'rxjs';
 import { AutorizacionService } from '@core/autorizacion/autorizacion.service';
 import { TiposMineralApiService } from '@core/catalogo/tipos-mineral-api.service';
 import { DialogosService } from '@core/dialogos/dialogos.service';
-import { comoErrorApi } from '@core/errores/error-inesperado';
+import { comoErrorApi } from '@shared/utils/errores';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
 import { ErrorApi, esErrorApi } from '@models/error-api.model';
 import {

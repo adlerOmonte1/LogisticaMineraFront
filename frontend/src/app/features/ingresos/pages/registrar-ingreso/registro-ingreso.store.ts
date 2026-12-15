@@ -15,7 +15,7 @@ import {
 
 import { TiposMineralApiService } from '@core/catalogo/tipos-mineral-api.service';
 import { VehiculosApiService } from '@core/catalogo/vehiculos-api.service';
-import { comoErrorApi } from '@core/errores/error-inesperado';
+import { comoErrorApi } from '@shared/utils/errores';
 import { SesionService } from '@core/sesion/sesion.service';
 import { ErrorApi } from '@models/error-api.model';
 import { Ingreso, MotivoSinFoto } from '@models/ingreso.model';

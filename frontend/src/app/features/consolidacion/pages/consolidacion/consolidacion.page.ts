@@ -14,7 +14,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
-import { comoErrorApi } from '@core/errores/error-inesperado';
+import { comoErrorApi } from '@shared/utils/errores';
 import { DescargaService } from '@core/http/descarga.service';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
 import { Consolidado, Periodo } from '@models/consolidacion.model';

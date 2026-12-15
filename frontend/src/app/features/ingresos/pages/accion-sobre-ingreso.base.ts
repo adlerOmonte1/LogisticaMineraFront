@@ -1,7 +1,7 @@
 import { Directive, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router } from '@angular/router';
 
-import { comoErrorApi } from '@core/errores/error-inesperado';
+import { comoErrorApi } from '@shared/utils/errores';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
 import { ErrorApi } from '@models/error-api.model';
 import { Ingreso } from '@models/ingreso.model';

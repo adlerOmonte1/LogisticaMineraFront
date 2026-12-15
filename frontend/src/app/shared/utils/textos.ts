@@ -1,4 +1,20 @@
 /**
+ * Elige la palabra en singular o en plural según la cantidad, sin escribir la cantidad. Sirve
+ * cuando la cifra va aparte (por ejemplo, en negrita).
+ *
+ * Ejemplos:
+ *   elegirPalabraSegunCantidad(1, 'ingreso', 'ingresos') → 'ingreso'
+ *   elegirPalabraSegunCantidad(3, 'ingreso', 'ingresos') → 'ingresos'
+ *   elegirPalabraSegunCantidad(0, 'ingreso', 'ingresos') → 'ingresos'
+ */
+export function elegirPalabraSegunCantidad(cantidad: number, singular: string, plural: string): string {
+  if (cantidad === 1) {
+    return singular;
+  }
+  return plural;
+}
+
+/**
  * Escribe una cantidad con su palabra en singular o en plural, según corresponda.
  *
  * Ejemplos:
@@ -11,8 +27,24 @@ export function escribirCantidadEnSingularOPlural(
   singular: string,
   plural: string,
 ): string {
-  if (cantidad === 1) {
-    return `1 ${singular}`;
+  const palabra = elegirPalabraSegunCantidad(cantidad, singular, plural);
+  return `${cantidad} ${palabra}`;
+}
+
+/**
+ * Une una lista de palabras como se escribe en español: con comas y una «y» antes de la última.
+ *
+ * Ejemplos:
+ *   unirConComasEY(['Oro']) → 'Oro'
+ *   unirConComasEY(['Oro', 'Plata']) → 'Oro y Plata'
+ *   unirConComasEY(['Oro', 'Plata', 'Cobre']) → 'Oro, Plata y Cobre'
+ *   unirConComasEY([]) → ''
+ */
+export function unirConComasEY(palabras: readonly string[]): string {
+  if (palabras.length <= 1) {
+    return palabras.join(''); // [] → ''; ['Oro'] → 'Oro'
   }
-  return `${cantidad} ${plural}`;
+  const todasMenosLaUltima = palabras.slice(0, palabras.length - 1); // ['Oro', 'Plata']
+  const ultima = palabras[palabras.length - 1]; // 'Cobre'
+  return `${todasMenosLaUltima.join(', ')} y ${ultima}`; // 'Oro, Plata y Cobre'
 }

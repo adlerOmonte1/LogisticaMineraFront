@@ -1,49 +1,42 @@
+// Disposición propia de la consolidación; los colores, la letra y la banda salen del sistema visual.
 .periodo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
-  margin-bottom: 16px;
+  gap: var(--espacio-chico) var(--espacio-normal);
+  margin-bottom: var(--espacio-normal);
+
+  &__al-corte {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-chico);
+    margin: 0;
+    color: var(--label-2);
+    font-weight: 600;
+  }
 }
 
-.al-corte,
+// Ingresos En proceso, pendientes del destare (CA07): `.banda--aviso`, como `bn('orange')` de la maqueta.
+.en-proceso {
+  align-items: flex-start;
+  margin-bottom: var(--espacio-normal);
+
+  &__texto,
+  &__codigos {
+    margin: 0;
+  }
+
+  &__codigos {
+    margin-top: var(--espacio-minimo);
+    font-size: var(--letra-etiqueta);
+    overflow-wrap: anywhere;
+  }
+}
+
 .anulados {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin: 0;
-}
-
-.al-corte {
-  color: var(--label-2);
-  font-weight: 600;
-}
-
-.anulados {
-  margin-top: 12px;
-}
-
-.aviso {
-  display: flex;
-  gap: 8px;
-  margin-bottom: 16px;
-  padding: 12px 16px;
-  border-radius: var(--radio-control);
-}
-
-.aviso--proceso {
-  color: var(--orange);
-  background: color-mix(in srgb, var(--orange-b) 12%, transparent);
-}
-
-.aviso__texto,
-.aviso__detalle {
-  margin: 0;
-}
-
-.aviso__detalle {
-  margin-top: 4px;
-  font-size: 0.85rem;
-  overflow-wrap: anywhere;
+  gap: var(--espacio-chico);
+  margin: var(--espacio-medio) 0 0;
 }

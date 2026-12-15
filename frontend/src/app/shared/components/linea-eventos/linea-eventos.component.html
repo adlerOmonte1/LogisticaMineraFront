@@ -13,7 +13,7 @@
             <span class="evento__operacion" data-prueba="operacion">{{ texto }}</span>
           }
           <span class="evento__autor texto-secundario" data-prueba="autor">
-            {{ evento.usuario ?? 'Sin sesión' }}
+            {{ escribirAutor(evento) }}
           </span>
         </div>
         @if (evento.motivo) {

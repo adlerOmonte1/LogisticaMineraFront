@@ -1,0 +1,12 @@
+// En pantallas angostas la tabla se desplaza dentro de su tarjeta, no la página entera.
+:host {
+  display: block;
+  overflow-x: auto;
+}
+
+// La operación (corrección, destare…) va debajo de la insignia de la acción.
+.operacion {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--letra-pequena);
+}

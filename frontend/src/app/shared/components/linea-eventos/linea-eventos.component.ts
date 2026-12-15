@@ -1,8 +1,12 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
-import { ETIQUETA_OPERACION, Evento } from '@models/evento.model';
+import { Evento } from '@models/evento.model';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
-import { tonoDeAccion } from '@shared/utils/presentacion-evento';
+import {
+  escribirOperacionDelEvento,
+  escribirUsuarioDelEvento,
+  tonoDeAccion,
+} from '@shared/utils/presentacion-evento';
 import { CambiosEventoComponent } from '../cambios-evento/cambios-evento.component';
 import { EstadoVacioComponent } from '../estado-vacio/estado-vacio.component';
 import { InsigniaEstadoComponent } from '../insignia-estado/insignia-estado.component';
@@ -30,6 +34,10 @@ export class LineaEventosComponent {
   }
 
   protected operacion(evento: Evento): string | null {
-    return evento.operacion ? ETIQUETA_OPERACION[evento.operacion] : null;
+    return escribirOperacionDelEvento(evento);
+  }
+
+  protected escribirAutor(evento: Evento): string {
+    return escribirUsuarioDelEvento(evento);
   }
 }

@@ -1,0 +1,27 @@
+// Ficha del evento: etiqueta a la izquierda y valor a la derecha.
+.ficha {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px var(--espacio-normal);
+  margin: 0;
+
+  dt {
+    color: var(--label-3);
+  }
+
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.subtitulo {
+  margin: var(--espacio-normal) 0 var(--espacio-chico);
+  font-size: var(--letra-subtitulo);
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-chico);
+}

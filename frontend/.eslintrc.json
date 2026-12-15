@@ -273,6 +273,8 @@
       "files": [
         "src/app/features/consulta/pages/calendario/**/*.ts",
         "src/app/features/consulta/data-access/consulta-api.service.ts",
+        "src/app/features/consolidacion/**/*.ts",
+        "src/app/features/auditoria/**/*.ts",
         "src/app/shared/**/*.ts",
         "src/app/core/**/*.ts"
       ],

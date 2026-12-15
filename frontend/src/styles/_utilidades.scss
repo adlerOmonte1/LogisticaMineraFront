@@ -1,0 +1,12 @@
+// Utilidades: una sola propiedad con nombre, para no repetirla en cada componente.
+
+// Texto de menos importancia (fechas, notas).
+.texto-secundario {
+  color: var(--label-2);
+}
+
+// Cifras que se alinean en columna: todos los dígitos con el mismo ancho.
+.monoespaciado {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

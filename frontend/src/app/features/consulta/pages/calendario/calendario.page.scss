@@ -1,3 +1,5 @@
+@use 'puntos-de-corte' as *;
+
 .navegacion {
   display: flex;
   align-items: center;
@@ -6,7 +8,7 @@
 
 .navegacion__mes {
   margin: 0;
-  font-size: 1.2rem;
+  font-size: var(--letra-seccion);
 }
 
 .resumen {
@@ -22,7 +24,7 @@
 .cuadricula__semana {
   padding: 4px 0;
   color: var(--label-3);
-  font-size: 0.8rem;
+  font-size: var(--letra-pequena);
   font-weight: 600;
   text-align: center;
 }
@@ -35,7 +37,7 @@
   min-height: 64px;
   padding: 4px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radio-control);
   background: var(--surface);
   color: var(--label);
   font: inherit;
@@ -64,7 +66,7 @@
 }
 
 .dia__dato {
-  font-size: 0.7rem;
+  font-size: var(--letra-diminuta);
   line-height: 1.2;
 }
 
@@ -72,14 +74,14 @@
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 0.65rem;
+  font-size: var(--letra-diminuta);
   font-weight: 600;
   line-height: 1.1;
 
   mat-icon {
-    width: 12px;
-    height: 12px;
-    font-size: 12px;
+    width: var(--icono-diminuto);
+    height: var(--icono-diminuto);
+    font-size: var(--icono-diminuto);
   }
 }
 
@@ -97,12 +99,12 @@
 
 .del-dia__titulo {
   margin: 0 0 8px;
-  font-size: 1.05rem;
+  font-size: var(--letra-subtitulo);
 }
 
 // En teléfono las toneladas no caben en la celda: quedan el número, los ingresos y las marcas; las
 // toneladas del día se leen al elegirlo (la lista del día) y en el resumen del mes.
-@media (max-width: 599px) {
+@include telefono {
   .dia__dato--toneladas {
     display: none;
   }

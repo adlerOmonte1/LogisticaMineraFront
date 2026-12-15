@@ -1,0 +1,50 @@
+// Fuentes alojadas en el proyecto (DR-2, D-F50). En planta la señal es mala: si las fuentes vinieran
+// de Google Fonts, sin internet los íconos se verían como texto («chevron_left») y la letra cambiaría.
+//
+// Archivos en `src/assets/fuentes/`, con sus licencias al lado (OFL para Barlow, Apache 2.0 para
+// los íconos). Son el subconjunto latino de Google Fonts, que cubre á, é, ñ, ü, ¿ y ¡:
+// Barlow v13, Barlow Semi Condensed v16 y Material Icons v145, descargados el 14/12/2026.
+// Este parcial emite CSS: solo lo reúne `styles.scss`.
+
+// Declara una fuente con su archivo. Ejemplo: cara-de-fuente('Barlow', 600, 'barlow-600.woff2').
+// `swap` muestra el texto con la letra del sistema mientras llega el archivo, en vez de esconderlo.
+@mixin cara-de-fuente($familia, $peso, $archivo, $mientras-carga: swap) {
+  @font-face {
+    font-family: $familia;
+    font-style: normal;
+    font-weight: $peso;
+    font-display: $mientras-carga;
+    src: url('/assets/fuentes/#{$archivo}') format('woff2');
+  }
+}
+
+// Texto
+@include cara-de-fuente('Barlow', 400, 'barlow-400.woff2');
+@include cara-de-fuente('Barlow', 500, 'barlow-500.woff2');
+@include cara-de-fuente('Barlow', 600, 'barlow-600.woff2');
+@include cara-de-fuente('Barlow', 700, 'barlow-700.woff2');
+
+// Cifras y títulos
+@include cara-de-fuente('Barlow Semi Condensed', 500, 'barlow-semi-condensed-500.woff2');
+@include cara-de-fuente('Barlow Semi Condensed', 600, 'barlow-semi-condensed-600.woff2');
+@include cara-de-fuente('Barlow Semi Condensed', 700, 'barlow-semi-condensed-700.woff2');
+
+// Íconos: `block` espera al archivo en vez de mostrar el nombre del ícono como texto.
+@include cara-de-fuente('Material Icons', 400, 'material-icons.woff2', block);
+
+// La clase que pone `<mat-icon>`: convierte el nombre del ícono («search») en su dibujo.
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  font-size: var(--icono-normal);
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}

@@ -228,16 +228,18 @@ en las carpetas ya refactorizadas.
 ```
 src/styles.scss               solo @use de los parciales, en orden
 src/styles/
+  _material.scss              tema de Material (oro y tinta) y temas de los componentes usados
   _colores.scss               las variables de la maqueta (y el lugar del tema oscuro, DR-5)
-  _tipografia.scss            familias, @font-face (DR-2), escala, pesos e interlineado
-  _espacios.scss              escala de espacios
+  _fuentes.scss               @font-face de las fuentes alojadas en src/assets/fuentes/ (DR-2)
+  _tipografia.scss            familias, escala de letra y tamaños de ícono
+  _espacios.scss              escala de espacios, zona táctil y alto de campo
   _radios.scss                radios de la maqueta
-  _sombras.scss
+  _sombras.scss               sombra de lo que flota y halo de foco
   _puntos-de-corte.scss       mixins: telefono (≤ 760), barra-compacta (≤ 1100), columnas-apiladas (≤ 1180)
-  _material.scss              tema de Material con la tipografía y la densidad de la maqueta
-  _base.scss                  html, body, enlaces, encabezados, foco visible
-  componentes/                tarjeta, tabla, banda, dato, formulario, filtros, entrada, panel-lateral
-  _utilidades.scss            texto-secundario, monoespaciado, números tabulares
+  _base.scss                  html, body y enlaces
+  componentes/                tarjeta, filtros, entrada, formulario, tabla, banda, dato, diálogos,
+                              panel-lateral, botones y avisos
+  _utilidades.scss            texto-secundario y monoespaciado
 ```
 
 Reglas:
@@ -247,19 +249,11 @@ Reglas:
 - `angular.json` agrega `stylePreprocessorOptions.includePaths: ["src/styles"]`, así un componente
   escribe `@use 'puntos-de-corte' as *;`.
 
-La escala de letra sale de la maqueta:
-
-| Token | Tamaño | Uso en la maqueta |
-|---|---|---|
-| `--letra-diminuta` | 11 px | Días de la semana, contadores |
-| `--letra-pequena` | 12.5 px | Datos secundarios, celdas |
-| `--letra-base` | 14 px | Texto general |
-| `--letra-destacada` | 15 px | Títulos de tarjeta |
-| `--letra-titulo` | 22 px | Título de la pantalla |
-| `--letra-cifra` | 28 px | Cifras grandes (KPI) |
-
-Los tamaños intermedios que use la maqueta (12, 13, 13.5 y 14.5 px) se revisan en R2: se conservan
-solo si la maqueta los usa de verdad; si no, se redondean a la escala.
+La escala de letra sale de la maqueta. En R2 se revisaron los tamaños intermedios: 12, 13 y 13.5 px
+se usan de verdad (12, 7 y 10 veces) y entran en la escala; 14.5 px (dos usos) no. Quedan 12 tamaños,
+de `--letra-diminuta` (11 px) a `--letra-cifra-grande` (28 px), más `--letra-campo-tactil` (16 px) y
+seis tamaños de ícono. La tabla completa, con el uso de cada uno, está en la guía del sistema visual
+(`skills/codigo-legible/references/sistema-visual.md`), y la decisión en D-F52.
 
 ### 4.3 Tres formas de traer datos, y solo tres
 
@@ -330,6 +324,14 @@ R13 la lista desaparece y todo pasa a ser error.
   (`LOS_TOKENS_DE_R2_EXISTEN`). Hoy el calendario del piloto tiene 6 tamaños de letra, 1 radio y
   1 `@media` por pasar a tokens.
 - `validar_docs.py` revisa también las rutas de archivo citadas en `CLAUDE.md` y en los skills.
+
+**Cómo quedó en R2:**
+- `LOS_TOKENS_DE_R2_EXISTEN` vale `True`: los tamaños de letra, los radios y los `@media` con píxeles
+  ya bloquean en las carpetas refactorizadas. El calendario del piloto pasó a tokens.
+- Se agregaron dos reglas: el tamaño dentro del atajo `font:` (`font: 600 16px …`) y el `@use` de un
+  parcial que emite CSS (un componente solo importa `puntos-de-corte`).
+- El validador no lee los estilos que siguen dentro de un `.ts` (`styles:`): se cuentan cuando cada
+  módulo los separa en su `.scss`.
 
 ---
 
@@ -771,9 +773,9 @@ En R11, R12 y R13 se agrega un teléfono real, como exige el plan para FB3 y FB8
 | Etapa | Estado | Pruebas | PR |
 |---|---|---|---|
 | Piloto (dentro de R0) | Código listo, sin commitear | 556 | — |
-| R0 Preparación | Piloto en `staging` (#51); documentos y decisiones listos, falta su PR de cierre y el hito en GitHub | 556 | #51 |
-| R1 Guardas | Reglas en aviso (929, tope en `angular.json`) y en error en el calendario del piloto; `validar_estilos.py`, `validar_docs.py` ampliado y CI listos. Falta su PR | 556 | — |
-| R2 Estilos globales | Pendiente | | |
+| R0 Preparación | Piloto, documentos y decisiones en `staging` | 556 | #51, #60 |
+| R1 Guardas | Reglas en aviso (929, tope en `angular.json`) y en error en el calendario del piloto; `validar_estilos.py`, `validar_docs.py` ampliado y CI | 556 | #61 |
+| R2 Estilos globales | Parciales en `src/styles/`, tokens de la maqueta, fuentes alojadas, piezas comunes y diálogos alineados, un sistema de campos por contexto (D-F52). El validador bloquea letra, radios y `@media`. Corrige DEF-F001. Falta su PR | 558 | — |
 | R3 Compartido | Pendiente | | |
 | R4 Núcleo | Pendiente | | |
 | R5 Consolidación y auditoría | Pendiente | | |

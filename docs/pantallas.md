@@ -215,3 +215,8 @@ con lo que ofrece cada pieza, está en `skills/codigo-legible/references/catalog
 | `acciones-registro` | Acciones adicionales de un registro (restablecer clave, modificar tara) |
 
 Ninguno inyecta servicios. Se crean cuando la segunda pantalla los necesita, no antes.
+
+Las piezas visuales que no necesitan lógica (tarjeta, tabla, banda, dato, campos de la barra de
+filtros, diálogos y panel lateral) son clases globales de `frontend/src/styles/componentes/`, con los
+tokens de la maqueta (D-F52). Qué usar en cada caso está en
+`skills/codigo-legible/references/sistema-visual.md`.

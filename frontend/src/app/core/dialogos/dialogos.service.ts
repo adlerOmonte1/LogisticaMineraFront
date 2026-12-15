@@ -11,7 +11,11 @@ import {
 const ANCHO_DIALOGO = '560px';
 const ANCHO_PANEL = '460px';
 
-/** Apertura uniforme de diálogos: mismo ancho, foco y cierre en toda la aplicación. */
+/**
+ * Apertura uniforme de diálogos: mismo ancho, foco y cierre en toda la aplicación. Su aspecto (borde
+ * dorado, título grande, hoja que sube en el teléfono) está en `src/styles/componentes/_dialogos.scss`
+ * y en `_panel-lateral.scss`, según la clase que pone cada método (D-F47).
+ */
 @Injectable({ providedIn: 'root' })
 export class DialogosService {
   private readonly dialogo = inject(MatDialog);
@@ -23,6 +27,7 @@ export class DialogosService {
         data: datos,
         width: ANCHO_DIALOGO,
         maxWidth: '96vw',
+        panelClass: 'dialogo-central',
         autoFocus: 'first-tabbable',
         injector: this.injector,
       })

@@ -1,0 +1,65 @@
+@use 'puntos-de-corte' as *;
+
+// Diálogos como el `modal` de la maqueta (`sheet` y `alertBox`, D-F47): borde dorado arriba,
+// título grande, cuerpo con aire y pie con fondo propio. En el teléfono, la hoja sube desde abajo.
+// `DialogosService.abrir()` les pone la clase `dialogo-central`; el panel lateral tiene la suya.
+
+// Fondo oscuro detrás de cualquier diálogo.
+.cdk-overlay-dark-backdrop {
+  background: var(--fondo-del-dialogo);
+}
+
+// Sombra y título de cualquier diálogo o panel lateral (`.sh-h h2` de la maqueta).
+.mat-mdc-dialog-container {
+  --mdc-dialog-container-elevation-shadow: var(--sombra-emergente);
+  --mdc-dialog-subhead-font: var(--font-d);
+  --mdc-dialog-subhead-size: var(--letra-titulo);
+  --mdc-dialog-subhead-weight: 700;
+  --mdc-dialog-subhead-line-height: 1.2;
+  --mdc-dialog-subhead-tracking: 0.005em;
+  --mat-dialog-headline-padding: 20px 24px 12px;
+  --mat-dialog-content-padding: 6px 24px 22px;
+  --mat-dialog-with-actions-content-padding: 6px 24px 22px;
+  --mat-dialog-actions-padding: 14px 20px;
+
+  // El pie de las acciones, con fondo propio y filete (`.sh-f`).
+  .mat-mdc-dialog-actions {
+    gap: var(--espacio-chico);
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+  }
+}
+
+.dialogo-central {
+  --mdc-dialog-container-shape: var(--radio-tarjeta);
+
+  .mat-mdc-dialog-surface {
+    border-top: 3px solid var(--gold);
+  }
+
+  @include telefono {
+    // Material escribe el ancho en línea (560 px, como mucho 96 % de la pantalla): solo !important
+    // lo reemplaza para que la hoja ocupe todo el ancho.
+    width: 100% !important;
+    max-width: 100% !important;
+
+    --mdc-dialog-container-shape: var(--radio-hoja) var(--radio-hoja) 0 0;
+
+    .mat-mdc-dialog-surface {
+      max-height: 92vh;
+    }
+
+    .mat-mdc-dialog-actions {
+      padding-bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    }
+  }
+}
+
+// En el teléfono, la hoja se apoya abajo en vez de quedar al centro. El CDK escribe `align-items`
+// en línea, por eso el !important. Sin `:has()` (navegadores viejos) queda al centro, que también
+// funciona.
+@include telefono {
+  .cdk-global-overlay-wrapper:has(.dialogo-central) {
+    align-items: flex-end !important;
+  }
+}

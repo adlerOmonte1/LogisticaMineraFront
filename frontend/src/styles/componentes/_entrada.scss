@@ -34,8 +34,10 @@
     color: var(--label-3);
   }
 
-  // Con letra menor de 16 px, el teléfono (iOS) amplía la página al tocar el campo.
+  // En el teléfono: 44 px de alto para el dedo (RNF-M01-05, DEF-F001) y 16 px de letra, porque con
+  // menos iOS amplía la página al tocar el campo.
   @include telefono {
+    height: var(--altura-toque);
     font-size: var(--letra-campo-tactil);
   }
 }

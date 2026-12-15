@@ -5,7 +5,7 @@
 qué orden. Esto es el **avance real**, que diverge del plan por definición.
 **Cómo se lee la revisión de cada fase:** [`bitacora-fases.md`](bitacora-fases.md).
 
-Última actualización: **2026-12-15** — FB0 a FB7 en puerta técnica, pendientes de supervisión; rediseño según la maqueta fusionado (PR #49, D-F51); fase FR de refactor en curso (D-F48): R0 y R1 en `staging`, R2 (sistema visual, D-F52) fusionada; R3 (lo compartido, D-F53) y R4 (núcleo, D-F54 y D-F55) listas para su PR.
+Última actualización: **2026-12-15** — FB0 a FB7 en puerta técnica, pendientes de supervisión; rediseño según la maqueta fusionado (PR #49, D-F51); fase FR de refactor en curso (D-F48): R0 y R1 en `staging`, R2 (sistema visual, D-F52) fusionada; R3 (lo compartido, D-F53) y R4 (núcleo, D-F54 y D-F55) fusionadas; R5 (consolidación y auditoría, D-F56) lista para su PR.
 
 ---
 
@@ -27,7 +27,7 @@ qué orden. Esto es el **avance real**, que diverge del plan por definición.
 | FB1 | M01 Autenticación y roles | 🟩 | Técnica pasada | Login, cambio de clave, menú por rol, usuarios y permisos |
 | FB2 | M02 Catálogo | 🟩 | Técnica pasada | Vehículos (con tara), tipos de mineral y transportistas |
 | FB3 | M03 + M04 + M05 Registro | 🟩 | Técnica pasada | Registro en 3 pasos, sin foto, destare, detalle (4 pestañas), corrección, reversión y anulación. Pendiente: T01 y T02 cronometradas en teléfono real |
-| FB4 | M09 Auditoría | 🟩 | Técnica pasada, con recorrido en vivo | Pestaña Historial del detalle y Auditoría del sistema. Faltan por recorrer los filtros de usuario y de acción y los eventos de acceso rechazado |
+| FB4 | M09 Auditoría | 🟩 | Técnica pasada, con recorrido en vivo | Pestaña Historial del detalle y Auditoría del sistema. Filtros de usuario y de acción recorridos con el backend real en R5 (D-F56). Falta recorrer los eventos de acceso rechazado |
 | FB5 | M06 Trazabilidad | 🟩 | Técnica pasada, con recorrido en vivo | Lotes, detalle con «Siguiente paso», composición, división, bigbags, cierre y pestaña Trazabilidad. Secado en 2 toques y ruta en 3 comprobados en teléfono **emulado**; falta teléfono real, dividir, tardíos y traslados |
 | FB6 | M07 Consulta | 🟩 | Técnica pasada, con recorrido en vivo | Inicio con avisos, consulta por placa y fecha con el ticket al lado, listado con totales y exportación, calendario y búsqueda de la cabecera. Falta cronometrar T03 en un teléfono real y recorrer lo anotado en la bitácora |
 | FB7 | M08 Consolidación | 🟩 | Técnica pasada, con recorrido en vivo | Total mensual por tipo de mineral con avisos de En proceso, anulados excluidos y «al corte», selector de periodo sin futuro y exportación XLSX; pantalla = archivo = calendario (84,80 t en noviembre). Falta cronometrar T05 y T06 en un teléfono real y ver el total cambiar tras una corrección de peso (CA05) |

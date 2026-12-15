@@ -117,7 +117,9 @@ describe('LineaEventosComponent', () => {
       crearEventoCorreccion({ id: 1, operacion: 'REVERSION' }),
       crearEventoCorreccion({ id: 2, operacion: 'DESTARE' }),
     ]);
-    const operaciones = [...raiz.querySelectorAll('[data-prueba="operacion"]')].map((o) => o.textContent);
+    const operaciones = [...raiz.querySelectorAll('[data-prueba="operacion"]')].map(
+      (operacion) => operacion.textContent,
+    );
     expect(operaciones).toEqual(['Reversión de una corrección', 'Destare']);
   });
 

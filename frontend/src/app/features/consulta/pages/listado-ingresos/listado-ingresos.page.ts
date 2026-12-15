@@ -113,7 +113,7 @@ export class ListadoIngresosPage implements OnInit {
   );
 
   ngOnInit(): void {
-    this.listado.cargar();
+    this.listado.pedirPaginaAlServidor();
     this.tiposMineral.listarVigentes().subscribe({ next: (lista) => this.minerales.set(lista) });
   }
 

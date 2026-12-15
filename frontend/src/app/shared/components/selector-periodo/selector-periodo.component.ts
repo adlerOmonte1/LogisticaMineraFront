@@ -46,13 +46,13 @@ export class SelectorPeriodoComponent {
   protected readonly meses = computed(() => {
     const limite = this.limite();
     const tope = limite && this.periodo().anio === limite.anio ? limite.mes : 12;
-    return NOMBRES_DE_LOS_MESES.slice(0, tope).map((nombre, i) => ({ mes: i + 1, nombre }));
+    return NOMBRES_DE_LOS_MESES.slice(0, tope).map((nombre, posicion) => ({ mes: posicion + 1, nombre })); // posición 0 → mes 1;
   });
 
   protected readonly anios = computed(() => {
     const ultimo = this.limite()?.anio ?? this.periodo().anio;
     const primero = Math.min(this.periodo().anio, ultimo - ANIOS_ATRAS);
-    return Array.from({ length: ultimo - primero + 1 }, (_, i) => ultimo - i);
+    return Array.from({ length: ultimo - primero + 1 }, (_, posicion) => ultimo - posicion); // [2026, 2025, …];
   });
 
   protected elegirMes(mes: number): void {

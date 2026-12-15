@@ -41,8 +41,8 @@ export interface DatosDialogoBigbags extends DatosDialogoEnvio<CuerpoBigbags, Re
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <h2 mat-dialog-title>{{ titulo }}</h2>
-    @if (datos.nombreCarga) {
-      <p class="contexto">{{ datos.nombreCarga }}. Bigbags llenados en el ensacado.</p>
+    @if (datosDelDialogo.nombreCarga) {
+      <p class="contexto">{{ datosDelDialogo.nombreCarga }}. Bigbags llenados en el ensacado.</p>
     }
     <form [formGroup]="bigbags" (ngSubmit)="enviar()" novalidate>
       <mat-dialog-content>
@@ -51,7 +51,7 @@ export interface DatosDialogoBigbags extends DatosDialogoEnvio<CuerpoBigbags, Re
           <mat-form-field class="campo">
             <mat-label>Parte</mat-label>
             <mat-select [formControl]="parte" data-prueba="parte">
-              @for (opcion of datos.partes; track opcion.id) {
+              @for (opcion of datosDelDialogo.partes; track opcion.id) {
                 <mat-option [value]="opcion.id">{{ opcion.nombre }}</mat-option>
               }
             </mat-select>
@@ -59,8 +59,8 @@ export interface DatosDialogoBigbags extends DatosDialogoEnvio<CuerpoBigbags, Re
         }
         <app-calculo-bigbags
           [grupo]="bigbags"
-          [toneladas]="datos.toneladas ?? null"
-          [previo]="datos.ensacadoPrevio ?? 0"
+          [toneladas]="datosDelDialogo.toneladas ?? null"
+          [previo]="datosDelDialogo.ensacadoPrevio ?? 0"
         />
       </mat-dialog-content>
       <mat-dialog-actions align="end">
@@ -94,8 +94,9 @@ export class DialogoBigbagsComponent extends DialogoEnvioBase<
   DatosDialogoBigbags
 > {
   /** Se pregunta la parte solo si el lote está dividido y no se abrió desde una de ellas. */
-  protected readonly eligeParte = this.datos.partes.length > 0 && (this.datos.parte ?? null) === null;
-  protected readonly parte = new FormControl<number | null>(this.datos.parte ?? null);
+  protected readonly eligeParte =
+    this.datosDelDialogo.partes.length > 0 && (this.datosDelDialogo.parte ?? null) === null;
+  protected readonly parte = new FormControl<number | null>(this.datosDelDialogo.parte ?? null);
   protected readonly bigbags = crearGrupoBigbags();
 
   protected enviar(): void {

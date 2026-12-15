@@ -16,7 +16,7 @@ function crearCierreDePantallaFalso(): { destroyRef: DestroyRef; cerrarLaPantall
   return { destroyRef, cerrarLaPantalla: () => alCerrar() };
 }
 
-describe('PedidoAlServidor', () => {
+describe('PedidoAlServidor: respuesta y errores', () => {
   it('guarda la respuesta y deja de cargar', () => {
     const pedido = new PedidoAlServidor<string>();
     const servidor = new Subject<string>();
@@ -28,20 +28,6 @@ describe('PedidoAlServidor', () => {
     expect(cargabaMientrasEsperaba).toBeTrue();
     expect(pedido.respuesta()).toBe('calendario de diciembre');
     expect(pedido.cargando()).toBeFalse();
-  });
-
-  it('una respuesta lenta de un pedido anterior no pisa a la del pedido nuevo', () => {
-    const pedido = new PedidoAlServidor<string>();
-    const pedidoDeNoviembre = new Subject<string>();
-    const pedidoDeDiciembre = new Subject<string>();
-
-    pedido.pedir(pedidoDeNoviembre);
-    pedido.pedir(pedidoDeDiciembre);
-    pedidoDeDiciembre.next('diciembre');
-    pedidoDeNoviembre.next('noviembre');
-
-    expect(pedido.respuesta()).toBe('diciembre');
-    expect(pedidoDeNoviembre.observed).toBeFalse();
   });
 
   it('muestra literal el mensaje del servidor cuando el pedido falla', () => {
@@ -72,6 +58,22 @@ describe('PedidoAlServidor', () => {
     servidor.next(12);
 
     expect(recibidas).toEqual([12]);
+  });
+});
+
+describe('PedidoAlServidor: cancelación', () => {
+  it('una respuesta lenta de un pedido anterior no pisa a la del pedido nuevo', () => {
+    const pedido = new PedidoAlServidor<string>();
+    const pedidoDeNoviembre = new Subject<string>();
+    const pedidoDeDiciembre = new Subject<string>();
+
+    pedido.pedir(pedidoDeNoviembre);
+    pedido.pedir(pedidoDeDiciembre);
+    pedidoDeDiciembre.next('diciembre');
+    pedidoDeNoviembre.next('noviembre');
+
+    expect(pedido.respuesta()).toBe('diciembre');
+    expect(pedidoDeNoviembre.observed).toBeFalse();
   });
 
   it('al cerrarse la pantalla cancela el pedido que estaba en curso', () => {

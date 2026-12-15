@@ -135,7 +135,7 @@ interface LineaVista {
               @if (lineas().length > 1) {
                 <app-insignia-estado
                   [texto]="'Dividido en ' + lineas().length + ' partes'"
-                  tono="info"
+                  tono="informativo"
                   icono="call_split"
                 />
               } @else {

@@ -116,7 +116,7 @@ export class ConsultaPlacaFechaPage {
     this.formulario.reset();
     this.cerrarDetalle();
     this.buscado.set(false);
-    this.listado.datos.set(null);
+    this.listado.paginaRecibida.set(null);
     this.listado.error.set(null);
   }
 

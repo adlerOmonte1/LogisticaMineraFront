@@ -52,7 +52,7 @@ import { EtapaFlujo, FlujoLote, LineaFlujo, TardioFlujo } from '../../domain/flu
         @if (flujo().dividido) {
           <app-insignia-estado
             [texto]="'Dividido en ' + flujo().lineas.length + ' partes'"
-            tono="info"
+            tono="informativo"
             icono="call_split"
           />
         } @else {

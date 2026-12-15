@@ -49,7 +49,7 @@ export class CierreLotesPage {
   );
 
   constructor() {
-    this.listado.cargar();
+    this.listado.pedirPaginaAlServidor();
     effect(() => {
       const filas = this.listado.filas();
       untracked(() => this.cargarResumenes(filas));

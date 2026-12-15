@@ -73,28 +73,30 @@ export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, Re
             <p class="nota">Todos los ingresos registrados ya están en un lote en recorrido o cerrado.</p>
           </app-estado-vacio>
         } @else {
-          @if (datos.aviso) {
+          @if (datosDelDialogo.aviso) {
             <p class="banda banda--aviso">
               <mat-icon aria-hidden="true">info</mat-icon>
-              <span>{{ datos.aviso }}</span>
+              <span>{{ datosDelDialogo.aviso }}</span>
             </p>
           }
 
           <section class="grupo" aria-labelledby="titulo-propios">
             <div class="grupo__cabecera">
-              <h3 id="titulo-propios" class="grupo__titulo">{{ datos.minerales || 'Mineral del lote' }}</h3>
+              <h3 id="titulo-propios" class="grupo__titulo">
+                {{ datosDelDialogo.minerales || 'Mineral del lote' }}
+              </h3>
               <span class="grupo__cuenta">{{
-                escribirCantidadDeIngresos(datos.disponibles.ingresos.length)
+                escribirCantidadDeIngresos(datosDelDialogo.disponibles.ingresos.length)
               }}</span>
             </div>
-            @for (ingreso of datos.disponibles.ingresos; track ingreso.id) {
+            @for (ingreso of datosDelDialogo.disponibles.ingresos; track ingreso.id) {
               <ng-container *ngTemplateOutlet="fila; context: { $implicit: ingreso }" />
             } @empty {
               <p class="nota">No hay ingresos registrados de este mineral disponibles.</p>
             }
           </section>
 
-          @if (datos.disponibles.otros_minerales.length > 0) {
+          @if (datosDelDialogo.disponibles.otros_minerales.length > 0) {
             @if (!verOtros()) {
               <button
                 mat-stroked-button
@@ -118,7 +120,7 @@ export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, Re
                     El mineral se suma a la lista del lote y el ingreso queda marcado como «Otro mineral».
                   </span>
                 </p>
-                @for (grupo of datos.disponibles.otros_minerales; track grupo.tipo_mineral.id) {
+                @for (grupo of datosDelDialogo.disponibles.otros_minerales; track grupo.tipo_mineral.id) {
                   <div class="grupo">
                     <div class="grupo__cabecera">
                       <strong>{{ grupo.tipo_mineral.nombre }}</strong>
@@ -367,21 +369,22 @@ export class DialogoAsignarComponent extends DialogoEnvioBase<
   protected readonly autorizacion = new FormControl('', { nonNullable: true });
 
   protected readonly hayDisponibles =
-    this.datos.disponibles.ingresos.length > 0 || this.datos.disponibles.otros_minerales.length > 0;
+    this.datosDelDialogo.disponibles.ingresos.length > 0 ||
+    this.datosDelDialogo.disponibles.otros_minerales.length > 0;
 
-  protected readonly cantidadOtros = this.datos.disponibles.otros_minerales.reduce(
+  protected readonly cantidadOtros = this.datosDelDialogo.disponibles.otros_minerales.reduce(
     (s, g) => s + g.ingresos.length,
     0,
   );
 
   private readonly todos: readonly IngresoDisponible[] = [
-    ...this.datos.disponibles.ingresos,
-    ...this.datos.disponibles.otros_minerales.flatMap((g) => g.ingresos),
+    ...this.datosDelDialogo.disponibles.ingresos,
+    ...this.datosDelDialogo.disponibles.otros_minerales.flatMap((g) => g.ingresos),
   ];
 
   /** Ids de los ingresos de otro mineral: los que exigen autorización. */
   private readonly deOtroMineral = new Set(
-    this.datos.disponibles.otros_minerales.flatMap((g) => g.ingresos.map((i) => i.id)),
+    this.datosDelDialogo.disponibles.otros_minerales.flatMap((g) => g.ingresos.map((i) => i.id)),
   );
 
   protected readonly pideAutorizacion = computed(() =>

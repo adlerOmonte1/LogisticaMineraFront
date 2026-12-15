@@ -18,7 +18,7 @@ export interface DatosDialogoTransportista extends DatosDialogoEnvio<NuevoTransp
     <h2 mat-dialog-title>{{ titulo }}</h2>
     <mat-dialog-content>
       <app-formulario-transportista
-        [transportista]="datos.transportista"
+        [transportista]="datosDelDialogo.transportista"
         [error]="envio.error()"
         [enviando]="envio.enviando()"
         (enviar)="guardar($event)"

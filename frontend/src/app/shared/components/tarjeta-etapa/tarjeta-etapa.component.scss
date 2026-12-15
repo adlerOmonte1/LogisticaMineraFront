@@ -11,7 +11,7 @@
   gap: 8px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--radio-tarjeta);
   background: var(--surface);
 }
 .etapa--hecha {
@@ -33,19 +33,19 @@
   flex: none;
   display: grid;
   place-items: center;
-  border-radius: 3px;
-  font: 700 14px var(--font-d);
+  border-radius: var(--radio-insignia);
+  font: 700 var(--letra-base) var(--font-d);
   background: var(--fill-2);
   color: var(--label-2);
 }
 .etapa__marca mat-icon {
-  width: 16px;
-  height: 16px;
-  font-size: 16px;
+  width: var(--icono-pequeno);
+  height: var(--icono-pequeno);
+  font-size: var(--icono-pequeno);
 }
 .etapa--hecha .etapa__marca {
   background: var(--green);
-  color: #fff;
+  color: var(--texto-sobre-color);
 }
 .etapa--siguiente .etapa__marca {
   background: var(--gold);
@@ -53,17 +53,17 @@
 }
 .etapa__nombre {
   margin: 0;
-  font: 600 16px var(--font-d);
+  font: 600 var(--letra-subtitulo) var(--font-d);
   letter-spacing: 0.01em;
 }
 .etapa__registro {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--letra-etiqueta);
   color: var(--label-2);
 }
 .etapa__observacion {
   margin: 0;
-  font-size: 12px;
+  font-size: var(--letra-nota);
   color: var(--label-3);
 }
 .pildora {
@@ -72,8 +72,8 @@
   gap: 6px;
   padding: 2px 8px;
   border: 1px solid transparent;
-  border-radius: 3px;
-  font-size: 12.5px;
+  border-radius: var(--radio-insignia);
+  font-size: var(--letra-pequena);
   font-weight: 600;
   line-height: 1.45;
   white-space: nowrap;
@@ -81,7 +81,7 @@
 .pildora i {
   width: 7px;
   height: 7px;
-  border-radius: 1px;
+  border-radius: var(--radio-minimo);
   background: currentColor;
 }
 .pildora--verde {

@@ -60,4 +60,9 @@
 
   // Fondo oscuro detrás de un diálogo
   --fondo-del-dialogo: rgba(20, 18, 16, 0.45);
+
+  // Visor del ticket: rótulos sobre la imagen y la imagen ampliada a pantalla completa
+  --fondo-sobre-imagen: rgba(0, 0, 0, 0.65);
+  --fondo-del-visor-ampliado: rgba(12, 11, 9, 0.94);
+  --borde-sobre-fondo-oscuro: rgba(255, 255, 255, 0.3);
 }

@@ -3,7 +3,7 @@
   align-items: center;
   gap: 2px;
   margin-bottom: 6px;
-  font-size: 14px;
+  font-size: var(--letra-base);
   font-weight: 500;
   text-decoration: none;
 }
@@ -11,9 +11,9 @@
   text-decoration: underline;
 }
 .volver mat-icon {
-  width: 18px;
-  height: 18px;
-  font-size: 18px;
+  width: var(--icono-base);
+  height: var(--icono-base);
+  font-size: var(--icono-base);
 }
 .encabezado {
   display: flex;
@@ -25,7 +25,7 @@
 }
 .encabezado__titulo {
   margin: 0;
-  font-size: 1.6rem;
+  font-size: var(--letra-cifra-grande);
   font-weight: 700;
   color: var(--label);
 }

@@ -38,7 +38,7 @@ export interface DatosDialogoMineral extends DatosDialogoEnvio<number | null, Re
         <mat-form-field class="campo">
           <mat-label>Tipo de mineral</mat-label>
           <mat-select formControlName="tipo" data-prueba="mineral">
-            @for (mineral of datos.minerales; track mineral.id) {
+            @for (mineral of datosDelDialogo.minerales; track mineral.id) {
               <mat-option [value]="mineral.id">{{ mineral.nombre }}</mat-option>
             }
           </mat-select>

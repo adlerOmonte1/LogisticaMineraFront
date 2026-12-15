@@ -42,8 +42,8 @@ export interface DatosDialogoTara extends DatosDialogoEnvio<CambioTara, Vehiculo
       <mat-dialog-content>
         <app-aviso-error [error]="envio.error()" />
         <p class="texto-secundario">
-          Tara actual: {{ datos.vehiculo.tara_tn | toneladas }}. Los ingresos ya registrados conservan la tara
-          que se les aplicó.
+          Tara actual: {{ datosDelDialogo.vehiculo.tara_tn | toneladas }}. Los ingresos ya registrados
+          conservan la tara que se les aplicó.
         </p>
         <div class="formulario">
           <mat-form-field>

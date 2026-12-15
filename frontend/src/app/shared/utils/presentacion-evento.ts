@@ -71,8 +71,8 @@ const TONO_POR_ACCION: Readonly<Record<AccionEvento, TonoInsignia>> = {
   CORREGIR_DATO: 'aviso',
   ANULAR: 'error',
   ACCESO_RECHAZADO: 'error',
-  RECONOCER: 'info',
-  EXPORTAR: 'info',
+  RECONOCER: 'informativo',
+  EXPORTAR: 'informativo',
   INICIAR_SESION: 'neutro',
   CERRAR_SESION: 'neutro',
 };

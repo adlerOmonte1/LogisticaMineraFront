@@ -138,8 +138,8 @@ interface OpcionRuta {
         @if (esEnsacado) {
           <app-calculo-bigbags
             [grupo]="formulario.controls.bigbags"
-            [toneladas]="datos.toneladas ?? null"
-            [previo]="datos.ensacadoPrevio ?? 0"
+            [toneladas]="datosDelDialogo.toneladas ?? null"
+            [previo]="datosDelDialogo.ensacadoPrevio ?? 0"
             [opcional]="true"
           />
         }
@@ -147,7 +147,7 @@ interface OpcionRuta {
         @if (repartir) {
           <fieldset class="reparto">
             <legend class="etiqueta">Reparto entre las partes</legend>
-            @for (parte of datos.partes; track parte.id; let i = $index) {
+            @for (parte of datosDelDialogo.partes; track parte.id; let i = $index) {
               <mat-form-field class="campo">
                 <mat-label>{{ parte.nombre }}</mat-label>
                 <input
@@ -266,15 +266,15 @@ interface OpcionRuta {
 export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, RespuestaLote, DatosDialogoEtapa> {
   protected readonly textoSuma = textoSuma;
 
-  protected readonly eligeRuta = this.datos.siguiente.elegir_ruta;
-  protected readonly esEnsacado = this.datos.siguiente.etapa === 'ENSACADO';
+  protected readonly eligeRuta = this.datosDelDialogo.siguiente.elegir_ruta;
+  protected readonly esEnsacado = this.datosDelDialogo.siguiente.etapa === 'ENSACADO';
   /** El secado de un tardío se reparte entre las partes cuando el lote ya está dividido. */
   protected readonly repartir =
-    this.datos.siguiente.ingreso !== null &&
-    this.datos.siguiente.etapa === 'SECADO' &&
-    this.datos.partes.length > 0;
+    this.datosDelDialogo.siguiente.ingreso !== null &&
+    this.datosDelDialogo.siguiente.etapa === 'SECADO' &&
+    this.datosDelDialogo.partes.length > 0;
 
-  protected readonly opciones: readonly OpcionRuta[] = this.datos.rutas.map((ruta) => {
+  protected readonly opciones: readonly OpcionRuta[] = this.datosDelDialogo.rutas.map((ruta) => {
     const etapas = ruta.etapas.filter((e) => e !== 'SECADO');
     const nombres = etapas.map((e) => this.nombreEtapa(e));
     return {
@@ -289,7 +289,7 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
   protected readonly contexto = this.armarContexto();
 
   protected readonly fracciones = new FormArray(
-    this.datos.partes.map((p) => new FormControl(p.fraccion, { nonNullable: true })),
+    this.datosDelDialogo.partes.map((p) => new FormControl(p.fraccion, { nonNullable: true })),
   );
 
   protected readonly formulario = new FormGroup({
@@ -307,7 +307,7 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
   /** La molienda, o la ruta elegida tras el secado si empieza moliendo (se registra con ella). */
   protected readonly esMolienda = computed(
     () =>
-      this.datos.siguiente.etapa === 'MOLIENDA' ||
+      this.datosDelDialogo.siguiente.etapa === 'MOLIENDA' ||
       (this.eligeRuta && this.opciones.some((o) => o.codigo === this.rutaElegida() && o.empiezaConMolienda)),
   );
 
@@ -341,7 +341,7 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
             }
           : null,
       fracciones: this.repartir
-        ? this.datos.partes.map((p, i) => ({
+        ? this.datosDelDialogo.partes.map((p, i) => ({
             parte: p.id,
             fraccion: (this.fracciones.at(i).value ?? '').trim(),
           }))
@@ -350,12 +350,12 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
   }
 
   private nombreEtapa(codigo: CodigoEtapa): string {
-    const nombre = this.datos.etapas?.find((e) => e.codigo === codigo)?.nombre;
+    const nombre = this.datosDelDialogo.etapas?.find((e) => e.codigo === codigo)?.nombre;
     return nombre ?? codigo.charAt(0) + codigo.slice(1).toLowerCase();
   }
 
   private armarContexto(): string {
-    const { siguiente, toneladas, anterior } = this.datos;
+    const { siguiente, toneladas, anterior } = this.datosDelDialogo;
     const carga = toneladas ? `${siguiente.carga}, ${escribirToneladas(toneladas)}.` : `${siguiente.carga}.`;
     const previa = anterior
       ? `Etapa anterior: ${anterior.etapa_texto}, ${escribirFechaEnLima(anterior.fecha_hora)}.`

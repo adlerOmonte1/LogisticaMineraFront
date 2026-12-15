@@ -83,7 +83,9 @@ export class AuditoriaPage {
   );
 
   /** Sin resultados se muestra el `mensaje` que manda el servidor (HU-M09-03 CA04). */
-  protected readonly mensajeVacio = computed(() => this.listado.datos()?.mensaje ?? 'Sin resultados');
+  protected readonly mensajeVacio = computed(
+    () => this.listado.paginaRecibida()?.mensaje ?? 'Sin resultados',
+  );
 
   constructor() {
     // Primera carga y cada vez que cambia `?texto=` con la página ya abierta.

@@ -1,0 +1,15 @@
+@if (volver(); as enlace) {
+  <a class="volver" [routerLink]="enlace" data-prueba="volver">
+    <mat-icon aria-hidden="true">chevron_left</mat-icon>
+    {{ textoVolver() }}
+  </a>
+}
+<header class="encabezado">
+  <div class="encabezado__textos">
+    <h1 class="encabezado__titulo">{{ titulo() }}</h1>
+    @if (subtitulo()) {
+      <p class="encabezado__subtitulo">{{ subtitulo() }}</p>
+    }
+  </div>
+  <div class="encabezado__acciones"><ng-content /></div>
+</header>

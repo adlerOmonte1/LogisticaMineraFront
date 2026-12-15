@@ -1,0 +1,19 @@
+<div class="filtros"><ng-content select="[filtros]" /></div>
+<app-aviso-error [error]="error()" />
+<section class="tarjeta tarjeta--plana" [attr.aria-busy]="cargando()">
+  @if (cargando()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  @if (vacio()) {
+    <app-estado-vacio [icono]="iconoVacio()" [mensaje]="mensajeVacio()" />
+  } @else {
+    <ng-content />
+  }
+  <mat-paginator
+    [length]="total()"
+    [pageSize]="tamanoPagina"
+    [pageIndex]="pagina() - 1"
+    [hidePageSize]="true"
+    (page)="cambiarPagina($event)"
+  />
+</section>

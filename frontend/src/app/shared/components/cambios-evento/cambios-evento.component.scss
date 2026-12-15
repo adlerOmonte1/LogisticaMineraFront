@@ -1,0 +1,38 @@
+@use 'puntos-de-corte' as *;
+
+.cambios {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cambio {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: baseline;
+  gap: 2px 16px;
+  padding: 8px 12px;
+  border-radius: var(--radio-tarjeta);
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+.cambio__campo {
+  font-weight: 600;
+}
+.cambio__valor {
+  display: flex;
+  gap: 8px;
+}
+.cambio__rotulo {
+  min-width: 56px;
+  color: var(--label-3);
+  font-size: var(--letra-pequena);
+}
+// En el teléfono, campo, antes y después van uno debajo del otro.
+@include telefono {
+  .cambio {
+    grid-template-columns: 1fr;
+    align-items: normal;
+  }
+}

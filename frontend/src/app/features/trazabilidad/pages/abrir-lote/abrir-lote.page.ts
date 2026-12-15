@@ -8,12 +8,13 @@ import { Router, RouterLink } from '@angular/router';
 
 import { TiposMineralApiService } from '@core/catalogo/tipos-mineral-api.service';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
+import { RELOJ } from '@core/sesion/reloj';
 import { TipoMineral } from '@models/tipo-mineral.model';
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/encabezado-pagina.component';
 import { EnvioFormulario } from '@shared/formularios/envio-formulario';
 import { ErrorCampoPipe } from '@shared/pipes/error-campo.pipe';
-import { separarFechaYHoraLima } from '@shared/utils/fecha-hora';
+import { obtenerFechaDeHoyEnLima } from '@shared/utils/fecha-hora';
 import { LotesApiService } from '../../data-access/lotes-api.service';
 
 /**
@@ -48,7 +49,7 @@ export class AbrirLotePage implements OnInit {
   protected readonly envio = new EnvioFormulario();
   protected readonly minerales = signal<TipoMineral[]>([]);
   /** Último día que ofrece el selector: hoy, en la zona de la planta. */
-  protected readonly hoy = separarFechaYHoraLima(new Date().toISOString()).fecha;
+  protected readonly hoy = obtenerFechaDeHoyEnLima(inject(RELOJ)()); // '2026-12-12'
 
   protected readonly formulario = new FormGroup({
     nombre: new FormControl('', { nonNullable: true }),

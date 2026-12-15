@@ -7,33 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
   standalone: true,
   imports: [MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <div class="vacio" role="status">
-      <mat-icon class="vacio__icono" aria-hidden="true">{{ icono() }}</mat-icon>
-      <p class="vacio__mensaje">{{ mensaje() }}</p>
-      <ng-content />
-    </div>
-  `,
-  styles: `
-    .vacio {
-      display: grid;
-      justify-items: center;
-      gap: 8px;
-      padding: 40px 16px;
-      text-align: center;
-      color: var(--label-2);
-    }
-    .vacio__icono {
-      width: 40px;
-      height: 40px;
-      font-size: 40px;
-      color: var(--label-3);
-    }
-    .vacio__mensaje {
-      margin: 0;
-      font-weight: 500;
-    }
-  `,
+  templateUrl: './estado-vacio.component.html',
+  styleUrl: './estado-vacio.component.scss',
 })
 export class EstadoVacioComponent {
   readonly mensaje = input.required<string>();

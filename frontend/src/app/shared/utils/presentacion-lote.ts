@@ -7,7 +7,7 @@ export interface PresentacionEstado {
 }
 
 const TONO_POR_ESTADO: Readonly<Record<EstadoLote, TonoInsignia>> = {
-  ABIERTO: 'info',
+  ABIERTO: 'informativo',
   EN_RECORRIDO: 'aviso',
   CERRADO: 'neutro',
 };

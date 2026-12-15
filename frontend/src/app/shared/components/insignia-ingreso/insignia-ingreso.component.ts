@@ -15,7 +15,7 @@ const TONO_POR_ESTADO: Readonly<Record<EstadoIngreso, TonoInsignia>> = {
   standalone: true,
   imports: [InsigniaEstadoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<app-insignia-estado [texto]="texto()" [tono]="tono()" />`,
+  templateUrl: './insignia-ingreso.component.html',
 })
 export class InsigniaIngresoComponent {
   readonly estado = input.required<EstadoIngreso>();

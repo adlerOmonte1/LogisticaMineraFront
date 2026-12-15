@@ -16,7 +16,7 @@ Rutas desde `frontend/src/app/`. Alias de importación: `@shared/…`, `@core/�
 6. Errores
 7. Componentes compartidos
 8. Estilos: tokens y piezas comunes
-9. Pendientes de unificar (lógica y estilos que hoy están repetidos)
+9. Pendientes de unificar (lo que queda para la etapa de cada módulo)
 
 ---
 
@@ -24,14 +24,21 @@ Rutas desde `frontend/src/app/`. Alias de importación: `@shared/…`, `@core/�
 
 | Qué | Para qué | Ejemplo |
 |---|---|---|
+| `ZONA_HORARIA_DE_LA_PLANTA`, `DESFASE_DE_LA_PLANTA` | La zona de la planta, escrita una sola vez | `'America/Lima'`, `'-05:00'` |
+| `obtenerFechaDeHoyEnLima(ahora)` | Hoy en Lima, con la hora que da `RELOJ` (milisegundos) | a las 23:59 de Lima del 12/12 → `'2026-12-12'` |
+| `obtenerMesEnCursoEnLima(ahora)` | El mes en curso en Lima | el 30/11 a las 22:00 de Lima → `{ anio: 2026, mes: 11 }` |
+| `obtenerFechaYHoraDeAhoraEnLima(ahora)` | Fecha y hora de ahora en Lima | → `{ fecha: '2026-12-12', hora: '10:30' }` |
+| `calcularMesAnterior(mes)`, `calcularMesSiguiente(mes)` | Navegar de mes, cruzando el año | `{ anio: 2027, mes: 1 }` → `{ anio: 2026, mes: 12 }` |
+| `compararMeses(primero, segundo)` | Negativo, 0 o positivo, como para ordenar | (nov 2026, ene 2027) → negativo |
+| `MesDelAnio` | El tipo `{ anio, mes }` (compatible con `Periodo`) | `{ anio: 2026, mes: 12 }` |
 | `NOMBRES_DE_LOS_MESES` | Los doce meses, con mayúscula inicial. La posición 0 es enero | `NOMBRES_DE_LOS_MESES[11]` → `'Diciembre'` |
 | `NOMBRES_CORTOS_DE_LOS_DIAS` | Encabezados de una semana que empieza en lunes | `['Lun', 'Mar', …, 'Dom']` |
 | `obtenerNombreDelMes(mes)` | Nombre del mes a partir de su número (1 a 12) | `obtenerNombreDelMes(12)` → `'Diciembre'` |
 | `separarFechaYHoraLima(iso)` | Fecha y hora de un ISO en la zona de la planta | `separarFechaYHoraLima('2026-12-12T15:30:00Z')` → `{ fecha: '2026-12-12', hora: '10:30' }` |
 | `aIsoLima(valorLocal)` | Valor de un `<input type="datetime-local">` a ISO con el desfase de Lima. Vacío → `null` | `aIsoLima('2026-11-03T10:30')` → `'2026-11-03T10:30:00-05:00'` |
 
-Pipe para mostrar fechas: `fechaLima` (`shared/pipes/fecha-lima.pipe.ts`), con los formatos
-`'fecha'`, `'fechaHora'` (el formato por defecto) y `'hora'`.
+Para mostrar fechas: `escribirFechaEnLima(valor, formato)` en `shared/utils/formatos.ts`, y en la
+vista el pipe `fechaLima`, que la llama. Formatos `'fecha'`, `'fechaHora'` (por defecto) y `'hora'`.
 Ejemplo: `{{ ingreso.fecha_hora_pesaje | fechaLima: 'hora' }}` → `16:33`.
 
 Reglas del tema:
@@ -49,6 +56,8 @@ Reglas del tema:
 | Qué | Para qué | Ejemplo |
 |---|---|---|
 | `escribirCantidadEnSingularOPlural(cantidad, singular, plural)` | Cantidad con su palabra bien conjugada. Reemplaza al ternario `=== 1 ? … : …` | `(1, 'ingreso', 'ingresos')` → `'1 ingreso'`; `(3, …)` → `'3 ingresos'` |
+| `elegirPalabraSegunCantidad(cantidad, singular, plural)` | Solo la palabra, cuando la cifra va aparte (en negrita) | `(1, 'elegido', 'elegidos')` → `'elegido'` |
+| `unirConComasEY(palabras)` | Une una lista como se escribe en español | `['Oro', 'Plata', 'Cobre']` → `'Oro, Plata y Cobre'` |
 
 Pantallas que ya tienen un atajo de esta función: `escribirCantidadDeIngresos(n)` y
 `escribirCantidadDeDiasConLlegadas(n)`, ambas en el calendario.
@@ -63,7 +72,8 @@ Estados de lote (`shared/utils/presentacion-lote.ts`): `presentarEstadoLote(esta
 
 | Qué | Dónde | Ejemplo |
 |---|---|---|
-| Pipe `toneladas` | `shared/pipes/toneladas.pipe.ts` | `{{ '32.4' \| toneladas }}` → `32.40 t`. Vacío → `—` |
+| `escribirToneladas(valor, conUnidad)` | `shared/utils/formatos.ts` | `'32.4'` → `'32.40 t'`. Vacío → `—`. Úsala en el TypeScript; nunca `new ToneladasPipe()` |
+| Pipe `toneladas` | `shared/pipes/toneladas.pipe.ts` | `{{ '32.4' \| toneladas }}` → `32.40 t`. Llama a `escribirToneladas` |
 | `aCentesimas(valor)` / `deCentesimas(centesimas)` | `shared/utils/decimal.ts` | `aCentesimas('32.40')` → `3240`. Restas sin errores de coma flotante |
 | `calcularNeto(bruto, tara)` | `shared/utils/decimal.ts` | Vista previa de bruto − tara. El neto real lo calcula el servidor (D-17) |
 | `parsearFraccion(texto)`, `sumarFracciones(textos)`, `textoSuma(valor)` | `shared/utils/fraccion.ts` | `parsearFraccion('1/3')` → `0.333…` |
@@ -88,19 +98,19 @@ para una vista previa.
 
 | Qué | Dónde | Para qué |
 |---|---|---|
-| `crearListadoPaginado(...)` | `shared/listados/listado-paginado.ts` | Listado paginado con filtros. Ya cancela la consulta anterior: úsalo para cualquier tabla paginada |
+| `crearPedidoAlServidor<T>()` | `shared/listados/pedido-al-servidor.ts` | Un pedido simple de la pantalla: `pedir(observable)`, `respuesta()`, `cargando()`, `error()`. Cancela el pedido anterior y el que esté en curso al cerrar la pantalla |
+| `crearListadoPaginado(...)` | `shared/listados/listado-paginado.ts` | Listado paginado con filtros: `filtrar(cambios)`, `irAPagina(n)`, `pedirPaginaAlServidor()`, `filas()`, `paginaRecibida()`. Cancela la consulta anterior |
 | `crearParametros(objeto)` | `core/http/parametros-http.ts` | Objeto → `?clave=valor`, sin lo vacío. `{ anio: 2026, dia: null }` → `?anio=2026` |
 | `DescargaService` | `core/http/descarga.service.ts` | Descargas (CSV) con el nombre que manda el servidor |
 | `NotificacionService` | `core/notificacion/` | Avisos breves de éxito o de rechazo |
 
-Para un pedido que no es un listado paginado, sigue el patrón `pedir…AlServidor` +
-`cancelarPedidoEnCurso` de la Regla 6 del skill.
+Cómo encajan con las páginas, con un pedido de punta a punta: `docs/flujo-de-la-logica.md`.
 
 ## 6. Errores
 
 | Qué | Dónde | Para qué |
 |---|---|---|
-| `comoErrorApi(error)` | `core/errores/error-inesperado.ts` | Cualquier error → `ErrorApi` (`codigo`, `mensaje`, `detalles`). Úsalo en todo `error:` |
+| `comoErrorApi(error)` | `shared/utils/errores.ts` | Cualquier error → `ErrorApi` (`codigo`, `mensaje`, `detalles`). Úsalo en todo `error:` |
 | `<app-aviso-error [error]="…">` | `shared/components/aviso-error` | Muestra el `mensaje` del servidor, literal |
 
 ## 7. Componentes compartidos: `shared/components/`
@@ -136,24 +146,17 @@ tabla de cada token, con su tamaño y su uso en la maqueta, está en
 
 ## 9. Pendientes de unificar
 
-Encontrados en el análisis del 12/12/2026. Se resuelven en la etapa R3 del plan
-(`docs/plan-refactor.md`). Al resolverlo, se borra de aquí y se agrega arriba lo nuevo.
-
-| Lógica repetida | Dónde está hoy | Cómo quedaría en `shared/` |
-|---|---|---|
-| La zona `'America/Lima'` escrita tres veces | `shared/utils/fecha-hora.ts`, `shared/pipes/fecha-lima.pipe.ts`, `features/consulta/ui/barras-semana/barras-semana.component.ts` | `ZONA_HORARIA_DE_LA_PLANTA` y `DESFASE_DE_LA_PLANTA` en `fecha-hora.ts` |
-| «Hoy» y «el mes en curso» en Lima, calculados a mano | `calendario.page.ts` (`mostrarMesActual`), `consolidacion.page.ts` (`mesEnCurso`), `abrir-lote.page.ts` (`hoy`), `dialogo-etapa.component.ts` | `obtenerFechaDeHoyEnLima()` → `'2026-12-12'` y `obtenerMesEnCursoEnLima()` → `{ anio: 2026, mes: 12 }` |
-| Mes anterior y mes siguiente | `selector-periodo.component.ts` (`periodoAnterior`, `periodoSiguiente`, con ternarios) y `calendario.page.ts` (`mostrarMesAnterior`, `mostrarMesSiguiente`) | `calcularMesAnterior({ anio, mes })` y `calcularMesSiguiente({ anio, mes })`, escritas con `if` |
-| Pipes creados como constantes para dar formato desde el TypeScript | `new ToneladasPipe()` en `dialogo-etapa`, `dialogo-division`, `calculo-bigbags` y `flujo-lote`; `new FechaLimaPipe()` en `dialogo-etapa` y `lote-detalle` | Funciones `escribirToneladas(valor)` y `escribirFechaEnLima(valor, formato)` en `shared/utils/`; los pipes las llaman por dentro |
-| Singular y plural con `=== 1 ? … : …` | 14 lugares en 11 archivos: `campana-avisos`, `pestana-trazabilidad`, `listado-ingresos.page.html`, `pendientes-destare`, `formulario-destare`, `consolidacion.page.html`, `dialogo-asignar` (2), `tabla-cierre`, `flujo-lote`, `composicion-lote` (3) y `lote-detalle.page.html` | `escribirCantidadEnSingularOPlural` (ya existe) |
-| Unir una lista con «y» | `lote-detalle.page.ts` (`minerales.slice(0, -1).join(', ')` + `at(-1)`) | `unirConComasEY(['Oro', 'Plata', 'Cobre'])` → `'Oro, Plata y Cobre'` en `textos.ts` |
+La lógica repetida que se encontró el 12/12/2026 (zona horaria, «hoy» y el mes en curso, mes
+anterior y siguiente, pipes creados como constante, plurales con ternario y uniones con «y») quedó
+unificada en la etapa R3 (14/12/2026): no queda lógica por unificar. Si aparece una copia nueva,
+se anota aquí con su etapa.
 
 Estilos que quedan para la etapa de su módulo (detectados en el recorrido de R2, 14/12/2026):
 
 | Qué | Dónde está hoy | Etapa |
 |---|---|---|
 | Barra de filtros antigua con campos de Material (`.filtros` + `mat-form-field`), en vez de `app-barra-filtros` con `.entrada` (DR-11) | Auditoría, vehículos y usuarios | R5, R6 y R7 |
-| Botones segmentados (30–32 px) y «Limpiar filtros» (34 px) por debajo de 44 px en el teléfono | `app-control-segmentado` y `app-barra-filtros` | R3 |
+| Botones segmentados (30–32 px) y «Limpiar filtros» (34 px) por debajo de 44 px en el teléfono | `app-control-segmentado` y `app-barra-filtros` | R3 dejó sus estilos con tokens; la zona táctil queda como falla a corregir con su prueba (R8, junto al listado de ingresos) |
 | Estilos dentro del `.ts` (`styles:`), que el validador no lee: tamaños con `rem` o `font: 600 16px …` | 47 componentes, según el inventario | La de cada módulo, al separar los archivos |
 
 Para volver a buscar repeticiones en un módulo:

@@ -38,7 +38,7 @@
     [error]="listado.error()"
     [total]="listado.total()"
     [pagina]="listado.pagina()"
-    [mensajeVacio]="listado.datos()?.mensaje ?? 'Sin resultados'"
+    [mensajeVacio]="listado.paginaRecibida()?.mensaje ?? 'Sin resultados'"
     iconoVacio="search_off"
     (cambioPagina)="listado.irAPagina($event)"
   >

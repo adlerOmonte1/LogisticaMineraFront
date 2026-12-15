@@ -35,15 +35,15 @@
         type="button"
         class="ampliacion__imagen"
         (click)="alternarTamano()"
-        [attr.aria-label]="tamanoReal() ? 'Ajustar a la pantalla' : 'Ver en tamaño real'"
+        [attr.aria-label]="descripcionDelBotonDeTamano()"
       >
         <img [src]="url" [alt]="alt()" />
       </button>
     </div>
     <div class="ampliacion__barra">
       <button type="button" class="ampliacion__boton" (click)="alternarTamano()">
-        <mat-icon aria-hidden="true">{{ tamanoReal() ? 'zoom_out' : 'zoom_in' }}</mat-icon>
-        {{ tamanoReal() ? 'Ajustar a la pantalla' : 'Tamaño real' }}
+        <mat-icon aria-hidden="true">{{ iconoDelBotonDeTamano() }}</mat-icon>
+        {{ textoDelBotonDeTamano() }}
       </button>
       <button type="button" class="ampliacion__boton" (click)="cerrar()">
         <mat-icon aria-hidden="true">close</mat-icon>

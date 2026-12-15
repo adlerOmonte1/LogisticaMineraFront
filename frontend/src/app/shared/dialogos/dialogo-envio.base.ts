@@ -20,17 +20,17 @@ export abstract class DialogoEnvioBase<
   TResultado,
   TDatos extends DatosDialogoEnvio<TValor, TResultado> = DatosDialogoEnvio<TValor, TResultado>,
 > {
-  protected readonly datos = inject<TDatos>(MAT_DIALOG_DATA);
+  protected readonly datosDelDialogo = inject<TDatos>(MAT_DIALOG_DATA);
   private readonly referencia = inject<MatDialogRef<unknown, TResultado>>(MatDialogRef);
 
   readonly envio = new EnvioFormulario();
 
   get titulo(): string {
-    return this.datos.titulo;
+    return this.datosDelDialogo.titulo;
   }
 
   guardar(valor: TValor): void {
-    this.envio.ejecutar(this.datos.guardar(valor), (resultado) => this.referencia.close(resultado));
+    this.envio.ejecutar(this.datosDelDialogo.guardar(valor), (resultado) => this.referencia.close(resultado));
   }
 
   cerrar(): void {

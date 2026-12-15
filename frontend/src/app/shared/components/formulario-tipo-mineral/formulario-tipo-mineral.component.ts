@@ -41,42 +41,7 @@ export interface ValorTipoMineral {
     ErrorCampoPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <form [formGroup]="formulario" (ngSubmit)="guardar()" novalidate>
-      <app-aviso-error [error]="error()" />
-      <div class="formulario">
-        <mat-form-field>
-          <mat-label>Código</mat-label>
-          <input
-            matInput
-            formControlName="codigo"
-            autocapitalize="characters"
-            autocomplete="off"
-            [readonly]="esEdicion()"
-            (input)="normalizarCodigo()"
-            data-prueba="codigo"
-          />
-          @if (desdeRegistro()) {
-            <mat-hint>Opcional: si lo deja vacío, el sistema lo genera</mat-hint>
-          } @else if (esEdicion()) {
-            <mat-hint>El código no cambia después del alta</mat-hint>
-          }
-          <mat-error>{{ formulario.controls.codigo | errorCampo }}</mat-error>
-        </mat-form-field>
-        <mat-form-field>
-          <mat-label>Nombre</mat-label>
-          <input matInput formControlName="nombre" autocomplete="off" data-prueba="nombre" />
-          <mat-error>{{ formulario.controls.nombre | errorCampo }}</mat-error>
-        </mat-form-field>
-      </div>
-      <div class="acciones-formulario">
-        <button mat-button type="button" (click)="cancelar.emit()">Cancelar</button>
-        <button mat-flat-button color="primary" type="submit" [disabled]="enviando()">
-          {{ textoEnviar() }}
-        </button>
-      </div>
-    </form>
-  `,
+  templateUrl: './formulario-tipo-mineral.component.html',
 })
 export class FormularioTipoMineralComponent implements OnInit {
   readonly tipoMineral = input<TipoMineral | null>(null);

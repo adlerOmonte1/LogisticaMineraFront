@@ -8,6 +8,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { filter, fromEvent, merge, of } from 'rxjs';
 
+import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 import { AvisosService } from '../../consulta/avisos.service';
 
 /** Con más avisos que esto el contador dice «9+». */
@@ -93,7 +94,7 @@ export class CampanaAvisosComponent {
   protected readonly etiqueta = computed(() =>
     this.cantidad() === 0
       ? 'Avisos: nada pendiente'
-      : `Avisos: ${this.cantidad()} ${this.cantidad() === 1 ? 'pendiente' : 'pendientes'}`,
+      : `Avisos: ${escribirCantidadEnSingularOPlural(this.cantidad(), 'pendiente', 'pendientes')}`,
   );
 
   constructor() {

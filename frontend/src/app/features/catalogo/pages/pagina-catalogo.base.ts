@@ -39,7 +39,7 @@ export abstract class PaginaCatalogoBase<TRecurso extends RegistroCatalogo, TFil
   protected abstract nombrar(recurso: TRecurso): string;
 
   ngOnInit(): void {
-    this.listado.cargar();
+    this.listado.pedirPaginaAlServidor();
   }
 
   mostrarInactivos(incluir: boolean): void {
@@ -78,7 +78,7 @@ export abstract class PaginaCatalogoBase<TRecurso extends RegistroCatalogo, TFil
       .pipe(filter(Boolean))
       .subscribe(() => {
         this.notificacion.exito(textoExito);
-        this.listado.cargar();
+        this.listado.pedirPaginaAlServidor();
       });
   }
 
@@ -93,7 +93,7 @@ export abstract class PaginaCatalogoBase<TRecurso extends RegistroCatalogo, TFil
       .subscribe({
         next: (respuesta) => {
           this.notificacion.exito(respuesta.mensaje || textoPorDefecto);
-          this.listado.cargar();
+          this.listado.pedirPaginaAlServidor();
         },
         error: (error: unknown) => this.notificacion.rechazo(error),
       });

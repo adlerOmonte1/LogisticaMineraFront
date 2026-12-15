@@ -1,0 +1,70 @@
+@use 'puntos-de-corte' as *;
+
+:host {
+  display: block;
+  width: 100%;
+}
+.barra {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.barra__superior {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.barra__limpiar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radio-control);
+  background: none;
+  font: 600 var(--letra-secundaria) var(--font);
+  color: var(--link);
+  cursor: pointer;
+}
+.barra__limpiar:hover {
+  background: var(--accent-tint);
+}
+.barra__limpiar mat-icon {
+  width: var(--icono-base);
+  height: var(--icono-base);
+  font-size: var(--icono-base);
+}
+.barra__activos {
+  min-width: 18px;
+  padding: 0 5px;
+  border-radius: var(--radio-insignia);
+  font-size: var(--letra-diminuta);
+  line-height: 18px;
+  text-align: center;
+  background: var(--gold);
+  color: var(--ink);
+}
+.barra__campos {
+  display: grid;
+  grid-template-columns: repeat(var(--columnas, 5), minmax(0, 1fr));
+  gap: 12px 16px;
+  align-items: end;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radio-tarjeta);
+  background: var(--surface);
+}
+@include barra-compacta {
+  .barra__campos {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@include telefono {
+  .barra__campos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

@@ -11,12 +11,7 @@ import { InsigniaEstadoComponent } from '../insignia-estado/insignia-estado.comp
   standalone: true,
   imports: [InsigniaEstadoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<app-insignia-estado
-    texto="Sin respaldo fotográfico"
-    tono="info"
-    icono="no_photography"
-    [attr.title]="motivo()"
-  />`,
+  templateUrl: './marca-sin-respaldo.component.html',
 })
 export class MarcaSinRespaldoComponent {
   readonly motivo = input<string | null>(null);

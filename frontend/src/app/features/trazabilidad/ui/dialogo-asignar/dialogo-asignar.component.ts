@@ -13,6 +13,7 @@ import { EstadoVacioComponent } from '@shared/components/estado-vacio/estado-vac
 import { DatosDialogoEnvio, DialogoEnvioBase } from '@shared/dialogos/dialogo-envio.base';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { elegirPalabraSegunCantidad, escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 
 export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, RespuestaLote> {
   disponibles: DisponiblesLote;
@@ -72,26 +73,30 @@ export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, Re
             <p class="nota">Todos los ingresos registrados ya están en un lote en recorrido o cerrado.</p>
           </app-estado-vacio>
         } @else {
-          @if (datos.aviso) {
+          @if (datosDelDialogo.aviso) {
             <p class="banda banda--aviso">
               <mat-icon aria-hidden="true">info</mat-icon>
-              <span>{{ datos.aviso }}</span>
+              <span>{{ datosDelDialogo.aviso }}</span>
             </p>
           }
 
           <section class="grupo" aria-labelledby="titulo-propios">
             <div class="grupo__cabecera">
-              <h3 id="titulo-propios" class="grupo__titulo">{{ datos.minerales || 'Mineral del lote' }}</h3>
-              <span class="grupo__cuenta">{{ cuenta(datos.disponibles.ingresos.length) }}</span>
+              <h3 id="titulo-propios" class="grupo__titulo">
+                {{ datosDelDialogo.minerales || 'Mineral del lote' }}
+              </h3>
+              <span class="grupo__cuenta">{{
+                escribirCantidadDeIngresos(datosDelDialogo.disponibles.ingresos.length)
+              }}</span>
             </div>
-            @for (ingreso of datos.disponibles.ingresos; track ingreso.id) {
+            @for (ingreso of datosDelDialogo.disponibles.ingresos; track ingreso.id) {
               <ng-container *ngTemplateOutlet="fila; context: { $implicit: ingreso }" />
             } @empty {
               <p class="nota">No hay ingresos registrados de este mineral disponibles.</p>
             }
           </section>
 
-          @if (datos.disponibles.otros_minerales.length > 0) {
+          @if (datosDelDialogo.disponibles.otros_minerales.length > 0) {
             @if (!verOtros()) {
               <button
                 mat-stroked-button
@@ -115,11 +120,13 @@ export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, Re
                     El mineral se suma a la lista del lote y el ingreso queda marcado como «Otro mineral».
                   </span>
                 </p>
-                @for (grupo of datos.disponibles.otros_minerales; track grupo.tipo_mineral.id) {
+                @for (grupo of datosDelDialogo.disponibles.otros_minerales; track grupo.tipo_mineral.id) {
                   <div class="grupo">
                     <div class="grupo__cabecera">
                       <strong>{{ grupo.tipo_mineral.nombre }}</strong>
-                      <span class="grupo__cuenta">{{ cuenta(grupo.ingresos.length) }}</span>
+                      <span class="grupo__cuenta">{{
+                        escribirCantidadDeIngresos(grupo.ingresos.length)
+                      }}</span>
                     </div>
                     @for (ingreso of grupo.ingresos; track ingreso.id) {
                       <ng-container *ngTemplateOutlet="fila; context: { $implicit: ingreso }" />
@@ -150,7 +157,7 @@ export interface DatosDialogoAsignar extends DatosDialogoEnvio<CuerpoAsignar, Re
         @if (hayDisponibles) {
           <span class="panel__seleccion" role="status" data-prueba="seleccion">
             @if (seleccion().size > 0) {
-              <strong>{{ seleccion().size }}</strong> {{ seleccion().size === 1 ? 'elegido' : 'elegidos' }} ·
+              <strong>{{ seleccion().size }}</strong> {{ elegirPalabraElegido(seleccion().size) }} ·
               {{ toneladasElegidas() | toneladas }}
             } @else {
               Elija los ingresos
@@ -362,21 +369,22 @@ export class DialogoAsignarComponent extends DialogoEnvioBase<
   protected readonly autorizacion = new FormControl('', { nonNullable: true });
 
   protected readonly hayDisponibles =
-    this.datos.disponibles.ingresos.length > 0 || this.datos.disponibles.otros_minerales.length > 0;
+    this.datosDelDialogo.disponibles.ingresos.length > 0 ||
+    this.datosDelDialogo.disponibles.otros_minerales.length > 0;
 
-  protected readonly cantidadOtros = this.datos.disponibles.otros_minerales.reduce(
+  protected readonly cantidadOtros = this.datosDelDialogo.disponibles.otros_minerales.reduce(
     (s, g) => s + g.ingresos.length,
     0,
   );
 
   private readonly todos: readonly IngresoDisponible[] = [
-    ...this.datos.disponibles.ingresos,
-    ...this.datos.disponibles.otros_minerales.flatMap((g) => g.ingresos),
+    ...this.datosDelDialogo.disponibles.ingresos,
+    ...this.datosDelDialogo.disponibles.otros_minerales.flatMap((g) => g.ingresos),
   ];
 
   /** Ids de los ingresos de otro mineral: los que exigen autorización. */
   private readonly deOtroMineral = new Set(
-    this.datos.disponibles.otros_minerales.flatMap((g) => g.ingresos.map((i) => i.id)),
+    this.datosDelDialogo.disponibles.otros_minerales.flatMap((g) => g.ingresos.map((i) => i.id)),
   );
 
   protected readonly pideAutorizacion = computed(() =>
@@ -388,8 +396,14 @@ export class DialogoAsignarComponent extends DialogoEnvioBase<
     this.todos.filter((i) => this.seleccion().has(i.id)).reduce((s, i) => s + Number(i.peso_neto_tn ?? 0), 0),
   );
 
-  protected cuenta(n: number): string {
-    return `${n} ${n === 1 ? 'ingreso' : 'ingresos'}`;
+  /** 1 → '1 ingreso'; 4 → '4 ingresos'. */
+  protected escribirCantidadDeIngresos(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'ingreso', 'ingresos');
+  }
+
+  /** La palabra que va junto a la cifra en negrita: 1 → 'elegido'; 3 → 'elegidos'. */
+  protected elegirPalabraElegido(cantidad: number): string {
+    return elegirPalabraSegunCantidad(cantidad, 'elegido', 'elegidos');
   }
 
   protected alternar(id: number): void {

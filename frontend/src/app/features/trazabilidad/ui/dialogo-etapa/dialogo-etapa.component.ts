@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -7,6 +7,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 
+import { RELOJ } from '@core/sesion/reloj';
 import {
   CodigoEtapa,
   CodigoRuta,
@@ -22,10 +23,9 @@ import {
 import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { DatosDialogoEnvio, DialogoEnvioBase } from '@shared/dialogos/dialogo-envio.base';
 import { normalizarDecimal } from '@shared/formularios/validadores';
-import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
-import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
-import { aIsoLima, separarFechaYHoraLima } from '@shared/utils/fecha-hora';
+import { aIsoLima, obtenerFechaYHoraDeAhoraEnLima } from '@shared/utils/fecha-hora';
 import { sumarFracciones, textoSuma } from '@shared/utils/fraccion';
+import { escribirFechaEnLima, escribirToneladas } from '@shared/utils/formatos';
 import { describirEtapas } from '../../domain/flujo-lote';
 import { CalculoBigbagsComponent, crearGrupoBigbags } from '../calculo-bigbags/calculo-bigbags.component';
 
@@ -61,9 +61,6 @@ interface OpcionRuta {
   descripcion: string;
   empiezaConMolienda: boolean;
 }
-
-const FECHA = new FechaLimaPipe();
-const TONELADAS = new ToneladasPipe();
 
 /**
  * Registrar el paso que ofrece el servidor, como «Registrar paso» de la maqueta. Arriba, la
@@ -141,8 +138,8 @@ const TONELADAS = new ToneladasPipe();
         @if (esEnsacado) {
           <app-calculo-bigbags
             [grupo]="formulario.controls.bigbags"
-            [toneladas]="datos.toneladas ?? null"
-            [previo]="datos.ensacadoPrevio ?? 0"
+            [toneladas]="datosDelDialogo.toneladas ?? null"
+            [previo]="datosDelDialogo.ensacadoPrevio ?? 0"
             [opcional]="true"
           />
         }
@@ -150,7 +147,7 @@ const TONELADAS = new ToneladasPipe();
         @if (repartir) {
           <fieldset class="reparto">
             <legend class="etiqueta">Reparto entre las partes</legend>
-            @for (parte of datos.partes; track parte.id; let i = $index) {
+            @for (parte of datosDelDialogo.partes; track parte.id; let i = $index) {
               <mat-form-field class="campo">
                 <mat-label>{{ parte.nombre }}</mat-label>
                 <input
@@ -269,15 +266,15 @@ const TONELADAS = new ToneladasPipe();
 export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, RespuestaLote, DatosDialogoEtapa> {
   protected readonly textoSuma = textoSuma;
 
-  protected readonly eligeRuta = this.datos.siguiente.elegir_ruta;
-  protected readonly esEnsacado = this.datos.siguiente.etapa === 'ENSACADO';
+  protected readonly eligeRuta = this.datosDelDialogo.siguiente.elegir_ruta;
+  protected readonly esEnsacado = this.datosDelDialogo.siguiente.etapa === 'ENSACADO';
   /** El secado de un tardío se reparte entre las partes cuando el lote ya está dividido. */
   protected readonly repartir =
-    this.datos.siguiente.ingreso !== null &&
-    this.datos.siguiente.etapa === 'SECADO' &&
-    this.datos.partes.length > 0;
+    this.datosDelDialogo.siguiente.ingreso !== null &&
+    this.datosDelDialogo.siguiente.etapa === 'SECADO' &&
+    this.datosDelDialogo.partes.length > 0;
 
-  protected readonly opciones: readonly OpcionRuta[] = this.datos.rutas.map((ruta) => {
+  protected readonly opciones: readonly OpcionRuta[] = this.datosDelDialogo.rutas.map((ruta) => {
     const etapas = ruta.etapas.filter((e) => e !== 'SECADO');
     const nombres = etapas.map((e) => this.nombreEtapa(e));
     return {
@@ -292,12 +289,12 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
   protected readonly contexto = this.armarContexto();
 
   protected readonly fracciones = new FormArray(
-    this.datos.partes.map((p) => new FormControl(p.fraccion, { nonNullable: true })),
+    this.datosDelDialogo.partes.map((p) => new FormControl(p.fraccion, { nonNullable: true })),
   );
 
   protected readonly formulario = new FormGroup({
     ruta: new FormControl<CodigoRuta | null>(null),
-    fecha_hora: new FormControl(ahoraLocal(), { nonNullable: true }),
+    fecha_hora: new FormControl(escribirAhoraParaElCampo(inject(RELOJ)()), { nonNullable: true }),
     horas_molienda: new FormControl('', { nonNullable: true }),
     observacion: new FormControl('', { nonNullable: true }),
     bigbags: crearGrupoBigbags(),
@@ -310,7 +307,7 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
   /** La molienda, o la ruta elegida tras el secado si empieza moliendo (se registra con ella). */
   protected readonly esMolienda = computed(
     () =>
-      this.datos.siguiente.etapa === 'MOLIENDA' ||
+      this.datosDelDialogo.siguiente.etapa === 'MOLIENDA' ||
       (this.eligeRuta && this.opciones.some((o) => o.codigo === this.rutaElegida() && o.empiezaConMolienda)),
   );
 
@@ -344,7 +341,7 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
             }
           : null,
       fracciones: this.repartir
-        ? this.datos.partes.map((p, i) => ({
+        ? this.datosDelDialogo.partes.map((p, i) => ({
             parte: p.id,
             fraccion: (this.fracciones.at(i).value ?? '').trim(),
           }))
@@ -353,17 +350,15 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
   }
 
   private nombreEtapa(codigo: CodigoEtapa): string {
-    const nombre = this.datos.etapas?.find((e) => e.codigo === codigo)?.nombre;
+    const nombre = this.datosDelDialogo.etapas?.find((e) => e.codigo === codigo)?.nombre;
     return nombre ?? codigo.charAt(0) + codigo.slice(1).toLowerCase();
   }
 
   private armarContexto(): string {
-    const { siguiente, toneladas, anterior } = this.datos;
-    const carga = toneladas
-      ? `${siguiente.carga}, ${TONELADAS.transform(toneladas)}.`
-      : `${siguiente.carga}.`;
+    const { siguiente, toneladas, anterior } = this.datosDelDialogo;
+    const carga = toneladas ? `${siguiente.carga}, ${escribirToneladas(toneladas)}.` : `${siguiente.carga}.`;
     const previa = anterior
-      ? `Etapa anterior: ${anterior.etapa_texto}, ${FECHA.transform(anterior.fecha_hora)}.`
+      ? `Etapa anterior: ${anterior.etapa_texto}, ${escribirFechaEnLima(anterior.fecha_hora)}.`
       : siguiente.etapa === 'SECADO'
         ? 'Primera etapa del proceso.'
         : '';
@@ -371,8 +366,11 @@ export class DialogoEtapaComponent extends DialogoEnvioBase<ValorEtapa, Respuest
   }
 }
 
-/** «Ahora» en la zona de la planta, con el formato de un `datetime-local`; solo se muestra. */
-function ahoraLocal(): string {
-  const { fecha, hora } = separarFechaYHoraLima(new Date().toISOString());
-  return `${fecha}T${hora}`;
+/**
+ * «Ahora» en la zona de la planta, con el formato de un `datetime-local`; solo se muestra.
+ * Ejemplo: → '2026-12-12T10:30'.
+ */
+function escribirAhoraParaElCampo(ahoraEnMilisegundos: number): string {
+  const ahora = obtenerFechaYHoraDeAhoraEnLima(ahoraEnMilisegundos); // { fecha: '2026-12-12', hora: '10:30' }
+  return `${ahora.fecha}T${ahora.hora}`;
 }

@@ -21,7 +21,7 @@ export interface DatosDialogoUsuario extends DatosDialogoEnvio<ValorFormularioUs
     <h2 mat-dialog-title>{{ titulo }}</h2>
     <mat-dialog-content>
       <app-formulario-usuario
-        [usuario]="datos.usuario"
+        [usuario]="datosDelDialogo.usuario"
         [error]="envio.error()"
         [enviando]="envio.enviando()"
         (enviar)="guardar($event)"

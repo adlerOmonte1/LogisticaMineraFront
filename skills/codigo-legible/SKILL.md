@@ -158,11 +158,11 @@ pise a una nueva (hoy 7 páginas tienen esa falla):
 
 | Caso | Forma |
 |---|---|
-| Pedido simple de la pantalla | `PedidoAlServidor<T>` de `shared/listados/` (se crea en la etapa R3). Antes de R3, el patrón explícito de abajo |
+| Pedido simple de la pantalla | `crearPedidoAlServidor<T>()` de `shared/listados/pedido-al-servidor.ts`: `pedir(observable)`, `respuesta()`, `cargando()`, `error()` |
 | Datos que dependen de una entrada de ruta (`id`) | `ngOnChanges` pide de nuevo con el id nuevo, con cancelación. No un `effect`: si se quita el `effect` sin esto, la página deja de recargar al pasar de un id a otro sin salir |
 | Listado paginado con filtros | `crearListadoPaginado` de `shared/listados/` |
 
-El patrón explícito, que `PedidoAlServidor` encapsula:
+El patrón explícito, que `PedidoAlServidor` encapsula (algunas páginas todavía lo usan, hasta la etapa de su módulo):
 
 ```ts
 private pedirCalendarioAlServidor(): void {

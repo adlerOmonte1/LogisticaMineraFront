@@ -23,21 +23,7 @@ export interface DatosDialogoVehiculo extends DatosDialogoEnvio<NuevoVehiculo, V
   standalone: true,
   imports: [MatDialogModule, FormularioVehiculoComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h2 mat-dialog-title>{{ titulo }}</h2>
-    <mat-dialog-content>
-      <app-formulario-vehiculo
-        [vehiculo]="datos.vehiculo"
-        [transportistas]="datos.transportistas"
-        [placaSugerida]="datos.placaSugerida ?? null"
-        [textoEnviar]="datos.textoEnviar ?? 'Guardar'"
-        [error]="envio.error()"
-        [enviando]="envio.enviando()"
-        (enviar)="guardar($event)"
-        (cancelar)="cerrar()"
-      />
-    </mat-dialog-content>
-  `,
+  templateUrl: './dialogo-vehiculo.component.html',
 })
 export class DialogoVehiculoComponent extends DialogoEnvioBase<
   NuevoVehiculo,

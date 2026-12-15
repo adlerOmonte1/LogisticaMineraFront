@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { DESFASE_DE_LA_PLANTA, ZONA_HORARIA_DE_LA_PLANTA } from '@shared/utils/fecha-hora';
 
 interface Barra {
   etiqueta: string;
@@ -12,7 +13,7 @@ interface Barra {
 const FORMATO_DIA = new Intl.DateTimeFormat('es-PE', {
   weekday: 'short',
   day: '2-digit',
-  timeZone: 'America/Lima',
+  timeZone: ZONA_HORARIA_DE_LA_PLANTA,
 });
 
 /** Un tramo no vacío siempre se ve, aunque sea mínimo, frente al mayor de la semana. */
@@ -89,7 +90,10 @@ export class BarrasSemanaComponent {
     return dias.map((dia) => {
       const valor = Number(dia.toneladas);
       return {
-        etiqueta: FORMATO_DIA.format(new Date(`${dia.fecha}T12:00:00-05:00`)).replace(',', ''),
+        etiqueta: FORMATO_DIA.format(new Date(`${dia.fecha}T12:00:00${DESFASE_DE_LA_PLANTA}`)).replace(
+          ',',
+          '',
+        ),
         toneladas: dia.toneladas,
         altura: mayor > 0 && valor > 0 ? Math.max((valor / mayor) * 100, ALTURA_MINIMA) : 0,
       };

@@ -16,7 +16,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { RouterLink } from '@angular/router';
 
-import { comoErrorApi } from '@core/errores/error-inesperado';
 import { FilaIngreso, FiltroBusqueda } from '@models/consulta.model';
 import { DetalleIngreso } from '@models/detalle-ingreso.model';
 import { ErrorApi } from '@models/error-api.model';
@@ -24,6 +23,7 @@ import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.
 import { EncabezadoPaginaComponent } from '@shared/components/encabezado-pagina/encabezado-pagina.component';
 import { MarcoListadoComponent } from '@shared/components/marco-listado/marco-listado.component';
 import { crearListadoPaginado } from '@shared/listados/listado-paginado';
+import { comoErrorApi } from '@shared/utils/errores';
 import { normalizarPlaca } from '@shared/utils/placa';
 import { ConsultaApiService } from '../../data-access/consulta-api.service';
 import { TicketImagen } from '../../data-access/ticket-imagen';
@@ -116,7 +116,7 @@ export class ConsultaPlacaFechaPage {
     this.formulario.reset();
     this.cerrarDetalle();
     this.buscado.set(false);
-    this.listado.datos.set(null);
+    this.listado.paginaRecibida.set(null);
     this.listado.error.set(null);
   }
 

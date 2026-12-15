@@ -1,0 +1,16 @@
+<h2 mat-dialog-title>{{ confirmacion.titulo }}</h2>
+<mat-dialog-content>
+  <p>{{ confirmacion.mensaje }}</p>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-button type="button" [mat-dialog-close]="false">Cancelar</button>
+  <button
+    mat-flat-button
+    type="button"
+    [color]="colorDelBotonConfirmar"
+    [mat-dialog-close]="true"
+    cdkFocusInitial
+  >
+    {{ confirmacion.textoConfirmar }}
+  </button>
+</mat-dialog-actions>

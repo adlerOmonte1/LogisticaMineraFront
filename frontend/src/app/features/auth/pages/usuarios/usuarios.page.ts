@@ -50,7 +50,7 @@ export class UsuariosPage implements OnInit {
   );
 
   ngOnInit(): void {
-    this.listado.cargar();
+    this.listado.pedirPaginaAlServidor();
   }
 
   filtrarPorRol(rol: Rol | null): void {
@@ -122,7 +122,7 @@ export class UsuariosPage implements OnInit {
     this.dialogos
       .abrir<DialogoUsuarioComponent, DatosDialogoUsuario, UsuarioDetalle>(DialogoUsuarioComponent, datos)
       .pipe(filter(Boolean))
-      .subscribe(() => this.listado.cargar());
+      .subscribe(() => this.listado.pedirPaginaAlServidor());
   }
 
   private confirmarYEjecutar(
@@ -139,7 +139,7 @@ export class UsuariosPage implements OnInit {
           if (respuesta.mensaje) {
             this.notificacion.exito(respuesta.mensaje);
           }
-          this.listado.cargar();
+          this.listado.pedirPaginaAlServidor();
         },
         error: (error: unknown) => this.notificacion.rechazo(error),
       });

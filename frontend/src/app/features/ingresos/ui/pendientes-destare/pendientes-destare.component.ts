@@ -5,6 +5,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { IngresoPendienteDestare, VehiculoPendiente } from '@models/ingreso.model';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
 import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
+import { escribirCantidadEnSingularOPlural } from '@shared/utils/textos';
 
 /**
  * Los vehículos con ingresos En proceso, cada uno con su código, fecha del pesaje y peso bruto
@@ -23,7 +24,7 @@ import { ToneladasPipe } from '@shared/pipes/toneladas.pipe';
             <div>
               <strong class="monoespaciado vehiculo__placa">{{ vehiculo.placa }}</strong>
               <span class="texto-secundario">
-                {{ vehiculo.ingresos }} {{ vehiculo.ingresos === 1 ? 'ingreso' : 'ingresos' }} en proceso
+                {{ escribirCantidadDeIngresos(vehiculo.ingresos) }} en proceso
               </span>
             </div>
             <button
@@ -61,5 +62,10 @@ export class PendientesDestareComponent {
 
   protected ingresosDe(vehiculo: number): IngresoPendienteDestare[] {
     return this.ingresos().filter((ingreso) => ingreso.vehiculo === vehiculo);
+  }
+
+  /** 1 → '1 ingreso'; 3 → '3 ingresos'. */
+  protected escribirCantidadDeIngresos(cantidad: number): string {
+    return escribirCantidadEnSingularOPlural(cantidad, 'ingreso', 'ingresos');
   }
 }

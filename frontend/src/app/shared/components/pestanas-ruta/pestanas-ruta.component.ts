@@ -13,30 +13,8 @@ export interface Pestana {
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive, MatTabsModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <nav mat-tab-nav-bar [tabPanel]="panel" [attr.aria-label]="etiqueta()">
-      @for (pestana of pestanas(); track pestana.ruta) {
-        <a
-          mat-tab-link
-          [routerLink]="pestana.ruta"
-          routerLinkActive
-          #activa="routerLinkActive"
-          [active]="activa.isActive"
-        >
-          {{ pestana.etiqueta }}
-        </a>
-      }
-    </nav>
-    <mat-tab-nav-panel #panel class="panel">
-      <router-outlet />
-    </mat-tab-nav-panel>
-  `,
-  styles: `
-    .panel {
-      display: block;
-      padding-top: 16px;
-    }
-  `,
+  templateUrl: './pestanas-ruta.component.html',
+  styleUrl: './pestanas-ruta.component.scss',
 })
 export class PestanasRutaComponent {
   readonly pestanas = input.required<readonly Pestana[]>();

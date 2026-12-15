@@ -1,0 +1,97 @@
+// Tema de Angular Material con la identidad de la maqueta (D-F18): el oro como color principal y
+// la tinta como acento. Material no lee las variables CSS de `colores`, por eso sus paletas se
+// escriben aquí con los mismos tonos.
+@use '@angular/material' as mat;
+
+$paleta-oro: (
+  50: #fcf5e8,
+  100: #f7e5c4,
+  200: #f1d49d,
+  300: #ebc275,
+  400: #e7b558,
+  500: #e4a844,
+  600: #d39731,
+  700: #c98a1b,
+  800: #a87214,
+  900: #8a5a12,
+  contrast: (
+    50: #1c1a17,
+    100: #1c1a17,
+    200: #1c1a17,
+    300: #1c1a17,
+    400: #1c1a17,
+    500: #1c1a17,
+    600: #1c1a17,
+    700: #1c1a17,
+    800: #ffffff,
+    900: #ffffff,
+  ),
+);
+
+$paleta-tinta: (
+  50: #f2f1ee,
+  100: #e2dfd8,
+  200: #cfc9be,
+  300: #8b867d,
+  400: #5e5a53,
+  500: #3a3732,
+  600: #2a2723,
+  700: #1c1a17,
+  800: #141310,
+  900: #0c0b09,
+  contrast: (
+    50: #1c1a17,
+    100: #1c1a17,
+    200: #1c1a17,
+    300: #ffffff,
+    400: #ffffff,
+    500: #ffffff,
+    600: #ffffff,
+    700: #ffffff,
+    800: #ffffff,
+    900: #ffffff,
+  ),
+);
+
+$tema: mat.define-light-theme(
+  (
+    color: (
+      primary: mat.define-palette($paleta-oro, 500, 300, 700),
+      accent: mat.define-palette($paleta-tinta, 700),
+      warn: mat.define-palette(mat.$red-palette, 700),
+    ),
+    typography:
+      mat.define-typography-config(
+        $font-family: '"Barlow", -apple-system, "Segoe UI", Roboto, sans-serif',
+      ),
+    density: 0,
+  )
+);
+
+@include mat.core();
+
+// Solo los temas de los componentes que se usan: `all-component-themes` añade ~60 kB de CSS
+// al bundle inicial, que se descarga en un teléfono en planta.
+@include mat.core-theme($tema);
+@include mat.button-theme($tema);
+@include mat.icon-button-theme($tema);
+@include mat.fab-theme($tema);
+@include mat.button-toggle-theme($tema);
+@include mat.form-field-theme($tema);
+@include mat.input-theme($tema);
+@include mat.select-theme($tema);
+@include mat.autocomplete-theme($tema);
+@include mat.option-theme($tema);
+@include mat.toolbar-theme($tema);
+@include mat.sidenav-theme($tema);
+@include mat.menu-theme($tema);
+@include mat.divider-theme($tema);
+@include mat.dialog-theme($tema);
+@include mat.snack-bar-theme($tema);
+@include mat.table-theme($tema);
+@include mat.paginator-theme($tema);
+@include mat.progress-bar-theme($tema);
+@include mat.slide-toggle-theme($tema);
+@include mat.tabs-theme($tema);
+@include mat.tooltip-theme($tema);
+@include mat.icon-theme($tema);

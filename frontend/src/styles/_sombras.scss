@@ -1,0 +1,7 @@
+// Sombras de la maqueta. Este parcial emite CSS: solo lo reúne `styles.scss`.
+:root {
+  // Lo que flota sobre la página: diálogos, menús, avisos, barra fija (`--shadow-pop` en la maqueta).
+  --sombra-emergente: 0 14px 36px rgba(28, 26, 23, 0.2), 0 2px 6px rgba(28, 26, 23, 0.08);
+  // Halo dorado de un campo enfocado.
+  --sombra-foco: 0 0 0 3px var(--accent-tint);
+}

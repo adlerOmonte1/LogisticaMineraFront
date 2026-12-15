@@ -1,0 +1,23 @@
+@use 'puntos-de-corte' as *;
+
+// Tarjeta de contenido, como `.card` de la maqueta: esquinas de 6 px y 20 px de relleno (D-F46).
+.tarjeta {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radio-tarjeta);
+  padding: var(--espacio-amplio);
+
+  @include telefono {
+    padding: var(--espacio-normal);
+  }
+}
+
+// Tarjeta sin relleno, para una tabla que llega hasta el borde (`.card.flush`).
+.tarjeta--plana {
+  padding: 0;
+  overflow: hidden;
+
+  @include telefono {
+    padding: 0;
+  }
+}

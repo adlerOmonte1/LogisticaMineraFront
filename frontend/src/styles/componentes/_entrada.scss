@@ -1,0 +1,71 @@
+@use 'puntos-de-corte' as *;
+
+// Un sistema de campos por contexto (DR-11, D-F50):
+//   - en la barra de filtros (`app-barra-filtros`), la entrada nativa `.entrada`, como la maqueta;
+//   - en formularios y diálogos, `mat-form-field` de Material, con su validación y sus errores.
+// No se mezclan: un campo de filtro no usa Material y un formulario no usa `.entrada`.
+
+// Entrada nativa con la forma de `.input` de la maqueta (texto, fecha, lista).
+.entrada {
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--altura-campo);
+  padding: 0 var(--espacio-medio);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radio-control);
+  background: var(--surface);
+  font: var(--letra-destacada) var(--font);
+  color: var(--label);
+  outline: none;
+  transition:
+    border-color 0.12s,
+    box-shadow 0.12s;
+
+  &:hover {
+    border-color: var(--label-3);
+  }
+
+  &:focus {
+    border-color: var(--gold);
+    box-shadow: var(--sombra-foco);
+  }
+
+  &::placeholder {
+    color: var(--label-3);
+  }
+
+  // Con letra menor de 16 px, el teléfono (iOS) amplía la página al tocar el campo.
+  @include telefono {
+    font-size: var(--letra-campo-tactil);
+  }
+}
+
+select.entrada {
+  appearance: none;
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238B867D' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  cursor: pointer;
+}
+
+// Entrada con icono delante (lupa de búsqueda).
+.entrada-con-icono {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  mat-icon {
+    position: absolute;
+    left: 10px;
+    width: var(--icono-base);
+    height: var(--icono-base);
+    font-size: var(--icono-base);
+    color: var(--label-3);
+    pointer-events: none;
+  }
+
+  .entrada {
+    padding-left: 36px;
+  }
+}

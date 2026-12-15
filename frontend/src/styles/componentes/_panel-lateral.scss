@@ -1,0 +1,34 @@
+@use 'puntos-de-corte' as *;
+
+// Panel lateral (DialogosService.abrirLateral), como `.overlay.side` de la maqueta.
+.panel-lateral {
+  --mdc-dialog-container-shape: 0;
+
+  .mat-mdc-dialog-surface {
+    border-left: 3px solid var(--gold);
+    animation: entrar-panel 0.2s ease-out;
+  }
+
+  @include telefono {
+    // Material escribe el ancho del panel en línea (460 px): solo !important lo reemplaza.
+    width: 100vw !important;
+
+    .mat-mdc-dialog-surface {
+      border-left: 0;
+      border-top: 3px solid var(--gold);
+    }
+  }
+}
+
+@keyframes entrar-panel {
+  from {
+    transform: translateX(24px);
+    opacity: 0.6;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel-lateral .mat-mdc-dialog-surface {
+    animation: none;
+  }
+}

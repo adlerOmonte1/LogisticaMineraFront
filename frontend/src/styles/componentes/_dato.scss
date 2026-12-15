@@ -1,0 +1,23 @@
+// Par etiqueta y valor, como `.kv` de la maqueta.
+.dato {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+
+  &__etiqueta {
+    font-size: var(--letra-pequena);
+    font-weight: 500;
+    color: var(--label-3);
+  }
+
+  &__valor {
+    font-size: var(--letra-destacada);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  &__valor--grande {
+    font: 700 var(--letra-cifra) / 1.1 var(--font-d);
+  }
+}

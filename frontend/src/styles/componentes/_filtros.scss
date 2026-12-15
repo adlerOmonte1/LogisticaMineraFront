@@ -1,0 +1,50 @@
+@use 'puntos-de-corte' as *;
+
+// Barra de filtros antigua, con campos de Material, sobre una lista (`marco-listado`). La usan
+// todavía usuarios, vehículos y auditoría; al pasar a `app-barra-filtros` con `.entrada` (etapas
+// R5 a R7), la regla de `.mat-mdc-form-field` se retira.
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espacio-chico) var(--espacio-normal);
+  margin-bottom: var(--espacio-medio);
+
+  .mat-mdc-form-field {
+    min-width: 180px;
+  }
+}
+
+.filtros__espacio {
+  flex: 1;
+}
+
+// Campo de filtro de `app-barra-filtros`, como `.field` de la maqueta: etiqueta arriba y entrada
+// de 40 px (`.entrada`).
+.campo-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+
+  &__etiqueta {
+    font-size: var(--letra-etiqueta);
+    font-weight: 600;
+    color: var(--label-2);
+  }
+
+  // En el teléfono ocupa toda la fila (la búsqueda).
+  &--busqueda {
+    @include telefono {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &--ancho {
+    grid-column: span 2;
+
+    @include telefono {
+      grid-column: 1 / -1;
+    }
+  }
+}

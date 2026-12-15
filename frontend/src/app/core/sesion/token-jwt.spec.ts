@@ -1,14 +1,27 @@
 import { crearToken } from '../../testing/fabricas';
-import { leerVencimientoMs } from './token-jwt';
+import { leerVencimientoEnMs } from './token-jwt';
 
-describe('leerVencimientoMs', () => {
-  it('lee exp del JWT en milisegundos', () => {
-    expect(leerVencimientoMs(crearToken(1_800_000_000_000))).toBe(1_800_000_000_000);
+describe('leerVencimientoEnMs', () => {
+  it('lee el vencimiento (exp) del JWT en milisegundos', () => {
+    const token = crearToken(1_800_000_000_000);
+
+    expect(leerVencimientoEnMs(token)).toBe(1_800_000_000_000);
   });
 
-  it('devuelve null con un token ilegible', () => {
-    expect(leerVencimientoMs('no-es-un-jwt')).toBeNull();
-    expect(leerVencimientoMs('a.%%%.c')).toBeNull();
-    expect(leerVencimientoMs(`a.${btoa('{"sub":1}')}.c`)).toBeNull();
+  it('con un token ilegible devuelve null', () => {
+    const sinPuntos = 'no-es-un-jwt';
+    const contenidoQueNoEsBase64 = 'a.%%%.c';
+    const contenidoSinVencimiento = `a.${btoa('{"sub":1}')}.c`;
+
+    expect(leerVencimientoEnMs(sinPuntos)).toBeNull();
+    expect(leerVencimientoEnMs(contenidoQueNoEsBase64)).toBeNull();
+    expect(leerVencimientoEnMs(contenidoSinVencimiento)).toBeNull();
+  });
+
+  it('lee un contenido al que le falta el relleno de Base64URL', () => {
+    // '{"exp":1}' en Base64 es 'eyJleHAiOjF9' (12 letras, sin relleno); '{"exp":12}' necesita '=='.
+    const sinRelleno = `a.${btoa('{"exp":12}').replace(/=+$/, '')}.c`;
+
+    expect(leerVencimientoEnMs(sinRelleno)).toBe(12_000);
   });
 });

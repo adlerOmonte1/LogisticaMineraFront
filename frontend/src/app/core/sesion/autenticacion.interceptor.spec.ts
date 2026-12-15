@@ -10,9 +10,9 @@ import { autenticacionInterceptor } from './autenticacion.interceptor';
 import { RenovacionSesionService } from './renovacion-sesion.service';
 import { SesionService } from './sesion.service';
 
-describe('autenticacionInterceptor', () => {
+describe('autenticacionInterceptor (D-F20)', () => {
   let http: HttpClient;
-  let controlador: HttpTestingController;
+  let servidorFalso: HttpTestingController;
   let renovacion: jasmine.SpyObj<RenovacionSesionService>;
 
   beforeEach(() => {
@@ -28,19 +28,21 @@ describe('autenticacionInterceptor', () => {
         { provide: RenovacionSesionService, useValue: renovacion },
       ],
     });
-    TestBed.inject(SesionService).iniciar({ ...crearRespuestaLogin(), access: 'token-actual' });
+    TestBed.inject(SesionService).guardarSesionIniciada({ ...crearRespuestaLogin(), access: 'token-actual' });
     http = TestBed.inject(HttpClient);
-    controlador = TestBed.inject(HttpTestingController);
+    servidorFalso = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => {
-    controlador.verify();
+    servidorFalso.verify();
     localStorage.clear();
   });
 
   it('adjunta el token a la API propia, después de revisar la renovación', () => {
     http.get('/api/v1/usuarios/').subscribe();
-    const peticion = controlador.expectOne('/api/v1/usuarios/');
+
+    const peticion = servidorFalso.expectOne('/api/v1/usuarios/');
+
     expect(peticion.request.headers.get('Authorization')).toBe('Bearer token-actual');
     expect(renovacion.renovarSiCorresponde).toHaveBeenCalled();
     peticion.flush({});
@@ -48,14 +50,18 @@ describe('autenticacionInterceptor', () => {
 
   it('nunca envía el token a un tercero', () => {
     http.get('https://fonts.googleapis.com/css').subscribe();
-    const peticion = controlador.expectOne('https://fonts.googleapis.com/css');
+
+    const peticion = servidorFalso.expectOne('https://fonts.googleapis.com/css');
+
     expect(peticion.request.headers.has('Authorization')).toBeFalse();
     peticion.flush({});
   });
 
   it('no toca las peticiones marcadas sin sesión (login, logout)', () => {
     http.post('/api/v1/auth/login/', {}, { context: contextoSinSesion() }).subscribe();
-    const peticion = controlador.expectOne('/api/v1/auth/login/');
+
+    const peticion = servidorFalso.expectOne('/api/v1/auth/login/');
+
     expect(peticion.request.headers.has('Authorization')).toBeFalse();
     expect(renovacion.renovarSiCorresponde).not.toHaveBeenCalled();
     peticion.flush({});

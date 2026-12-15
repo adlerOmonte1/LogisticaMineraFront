@@ -3,6 +3,7 @@ import { Injectable, inject } from '@angular/core';
 
 import { RELOJ } from './reloj';
 
+/** Lo que cuenta como trabajar: tocar la pantalla, hacer clic o escribir. */
 const EVENTOS_DE_ACTIVIDAD = ['pointerdown', 'keydown', 'touchstart'] as const;
 
 /**
@@ -12,20 +13,21 @@ const EVENTOS_DE_ACTIVIDAD = ['pointerdown', 'keydown', 'touchstart'] as const;
 @Injectable({ providedIn: 'root' })
 export class ActividadUsuarioService {
   private readonly reloj = inject(RELOJ);
-  private ultima = this.reloj();
+  private momentoDeLaUltimaActividad = this.reloj();
 
   constructor() {
     const documento = inject(DOCUMENT);
     for (const evento of EVENTOS_DE_ACTIVIDAD) {
-      documento.addEventListener(evento, () => this.registrar(), { passive: true, capture: true });
+      documento.addEventListener(evento, () => this.registrarActividad(), { passive: true, capture: true });
     }
   }
 
+  /** En milisegundos, como `Date.now()`. */
   get ultimaActividad(): number {
-    return this.ultima;
+    return this.momentoDeLaUltimaActividad;
   }
 
-  registrar(): void {
-    this.ultima = this.reloj();
+  registrarActividad(): void {
+    this.momentoDeLaUltimaActividad = this.reloj();
   }
 }

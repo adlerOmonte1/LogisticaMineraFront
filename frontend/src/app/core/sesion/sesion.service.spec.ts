@@ -7,54 +7,63 @@ describe('SesionService', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => localStorage.clear());
 
-  it('inicia sin sesión', () => {
+  it('empieza sin sesión', () => {
     const sesion = TestBed.inject(SesionService);
+
     expect(sesion.autenticado()).toBeFalse();
     expect(sesion.rol()).toBeNull();
     expect(sesion.access).toBeNull();
-    expect(sesion.vencimientoAccess).toBeNull();
+    expect(sesion.vencimientoDelAccessEnMs).toBeNull();
   });
 
-  it('guarda la sesión y la restaura al recargar', () => {
+  it('guarda la sesión y la recupera al recargar la página', () => {
     const respuesta = crearRespuestaLogin('SUPERVISOR');
-    TestBed.inject(SesionService).iniciar(respuesta);
+    TestBed.inject(SesionService).guardarSesionIniciada(respuesta);
 
-    TestBed.resetTestingModule();
-    const restaurada = TestBed.inject(SesionService);
+    TestBed.resetTestingModule(); // como si se recargara la página
+    const recuperada = TestBed.inject(SesionService);
 
-    expect(restaurada.autenticado()).toBeTrue();
-    expect(restaurada.rol()).toBe('SUPERVISOR');
-    expect(restaurada.refresh).toBe(respuesta.refresh);
-    expect(restaurada.vencimientoAccess).toBeGreaterThan(Date.now());
+    expect(recuperada.autenticado()).toBeTrue();
+    expect(recuperada.rol()).toBe('SUPERVISOR');
+    expect(recuperada.refresh).toBe(respuesta.refresh);
+    expect(recuperada.vencimientoDelAccessEnMs).toBeGreaterThan(Date.now());
   });
 
-  it('actualiza el access sin tocar al usuario', () => {
+  it('reemplaza el access sin tocar al usuario', () => {
     const sesion = TestBed.inject(SesionService);
-    sesion.iniciar(crearRespuestaLogin());
-    sesion.actualizarAccess('nuevo');
+    sesion.guardarSesionIniciada(crearRespuestaLogin());
+
+    sesion.reemplazarAccess('nuevo');
+
     expect(sesion.access).toBe('nuevo');
     expect(sesion.usuario()?.username).toBe('admin.prueba');
   });
 
-  it('marca la contraseña temporal pendiente', () => {
+  it('marca la contraseña temporal pendiente (HU-M01-01 CA09)', () => {
     const sesion = TestBed.inject(SesionService);
-    sesion.iniciar(crearRespuestaLogin());
+    sesion.guardarSesionIniciada(crearRespuestaLogin());
+
     sesion.marcarClaveTemporalPendiente();
+
     expect(sesion.debeCambiarClave()).toBeTrue();
   });
 
-  it('finaliza y borra lo guardado', () => {
+  it('al olvidar la sesión borra también lo guardado en el navegador', () => {
     const sesion = TestBed.inject(SesionService);
-    sesion.iniciar(crearRespuestaLogin());
-    sesion.finalizar();
+    sesion.guardarSesionIniciada(crearRespuestaLogin());
+
+    sesion.olvidarSesion();
+
     expect(sesion.autenticado()).toBeFalse();
     expect(localStorage.length).toBe(0);
   });
 
-  it('sin sesión, actualizar o marcar no hace nada', () => {
+  it('sin sesión, reemplazar el access o marcar la contraseña no crea una sesión', () => {
     const sesion = TestBed.inject(SesionService);
-    sesion.actualizarAccess('x');
+
+    sesion.reemplazarAccess('nuevo');
     sesion.marcarClaveTemporalPendiente();
+
     expect(sesion.autenticado()).toBeFalse();
   });
 });

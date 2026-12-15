@@ -1,0 +1,65 @@
+@use 'puntos-de-corte' as *;
+
+// Ocupa hasta el ancho de la maqueta (`.gsearch`, 380 px) y se achica si falta lugar en la cabecera.
+:host {
+  display: flex;
+  flex: 0 1 380px;
+  min-width: 0;
+}
+
+.busqueda {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-chico);
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  box-sizing: border-box;
+  border: 1px solid var(--stroke);
+  border-radius: var(--radio-control);
+  background: var(--surface);
+  color: var(--label-3);
+
+  &:focus-within {
+    border-color: var(--gold);
+    box-shadow: var(--sombra-foco);
+  }
+}
+
+.busqueda__icono {
+  flex: none;
+  width: var(--icono-pequeno);
+  height: var(--icono-pequeno);
+  font-size: var(--icono-pequeno);
+}
+
+.busqueda__campo {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--label);
+  font: inherit;
+  font-size: var(--letra-base);
+}
+
+.busqueda__acceso-del-telefono {
+  display: none;
+}
+
+// En el teléfono no entra el campo: queda un botón que abre la consulta.
+@include telefono {
+  :host {
+    flex: none;
+  }
+
+  .busqueda {
+    display: none;
+  }
+
+  .busqueda__acceso-del-telefono {
+    display: inline-block;
+  }
+}

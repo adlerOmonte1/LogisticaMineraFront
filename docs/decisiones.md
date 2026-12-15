@@ -816,3 +816,65 @@ tarjetas y los campos se verían distintos de una pantalla a otra.
 
 **Si se revierte:** cada pantalla volvería a calcular «hoy» con la hora del teléfono, a escribir
 sus plurales y a pedir datos sin cancelar el pedido anterior.
+
+## D-F54. Un pedido que no responde se corta a los 30 segundos
+
+**Fecha:** 2026-12-15 · **Fase:** FR (etapa R4) · Aplica DR-7 · Corrige DEF-F002
+
+Con la señal débil de la planta, un pedido podía quedar sin respuesta y la pantalla, cargando sin
+fin: el usuario no sabía si esperar o reintentar (DEF-F002).
+
+- `tiempoDeEsperaInterceptor` (`core/http/tiempo-de-espera.interceptor.ts`) corta todo pedido que
+  pase **30 s** sin respuesta. El navegador lo abandona de verdad y se entrega como falla de red
+  (`status` 0, código `SIN_CONEXION`), con un texto propio de la interfaz, no del dominio: «El
+  servidor no respondió a tiempo. Sus datos siguen en pantalla; intente de nuevo.»
+- Va **último** en `withInterceptors`, junto al servidor: así el corte pasa por `erroresInterceptor`,
+  que lo traduce y lo avisa como cualquier falla de red. La pantalla conserva lo que tenía.
+- La renovación del `access` no pasa por los interceptores (D-F20): `SesionApiService` le aplica el
+  mismo límite. Si se agota, la petición sigue con el `access` que había y el servidor decide.
+- 30 s deja margen a los pedidos más lentos que fijan los requisitos: el reconocimiento del ticket
+  responde en menos de 8 s (RNF-M03-02) y la exportación del consolidado en menos de 5 s
+  (RNF-M08-02).
+
+*Descartado:* un límite por pantalla (cada página tendría que recordarlo) y no tener límite (la
+falla que se corrige).
+
+**Si se revierte:** una respuesta que nunca llega vuelve a dejar la pantalla esperando sin aviso.
+
+## D-F55. El núcleo: armazón en tres anchos y nombres que dicen qué hacen
+
+**Fecha:** 2026-12-15 · **Fase:** FR (etapa R4) · Aplica D-F49 y D-F50
+
+- **Armazón como la maqueta**, con sus anchos (`telefono` 760 px y `barra-compacta` 1100 px):
+  - Escritorio: menú lateral fijo y completo (252 px).
+  - Tableta (761 a 1100 px): menú fijo como **riel de íconos** (76 px). Antes, hasta 1023 px, el menú
+    se ocultaba tras un botón y aparecía la barra inferior. El nombre de cada entrada sigue en la
+    página para el lector de pantalla y se ve al pasar el puntero.
+  - Teléfono: menú oculto que se abre completo con su botón, barra inferior con el registro como
+    botón dorado, cabecera oscura con filete dorado. La búsqueda se reduce a un acceso a la consulta
+    hasta 760 px (antes, hasta 599 px).
+  - El código solo distingue el teléfono (`BreakpointObserver`); el riel lo resuelve el CSS, y
+    Material recalcula el margen del contenido al cambiar el ancho de la ventana.
+- **Nombres en `core/`**, cambiados también en quienes los llaman:
+  - Sesión: `guardarSesionIniciada`, `reemplazarAccess`, `olvidarSesion`, `elegirRutaDeEntrada`,
+    `descartarMotivoDeCierre` y `vigilarCadaMinuto`. La política de renovación (D-F20) no cambia.
+  - `SesionApiService`: `obtenerSesionConCredenciales`, `anularTokenDeRenovacion` y
+    `obtenerAccessRenovado`.
+  - Catálogo: `listarPorPagina`, `listarTodosLosVigentes`, `obtenerPorId`, `registrarNuevo`,
+    `actualizarPorId`, `desactivarPorId`, `reactivarPorId`, `actualizarTara` y
+    `olvidarVigentesGuardados`.
+  - `NotificacionService`: `mostrarExito`, `mostrarError` y `mostrarRechazo`. `DialogosService`:
+    `abrirDialogo`, `abrirPanelLateral` y `pedirConfirmacion`. `DescargaService`: `obtenerArchivo`
+    y `guardarEnElEquipo`.
+  - Cabecera: `buscarIngresoOPlacaPorTexto` y `obtenerAvisosPendientes`; `AvisosService` decide
+    cuándo volver a pedir los avisos (`vigilarMientrasDureLaPantalla`), y la campana ya no usa RxJS.
+- **La pantalla pendiente** recibe su título y su fase como `input()` desde el `data` de la ruta, sin
+  `toSignal`.
+- **`data:`** (lo piden Material y el router con ese nombre) lleva una excepción de lint en su línea,
+  con el motivo: es lo único de `core/` que no sigue la lista de nombres prohibidos.
+- `src/app/LEEME.md` es el mapa de carpetas, una línea por carpeta (DR-3). Se borraron las tres
+  carpetas vacías (`core/interceptors`, `core/services`, `shared/directives`).
+
+**Si se revierte:** en la tableta volvería el menú tras un botón, que esconde la navegación justo en
+el ancho del supervisor con tableta; y los servicios del núcleo volverían a llamarse `crear`,
+`editar` o `exito`, sin decir qué hacen.

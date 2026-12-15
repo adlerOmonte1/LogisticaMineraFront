@@ -99,7 +99,7 @@ export class UsuariosPage implements OnInit {
 
   restablecerClave(usuario: UsuarioResumen): void {
     this.dialogos
-      .confirmar({
+      .pedirConfirmacion({
         titulo: `¿Restablecer la contraseña de ${usuario.username}?`,
         mensaje: 'Se genera una contraseña temporal que deberá cambiar al iniciar sesión.',
         textoConfirmar: 'Restablecer',
@@ -109,18 +109,21 @@ export class UsuariosPage implements OnInit {
         filter(Boolean),
         switchMap(() => this.api.restablecerClave(usuario.id)),
         switchMap((clave) =>
-          this.dialogos.abrir<DialogoClaveTemporalComponent, ClaveTemporal, void>(
+          this.dialogos.abrirDialogo<DialogoClaveTemporalComponent, ClaveTemporal, void>(
             DialogoClaveTemporalComponent,
             clave,
           ),
         ),
       )
-      .subscribe({ error: (error: unknown) => this.notificacion.rechazo(error) });
+      .subscribe({ error: (error: unknown) => this.notificacion.mostrarRechazo(error) });
   }
 
   private abrirFormulario(datos: DatosDialogoUsuario): void {
     this.dialogos
-      .abrir<DialogoUsuarioComponent, DatosDialogoUsuario, UsuarioDetalle>(DialogoUsuarioComponent, datos)
+      .abrirDialogo<DialogoUsuarioComponent, DatosDialogoUsuario, UsuarioDetalle>(
+        DialogoUsuarioComponent,
+        datos,
+      )
       .pipe(filter(Boolean))
       .subscribe(() => this.listado.pedirPaginaAlServidor());
   }
@@ -132,16 +135,16 @@ export class UsuariosPage implements OnInit {
     accion: () => Observable<{ mensaje?: string | null }>,
   ): void {
     this.dialogos
-      .confirmar({ titulo, mensaje, textoConfirmar, advertencia: true })
+      .pedirConfirmacion({ titulo, mensaje, textoConfirmar, advertencia: true })
       .pipe(switchMap((confirmado) => (confirmado ? accion() : EMPTY)))
       .subscribe({
         next: (respuesta) => {
           if (respuesta.mensaje) {
-            this.notificacion.exito(respuesta.mensaje);
+            this.notificacion.mostrarExito(respuesta.mensaje);
           }
           this.listado.pedirPaginaAlServidor();
         },
-        error: (error: unknown) => this.notificacion.rechazo(error),
+        error: (error: unknown) => this.notificacion.mostrarRechazo(error),
       });
   }
 }

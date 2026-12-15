@@ -7,25 +7,8 @@ import { MatIconModule } from '@angular/material/icon';
   standalone: true,
   imports: [MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (!enLinea()) {
-      <div class="franja" role="status">
-        <mat-icon aria-hidden="true">wifi_off</mat-icon>
-        Sin conexión. Lo que tiene en pantalla se conserva; vuelva a intentar al recuperar la señal.
-      </div>
-    }
-  `,
-  styles: `
-    .franja {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 16px;
-      background: var(--orange);
-      color: #ffffff;
-      font-weight: 500;
-    }
-  `,
+  templateUrl: './franja-conexion.component.html',
+  styleUrl: './franja-conexion.component.scss',
 })
 export class FranjaConexionComponent {
   readonly enLinea = input.required<boolean>();

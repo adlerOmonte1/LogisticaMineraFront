@@ -1,18 +1,23 @@
 import { MARGEN_RENOVACION_MS, debeRenovar } from './politica-renovacion';
 
-describe('debeRenovar', () => {
+describe('debeRenovar (D-F20)', () => {
+  /** La hora fija de las pruebas, en milisegundos. */
   const ahora = 1_000_000_000;
-  const minuto = 60_000;
+  const UN_MINUTO_MS = 60_000;
 
   it('renueva si el access está por vencer y el usuario trabajó dentro del margen', () => {
     expect(
-      debeRenovar({ ahora, vencimientoAccess: ahora + 2 * minuto, ultimaActividad: ahora - minuto }),
+      debeRenovar({
+        ahora,
+        vencimientoAccess: ahora + 2 * UN_MINUTO_MS,
+        ultimaActividad: ahora - UN_MINUTO_MS,
+      }),
     ).toBeTrue();
   });
 
   it('no renueva si falta mucho para que venza', () => {
     expect(
-      debeRenovar({ ahora, vencimientoAccess: ahora + 20 * minuto, ultimaActividad: ahora }),
+      debeRenovar({ ahora, vencimientoAccess: ahora + 20 * UN_MINUTO_MS, ultimaActividad: ahora }),
     ).toBeFalse();
   });
 
@@ -20,7 +25,7 @@ describe('debeRenovar', () => {
     expect(
       debeRenovar({
         ahora,
-        vencimientoAccess: ahora + minuto,
+        vencimientoAccess: ahora + UN_MINUTO_MS,
         ultimaActividad: ahora - MARGEN_RENOVACION_MS - 1,
       }),
     ).toBeFalse();

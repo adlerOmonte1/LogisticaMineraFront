@@ -70,7 +70,7 @@ function montarPagina<T>(
   TestBed.configureTestingModule({
     providers: [provideRouter([]), provideNoopAnimations(), ...(proveedores as never[])],
   });
-  TestBed.inject(SesionService).iniciar(crearRespuestaLogin(rol));
+  TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin(rol));
   const fixture = TestBed.createComponent(pagina);
   for (const [nombre, valor] of Object.entries(entradas)) {
     fixture.componentRef.setInput(nombre, valor);
@@ -88,9 +88,9 @@ describe('LotesPage (HU-M06-01)', () => {
       of(pagina([crearLoteFila(), crearLoteFila({ id: 13, nombre: 'Otro', estado: 'ABIERTO' })])),
     );
     const minerales = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
-      'listarVigentes',
+      'listarTodosLosVigentes',
     ]);
-    minerales.listarVigentes.and.returnValue(of([]));
+    minerales.listarTodosLosVigentes.and.returnValue(of([]));
     return montarPagina(LotesPage, rol, [
       { provide: LotesApiService, useValue: api },
       { provide: TiposMineralApiService, useValue: minerales },
@@ -120,9 +120,9 @@ describe('LotesPage (HU-M06-01)', () => {
       of(pagina([crearLoteFila({ ruta: 'ZARANDEO_ENSACADO' }), crearLoteFila({ id: 2, estado: 'ABIERTO' })])),
     );
     const minerales = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
-      'listarVigentes',
+      'listarTodosLosVigentes',
     ]);
-    minerales.listarVigentes.and.returnValue(of([]));
+    minerales.listarTodosLosVigentes.and.returnValue(of([]));
     const { raiz } = montarPagina(LotesPage, 'SUPERVISOR', [
       { provide: LotesApiService, useValue: api2 },
       { provide: TiposMineralApiService, useValue: minerales },
@@ -174,9 +174,9 @@ describe('LotesPage (HU-M06-01)', () => {
     api = jasmine.createSpyObj<LotesApiService>('LotesApiService', ['listar']);
     api.listar.and.returnValue(of(pagina([])));
     const minerales = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
-      'listarVigentes',
+      'listarTodosLosVigentes',
     ]);
-    minerales.listarVigentes.and.returnValue(of([]));
+    minerales.listarTodosLosVigentes.and.returnValue(of([]));
     const { raiz } = montarPagina(LotesPage, 'ADMINISTRADOR', [
       { provide: LotesApiService, useValue: api },
       { provide: TiposMineralApiService, useValue: minerales },
@@ -193,14 +193,14 @@ describe('AbrirLotePage (HU-M06-01 CA01 a CA03)', () => {
   function montar() {
     api = jasmine.createSpyObj<LotesApiService>('LotesApiService', ['abrir']);
     notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
-      'exito',
-      'error',
-      'rechazo',
+      'mostrarExito',
+      'mostrarError',
+      'mostrarRechazo',
     ]);
     const minerales = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
-      'listarVigentes',
+      'listarTodosLosVigentes',
     ]);
-    minerales.listarVigentes.and.returnValue(of([]));
+    minerales.listarTodosLosVigentes.and.returnValue(of([]));
     return montarPagina(AbrirLotePage, 'ADMINISTRATIVO', [
       { provide: LotesApiService, useValue: api },
       { provide: NotificacionService, useValue: notificacion },
@@ -239,7 +239,7 @@ describe('AbrirLotePage (HU-M06-01 CA01 a CA03)', () => {
     llenarYAbrir(raiz, fixture);
 
     expect(api.abrir.calls.mostRecent().args[0].nombre).toBe('Lote 7');
-    expect(notificacion.exito).toHaveBeenCalledOnceWith('Lote «Lote 7» abierto');
+    expect(notificacion.mostrarExito).toHaveBeenCalledOnceWith('Lote «Lote 7» abierto');
     expect(navegar).toHaveBeenCalledWith(['/lotes', 77]);
   });
 
@@ -270,26 +270,26 @@ describe('LoteDetallePage', () => {
     ]);
     api.obtener.and.returnValue(of(lote));
     dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', [
-      'abrir',
-      'abrirLateral',
-      'confirmar',
+      'abrirDialogo',
+      'abrirPanelLateral',
+      'pedirConfirmacion',
     ]);
-    dialogos.abrir.and.returnValue(of(undefined));
-    dialogos.abrirLateral.and.returnValue(of(undefined));
-    dialogos.confirmar.and.returnValue(of(true));
+    dialogos.abrirDialogo.and.returnValue(of(undefined));
+    dialogos.abrirPanelLateral.and.returnValue(of(undefined));
+    dialogos.pedirConfirmacion.and.returnValue(of(true));
     notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
-      'exito',
-      'error',
-      'rechazo',
+      'mostrarExito',
+      'mostrarError',
+      'mostrarRechazo',
     ]);
     const catalogo = jasmine.createSpyObj<CatalogoRecorridoApiService>('CatalogoRecorridoApiService', [
       'catalogo',
     ]);
     catalogo.catalogo.and.returnValue(of(CATALOGO));
     const minerales = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
-      'listarVigentes',
+      'listarTodosLosVigentes',
     ]);
-    minerales.listarVigentes.and.returnValue(of([]));
+    minerales.listarTodosLosVigentes.and.returnValue(of([]));
     return montarPagina(
       LoteDetallePage,
       rol,
@@ -424,7 +424,7 @@ describe('LoteDetallePage', () => {
     it('abre el diálogo de la etapa con la carga que ofreció el servidor, en un toque', () => {
       const { raiz } = montar('SUPERVISOR');
       pulsarSiguiente(raiz);
-      const [componente, datos] = dialogos.abrir.calls.mostRecent().args as [
+      const [componente, datos] = dialogos.abrirDialogo.calls.mostRecent().args as [
         unknown,
         { siguiente: unknown; titulo: string },
       ];
@@ -444,7 +444,7 @@ describe('LoteDetallePage', () => {
         of({ ...crearLote(), paso: { id: 1, etapa: 'ZARANDEO', carga: 'Parte A' } }),
       );
       pulsarSiguiente(raiz);
-      const datos = dialogos.abrir.calls.mostRecent().args[1] as {
+      const datos = dialogos.abrirDialogo.calls.mostRecent().args[1] as {
         guardar: (v: unknown) => unknown;
       };
       datos.guardar({
@@ -478,7 +478,7 @@ describe('LoteDetallePage', () => {
         of({ ...crearLote(), paso: { id: 1, etapa: 'SECADO', carga: 'x' } }),
       );
       pulsarSiguiente(raiz);
-      const datos = dialogos.abrir.calls.mostRecent().args[1] as {
+      const datos = dialogos.abrirDialogo.calls.mostRecent().args[1] as {
         guardar: (v: unknown) => unknown;
         titulo: string;
       };
@@ -505,7 +505,7 @@ describe('LoteDetallePage', () => {
       );
       api.secadoPropio.and.returnValue(of(crearLote()));
       pulsarSiguiente(raiz);
-      const datos = dialogos.abrir.calls.mostRecent().args[1] as { guardar: (v: unknown) => unknown };
+      const datos = dialogos.abrirDialogo.calls.mostRecent().args[1] as { guardar: (v: unknown) => unknown };
       datos.guardar({
         ruta: null,
         fecha_hora: null,
@@ -529,10 +529,10 @@ describe('LoteDetallePage', () => {
         mensaje: 'Molienda registrada en Lote prueba',
         paso: { id: 5, etapa: 'MOLIENDA' as const, carga: 'Lote prueba', toneladas_por_hora: '3.30' },
       };
-      dialogos.abrir.and.returnValue(of(respuesta));
+      dialogos.abrirDialogo.and.returnValue(of(respuesta));
       pulsarSiguiente(raiz);
       estabilizar(fixture);
-      expect(notificacion.exito).toHaveBeenCalledOnceWith('Molienda registrada en Lote prueba');
+      expect(notificacion.mostrarExito).toHaveBeenCalledOnceWith('Molienda registrada en Lote prueba');
       expect(hay(raiz, 'siguiente')).toBeFalse();
       expect(textos(raiz, 'rendimiento')[0]).toBe('Rendimiento de la molienda: 3.30 t/h (estimado)');
     });
@@ -545,14 +545,14 @@ describe('LoteDetallePage', () => {
         throwError(() => new ErrorApi(400, 'ERROR', 'No se puede retirar el único ingreso')),
       );
       raiz.querySelector<HTMLButtonElement>('[data-prueba="retirar"]')?.click();
-      expect(dialogos.confirmar).toHaveBeenCalled();
+      expect(dialogos.pedirConfirmacion).toHaveBeenCalled();
       expect(api.retirar).toHaveBeenCalledOnceWith(12, 331);
-      expect(notificacion.rechazo).toHaveBeenCalled();
+      expect(notificacion.mostrarRechazo).toHaveBeenCalled();
     });
 
     it('si el usuario no confirma, no se llama al servidor', () => {
       const { raiz } = montar('ADMINISTRATIVO');
-      dialogos.confirmar.and.returnValue(of(false));
+      dialogos.pedirConfirmacion.and.returnValue(of(false));
       raiz.querySelector<HTMLButtonElement>('[data-prueba="retirar"]')?.click();
       expect(api.retirar).not.toHaveBeenCalled();
     });
@@ -578,7 +578,10 @@ describe('LoteDetallePage', () => {
       api.disponibles.and.returnValue(of({ ingresos: [], otros_minerales: [] }));
       raiz.querySelector<HTMLButtonElement>('[data-prueba="asignar"]')?.click();
       expect(api.disponibles).toHaveBeenCalledOnceWith(12);
-      const datos = dialogos.abrirLateral.calls.mostRecent().args[1] as { titulo: string; aviso: string };
+      const datos = dialogos.abrirPanelLateral.calls.mostRecent().args[1] as {
+        titulo: string;
+        aviso: string;
+      };
       expect(datos.titulo).toBe('Agregar ingresos a Lote prueba');
       // En recorrido y sin secado: los tardíos se secan con el lote.
       expect(datos.aviso).toContain('se secarán junto con el resto del lote');
@@ -589,7 +592,7 @@ describe('LoteDetallePage', () => {
       api.iniciarRecorrido.and.returnValue(of({ ...crearLote(), mensaje: 'Recorrido iniciado' }));
       raiz.querySelector<HTMLButtonElement>('[data-prueba="iniciar"]')?.click();
       expect(api.iniciarRecorrido).toHaveBeenCalledOnceWith(12);
-      expect(notificacion.exito).toHaveBeenCalledWith('Recorrido iniciado');
+      expect(notificacion.mostrarExito).toHaveBeenCalledWith('Recorrido iniciado');
     });
   });
 });
@@ -603,12 +606,12 @@ describe('CerrarLotePage (HU-M06-05)', () => {
     api = jasmine.createSpyObj<LotesApiService>('LotesApiService', ['obtener', 'resumen', 'cerrar']);
     api.obtener.and.returnValue(of(lote));
     api.resumen.and.returnValue(of(resumen));
-    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['confirmar']);
-    dialogos.confirmar.and.returnValue(of(true));
+    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['pedirConfirmacion']);
+    dialogos.pedirConfirmacion.and.returnValue(of(true));
     notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
-      'exito',
-      'error',
-      'rechazo',
+      'mostrarExito',
+      'mostrarError',
+      'mostrarRechazo',
     ]);
     const catalogo = jasmine.createSpyObj<CatalogoRecorridoApiService>('CatalogoRecorridoApiService', [
       'catalogo',
@@ -660,9 +663,9 @@ describe('CerrarLotePage (HU-M06-05)', () => {
     raiz.querySelector<HTMLButtonElement>('[data-prueba="confirmar-cierre"]')?.click();
     fixture.detectChanges();
 
-    expect(dialogos.confirmar).toHaveBeenCalled();
+    expect(dialogos.pedirConfirmacion).toHaveBeenCalled();
     expect(api.cerrar).toHaveBeenCalledOnceWith(12, { destino: 'VENTA', observacion: 'Cliente X' });
-    expect(notificacion.exito).toHaveBeenCalledWith('Lote cerrado con destino venta');
+    expect(notificacion.mostrarExito).toHaveBeenCalledWith('Lote cerrado con destino venta');
     expect(navegar).toHaveBeenCalledWith(['/lotes', 12]);
   });
 
@@ -678,7 +681,7 @@ describe('CerrarLotePage (HU-M06-05)', () => {
 
   it('no confirmar no cierra nada', () => {
     const { raiz } = montar();
-    dialogos.confirmar.and.returnValue(of(false));
+    dialogos.pedirConfirmacion.and.returnValue(of(false));
     raiz.querySelector<HTMLButtonElement>('[data-prueba="confirmar-cierre"]')?.click();
     expect(api.cerrar).not.toHaveBeenCalled();
   });

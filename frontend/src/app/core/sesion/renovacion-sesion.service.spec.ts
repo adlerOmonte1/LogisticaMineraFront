@@ -8,68 +8,76 @@ import { RenovacionSesionService } from './renovacion-sesion.service';
 import { SesionApiService } from './sesion-api.service';
 import { SesionService } from './sesion.service';
 
-describe('RenovacionSesionService', () => {
-  const ahora = 2_000_000_000_000;
-  let api: jasmine.SpyObj<SesionApiService>;
+describe('RenovacionSesionService (D-F20)', () => {
+  /** La hora fija de las pruebas, en milisegundos. */
+  const AHORA = 2_000_000_000_000;
+  const UN_MINUTO_MS = 60_000;
+  let sesionApi: jasmine.SpyObj<SesionApiService>;
   let sesion: SesionService;
 
-  function configurar(vencimientoAccess: number, ultimaActividad = ahora): RenovacionSesionService {
-    api = jasmine.createSpyObj<SesionApiService>('SesionApiService', ['renovar']);
+  /** Sesión abierta con un `access` que vence en `vencimientoDelAccess`, y el usuario activo. */
+  function abrirSesionQueVence(
+    vencimientoDelAccess: number,
+    ultimaActividad = AHORA,
+  ): RenovacionSesionService {
+    sesionApi = jasmine.createSpyObj<SesionApiService>('SesionApiService', ['obtenerAccessRenovado']);
     TestBed.configureTestingModule({
       providers: [
-        { provide: SesionApiService, useValue: api },
-        { provide: RELOJ, useValue: () => ahora },
+        { provide: SesionApiService, useValue: sesionApi },
+        { provide: RELOJ, useValue: () => AHORA },
         { provide: ActividadUsuarioService, useValue: { ultimaActividad } },
       ],
     });
     sesion = TestBed.inject(SesionService);
-    sesion.iniciar({ ...crearRespuestaLogin(), access: crearToken(vencimientoAccess) });
+    sesion.guardarSesionIniciada({ ...crearRespuestaLogin(), access: crearToken(vencimientoDelAccess) });
     return TestBed.inject(RenovacionSesionService);
   }
 
   afterEach(() => localStorage.clear());
 
-  it('no renueva si el access no está por vencer', () => {
-    const servicio = configurar(ahora + 25 * 60_000);
-    servicio.renovarSiCorresponde().subscribe();
-    expect(api.renovar).not.toHaveBeenCalled();
+  it('no renueva si al access le quedan 25 minutos', () => {
+    const renovacion = abrirSesionQueVence(AHORA + 25 * UN_MINUTO_MS);
+
+    renovacion.renovarSiCorresponde().subscribe();
+
+    expect(sesionApi.obtenerAccessRenovado).not.toHaveBeenCalled();
   });
 
-  it('renueva y guarda el access nuevo', () => {
-    const servicio = configurar(ahora + 60_000);
-    api.renovar.and.returnValue(of('access-nuevo'));
+  it('renueva si le queda un minuto, y guarda el access nuevo', () => {
+    const renovacion = abrirSesionQueVence(AHORA + UN_MINUTO_MS);
+    sesionApi.obtenerAccessRenovado.and.returnValue(of('access-nuevo'));
 
-    servicio.renovarSiCorresponde().subscribe();
+    renovacion.renovarSiCorresponde().subscribe();
 
-    expect(api.renovar).toHaveBeenCalledOnceWith('refresh-de-prueba');
+    expect(sesionApi.obtenerAccessRenovado).toHaveBeenCalledOnceWith('refresh-de-prueba');
     expect(sesion.access).toBe('access-nuevo');
   });
 
-  it('varias peticiones simultáneas comparten una sola renovación', () => {
-    const servicio = configurar(ahora + 60_000);
-    const respuesta = new Subject<string>();
-    api.renovar.and.returnValue(respuesta);
+  it('cinco peticiones a la vez comparten una sola renovación', () => {
+    const renovacion = abrirSesionQueVence(AHORA + UN_MINUTO_MS);
+    const respuestaDelServidor = new Subject<string>();
+    sesionApi.obtenerAccessRenovado.and.returnValue(respuestaDelServidor);
+    let peticionesQueSiguieron = 0;
 
-    let terminadas = 0;
-    for (let i = 0; i < 5; i++) {
-      servicio.renovarSiCorresponde().subscribe(() => terminadas++);
+    for (let peticion = 1; peticion <= 5; peticion++) {
+      renovacion.renovarSiCorresponde().subscribe(() => peticionesQueSiguieron++);
     }
-    respuesta.next('access-nuevo');
-    respuesta.complete();
+    respuestaDelServidor.next('access-nuevo');
+    respuestaDelServidor.complete();
 
-    expect(api.renovar).toHaveBeenCalledTimes(1);
-    expect(terminadas).toBe(5);
+    expect(sesionApi.obtenerAccessRenovado).toHaveBeenCalledTimes(1);
+    expect(peticionesQueSiguieron).toBe(5);
   });
 
-  it('si la renovación falla, la petición sigue con el token actual', () => {
-    const servicio = configurar(ahora + 60_000);
-    const actual = sesion.access;
-    api.renovar.and.returnValue(throwError(() => new Error('401')));
+  it('si la renovación falla, la petición sigue con el access que había', () => {
+    const renovacion = abrirSesionQueVence(AHORA + UN_MINUTO_MS);
+    const accessAnterior = sesion.access;
+    sesionApi.obtenerAccessRenovado.and.returnValue(throwError(() => new Error('401')));
+    let terminoSinError = false;
 
-    let completo = false;
-    servicio.renovarSiCorresponde().subscribe({ complete: () => (completo = true) });
+    renovacion.renovarSiCorresponde().subscribe({ complete: () => (terminoSinError = true) });
 
-    expect(completo).toBeTrue();
-    expect(sesion.access).toBe(actual);
+    expect(terminoSinError).toBeTrue();
+    expect(sesion.access).toBe(accessAnterior);
   });
 });

@@ -6,7 +6,7 @@ describe('crearParametros', () => {
       rol: 'SUPERVISOR',
       placa: '',
       titularidad: null,
-      x: undefined,
+      fecha: undefined,
       incluir_inactivos: true,
       page: 2,
     });

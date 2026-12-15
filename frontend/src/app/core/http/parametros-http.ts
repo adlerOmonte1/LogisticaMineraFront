@@ -5,6 +5,7 @@ export type ValorParametro = string | number | boolean | null | undefined;
 /**
  * Convierte un objeto de filtros en `HttpParams`, omitiendo lo vacío. Los booleanos viajan
  * como `1`/`0`, que es lo que entienden los filtros del backend (`incluir_inactivos=1`).
+ * Ejemplo: { rol: 'SUPERVISOR', placa: '', incluir_inactivos: true } → ?rol=SUPERVISOR&incluir_inactivos=1
  */
 export function crearParametros(filtros: object = {}): HttpParams {
   let parametros = new HttpParams();
@@ -12,14 +13,18 @@ export function crearParametros(filtros: object = {}): HttpParams {
     if (valor === null || valor === undefined || valor === '') {
       continue;
     }
-    parametros = parametros.set(clave, aTexto(valor));
+    parametros = parametros.set(clave, escribirComoTexto(valor));
   }
   return parametros;
 }
 
-function aTexto(valor: string | number | boolean): string {
-  if (typeof valor === 'boolean') {
-    return valor ? '1' : '0';
+/** true → '1', false → '0', 2 → '2', 'EXTERNO' → 'EXTERNO'. */
+function escribirComoTexto(valor: string | number | boolean): string {
+  if (valor === true) {
+    return '1';
+  }
+  if (valor === false) {
+    return '0';
   }
   return String(valor);
 }

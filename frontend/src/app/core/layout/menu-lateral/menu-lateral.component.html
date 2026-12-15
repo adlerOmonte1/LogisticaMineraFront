@@ -1,7 +1,7 @@
-<nav class="menu" aria-label="Menú principal">
+<nav class="menu" [class.menu--fijo]="fijoAlLado()" aria-label="Menú principal">
   <div class="menu__marca">
     <span class="menu__logo" aria-hidden="true">C</span>
-    <div>
+    <div class="menu__textos-de-la-marca">
       <div class="menu__nombre">CONSMIN</div>
       <div class="menu__planta">Planta Pillcomarca</div>
     </div>
@@ -13,28 +13,30 @@
       color="primary"
       class="menu__accion"
       [routerLink]="accion.ruta"
+      [attr.title]="accion.etiqueta"
       (click)="navego.emit()"
     >
       <mat-icon>{{ accion.icono }}</mat-icon>
-      {{ accion.etiqueta }}
+      <span class="menu__texto">{{ accion.etiqueta }}</span>
     </a>
   }
 
   @for (grupo of grupos(); track grupo.seccion) {
     <div class="menu__seccion">{{ grupo.seccion }}</div>
     <ul class="menu__lista">
-      @for (item of grupo.items; track item.ruta) {
+      @for (entrada of grupo.entradas; track entrada.ruta) {
         <li>
           <a
             class="menu__enlace"
-            [routerLink]="item.ruta"
+            [routerLink]="entrada.ruta"
             routerLinkActive="menu__enlace--activo"
-            [routerLinkActiveOptions]="{ exact: item.exacta ?? false }"
+            [routerLinkActiveOptions]="elegirComoSeMarcaActiva(entrada)"
             ariaCurrentWhenActive="page"
+            [attr.title]="entrada.etiqueta"
             (click)="navego.emit()"
           >
-            <mat-icon aria-hidden="true">{{ item.icono }}</mat-icon>
-            <span>{{ item.etiqueta }}</span>
+            <mat-icon aria-hidden="true">{{ entrada.icono }}</mat-icon>
+            <span class="menu__texto">{{ entrada.etiqueta }}</span>
           </a>
         </li>
       }

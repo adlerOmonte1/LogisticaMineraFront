@@ -35,8 +35,14 @@ describe('UsuariosPage', () => {
       'restablecerClave',
     ]);
     api.listar.and.returnValue(of(paginaDe([usuario])));
-    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['abrir', 'confirmar']);
-    notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', ['exito', 'rechazo']);
+    dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', [
+      'abrirDialogo',
+      'pedirConfirmacion',
+    ]);
+    notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
+      'mostrarExito',
+      'mostrarRechazo',
+    ]);
     TestBed.configureTestingModule({
       imports: [UsuariosPage],
       providers: [
@@ -68,47 +74,47 @@ describe('UsuariosPage', () => {
   });
 
   it('desactiva tras confirmar y muestra el mensaje del servidor (HU-M01-02 CA03)', () => {
-    dialogos.confirmar.and.returnValue(of(true));
+    dialogos.pedirConfirmacion.and.returnValue(of(true));
     api.desactivar.and.returnValue(
       of({ ...usuario, is_active: false, date_joined: '', mensaje: 'Usuario desactivado' }),
     );
     montar().componentInstance.desactivar(usuario);
     expect(api.desactivar).toHaveBeenCalledWith(9);
-    expect(notificacion.exito).toHaveBeenCalledWith('Usuario desactivado');
+    expect(notificacion.mostrarExito).toHaveBeenCalledWith('Usuario desactivado');
   });
 
   it('si no se confirma, no hace nada', () => {
-    dialogos.confirmar.and.returnValue(of(false));
+    dialogos.pedirConfirmacion.and.returnValue(of(false));
     montar().componentInstance.reactivar(usuario);
     expect(api.reactivar).not.toHaveBeenCalled();
   });
 
   it('un rechazo (desactivar la propia cuenta) se muestra literal (CA09)', () => {
     const error = new ErrorApi(400, 'DESACTIVAR_PROPIA', 'No puede desactivar su propia cuenta');
-    dialogos.confirmar.and.returnValue(of(true));
+    dialogos.pedirConfirmacion.and.returnValue(of(true));
     api.desactivar.and.returnValue(throwError(() => error));
     montar().componentInstance.desactivar(usuario);
-    expect(notificacion.rechazo).toHaveBeenCalledWith(error);
+    expect(notificacion.mostrarRechazo).toHaveBeenCalledWith(error);
   });
 
   it('restablece la clave y la muestra una vez (CA08)', () => {
-    dialogos.confirmar.and.returnValue(of(true));
-    dialogos.abrir.and.returnValue(of(undefined));
+    dialogos.pedirConfirmacion.and.returnValue(of(true));
+    dialogos.abrirDialogo.and.returnValue(of(undefined));
     api.restablecerClave.and.returnValue(of({ username: 'jcondor', clave_temporal: 'Tmp-1234' }));
     montar().componentInstance.restablecerClave(usuario);
-    expect(dialogos.abrir).toHaveBeenCalledWith(DialogoClaveTemporalComponent, {
+    expect(dialogos.abrirDialogo).toHaveBeenCalledWith(DialogoClaveTemporalComponent, {
       username: 'jcondor',
       clave_temporal: 'Tmp-1234',
     });
   });
 
   it('crear y editar abren el formulario y recargan al guardar', () => {
-    dialogos.abrir.and.returnValue(of({ ...usuario, date_joined: '' }));
+    dialogos.abrirDialogo.and.returnValue(of({ ...usuario, date_joined: '' }));
     api.obtener.and.returnValue(of({ ...usuario, date_joined: '' }));
     const fixture = montar();
     fixture.componentInstance.crear();
     fixture.componentInstance.editar(usuario);
-    expect(dialogos.abrir).toHaveBeenCalledTimes(2);
+    expect(dialogos.abrirDialogo).toHaveBeenCalledTimes(2);
     expect(api.listar).toHaveBeenCalledTimes(3);
   });
 });

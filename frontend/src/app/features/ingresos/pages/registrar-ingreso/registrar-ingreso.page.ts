@@ -107,10 +107,10 @@ export class RegistrarIngresoPage implements OnInit {
   /** Alta del vehículo en un diálogo: el registro sigue con todo lo capturado (RNF-M03-13). */
   protected registrarVehiculo(placa: string): void {
     this.transportistasApi
-      .listarVigentes()
+      .listarTodosLosVigentes()
       .pipe(
         switchMap((transportistas) =>
-          this.dialogos.abrir<DialogoVehiculoComponent, DatosDialogoVehiculo, Vehiculo>(
+          this.dialogos.abrirDialogo<DialogoVehiculoComponent, DatosDialogoVehiculo, Vehiculo>(
             DialogoVehiculoComponent,
             {
               titulo: 'Registrar vehículo',
@@ -118,7 +118,7 @@ export class RegistrarIngresoPage implements OnInit {
               transportistas,
               placaSugerida: placa,
               textoEnviar: 'Registrar y continuar',
-              guardar: (alta) => this.vehiculosApi.crear(alta),
+              guardar: (alta) => this.vehiculosApi.registrarNuevo(alta),
             },
           ),
         ),
@@ -128,27 +128,30 @@ export class RegistrarIngresoPage implements OnInit {
         next: (vehiculo) => {
           this.store.vehiculoCreado(vehiculo);
           this.formulario.controls.placa.setValue(vehiculo.placa);
-          this.notificacion.exito('Vehículo registrado');
+          this.notificacion.mostrarExito('Vehículo registrado');
         },
-        error: (error: unknown) => this.notificacion.rechazo(error),
+        error: (error: unknown) => this.notificacion.mostrarRechazo(error),
       });
   }
 
   /** Solo Administrativo y Administrador (HU-M03-01 CA14); el servidor decide quién puede. */
   protected agregarTipoMineral(): void {
     this.dialogos
-      .abrir<DialogoTipoMineralComponent, DatosDialogoTipoMineral, TipoMineral>(DialogoTipoMineralComponent, {
-        titulo: 'Agregar tipo de mineral',
-        tipoMineral: null,
-        desdeRegistro: true,
-        textoEnviar: 'Agregar y elegir',
-        guardar: (valor) => this.tiposMineralApi.crear({ ...valor, desde_registro: true }),
-      })
+      .abrirDialogo<DialogoTipoMineralComponent, DatosDialogoTipoMineral, TipoMineral>(
+        DialogoTipoMineralComponent,
+        {
+          titulo: 'Agregar tipo de mineral',
+          tipoMineral: null,
+          desdeRegistro: true,
+          textoEnviar: 'Agregar y elegir',
+          guardar: (valor) => this.tiposMineralApi.registrarNuevo({ ...valor, desde_registro: true }),
+        },
+      )
       .pipe(filter((tipo): tipo is TipoMineral => tipo !== undefined))
       .subscribe((tipo) => {
         this.store.tipoMineralCreado();
         this.formulario.controls.tipo_mineral.setValue(tipo.id);
-        this.notificacion.exito('Tipo de mineral registrado');
+        this.notificacion.mostrarExito('Tipo de mineral registrado');
       });
   }
 

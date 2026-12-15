@@ -64,7 +64,7 @@ export class VehiculosPage extends PaginaCatalogoBase<Vehiculo, FiltroPantallaVe
   protected readonly puedeModificarTara = computed(() => this.autorizacion.puede('MODIFICAR_TARA'));
 
   readonly listado = crearListadoPaginado<Vehiculo, FiltroPantallaVehiculos>(
-    (filtro, pagina) => this.api.listar(filtro, pagina),
+    (filtro, pagina) => this.api.listarPorPagina(filtro, pagina),
     { titularidad: null, placa: null, incluir_inactivos: false },
   );
 
@@ -80,7 +80,12 @@ export class VehiculosPage extends PaginaCatalogoBase<Vehiculo, FiltroPantallaVe
     this.conTransportistas((transportistas) =>
       this.abrirDialogo<DialogoVehiculoComponent, DatosDialogoVehiculo>(
         DialogoVehiculoComponent,
-        { titulo: 'Nuevo vehículo', vehiculo: null, transportistas, guardar: (alta) => this.api.crear(alta) },
+        {
+          titulo: 'Nuevo vehículo',
+          vehiculo: null,
+          transportistas,
+          guardar: (alta) => this.api.registrarNuevo(alta),
+        },
         this.textos.registrado,
       ),
     );
@@ -100,7 +105,7 @@ export class VehiculosPage extends PaginaCatalogoBase<Vehiculo, FiltroPantallaVe
           titulo: `Editar el vehículo ${vehiculo.placa}`,
           vehiculo,
           transportistas,
-          guardar: (valor) => this.api.editar(vehiculo.id, cambiosRespectoDe(original, valor)),
+          guardar: (valor) => this.api.actualizarPorId(vehiculo.id, cambiosRespectoDe(original, valor)),
         },
         this.textos.guardado,
       ),
@@ -113,7 +118,7 @@ export class VehiculosPage extends PaginaCatalogoBase<Vehiculo, FiltroPantallaVe
       {
         titulo: `Tara del vehículo ${vehiculo.placa}`,
         vehiculo,
-        guardar: (cambio) => this.api.modificarTara(vehiculo.id, cambio),
+        guardar: (cambio) => this.api.actualizarTara(vehiculo.id, cambio),
       },
       'Tara actualizada',
     );
@@ -125,9 +130,9 @@ export class VehiculosPage extends PaginaCatalogoBase<Vehiculo, FiltroPantallaVe
 
   /** El formulario necesita los transportistas vigentes para un vehículo externo. */
   private conTransportistas(abrir: (transportistas: Transportista[]) => void): void {
-    this.transportistas.listarVigentes().subscribe({
+    this.transportistas.listarTodosLosVigentes().subscribe({
       next: abrir,
-      error: (error: unknown) => this.notificacion.rechazo(error),
+      error: (error: unknown) => this.notificacion.mostrarRechazo(error),
     });
   }
 }

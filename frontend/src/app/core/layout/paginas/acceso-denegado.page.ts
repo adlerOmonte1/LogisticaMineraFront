@@ -13,13 +13,6 @@ import { EstadoVacioComponent } from '@shared/components/estado-vacio/estado-vac
   standalone: true,
   imports: [RouterLink, MatButtonModule, EstadoVacioComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <section class="tarjeta">
-      <app-estado-vacio icono="block" mensaje="Acción no autorizada">
-        <p class="texto-secundario">Su rol no tiene acceso a esta pantalla.</p>
-        <a mat-flat-button color="primary" routerLink="/inicio">Ir al inicio</a>
-      </app-estado-vacio>
-    </section>
-  `,
+  templateUrl: './acceso-denegado.page.html',
 })
 export class AccesoDenegadoPage {}

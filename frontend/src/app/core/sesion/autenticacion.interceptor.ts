@@ -13,18 +13,24 @@ import { SesionService } from './sesion.service';
  */
 export const autenticacionInterceptor: HttpInterceptorFn = (peticion, siguiente) => {
   const esDeLaApi = peticion.url.startsWith(inject(API_URL));
-  if (!esDeLaApi || peticion.context.get(PETICION_SIN_SESION)) {
+  if (!esDeLaApi) {
     return siguiente(peticion);
   }
+  if (peticion.context.get(PETICION_SIN_SESION)) {
+    return siguiente(peticion); // inicio y cierre de sesión: no llevan token
+  }
   const sesion = inject(SesionService);
+  // `switchMap` espera a que termine la renovación (si hizo falta) y recién entonces envía la
+  // petición, con el `access` que haya en ese momento.
   return inject(RenovacionSesionService)
     .renovarSiCorresponde()
     .pipe(
       switchMap(() => {
         const access = sesion.access;
-        return siguiente(
-          access ? peticion.clone({ setHeaders: { Authorization: `Bearer ${access}` } }) : peticion,
-        );
+        if (access === null) {
+          return siguiente(peticion);
+        }
+        return siguiente(peticion.clone({ setHeaders: { Authorization: `Bearer ${access}` } }));
       }),
     );
 };

@@ -1,9 +1,12 @@
+@use 'puntos-de-corte' as *;
+
+// Barra lateral de la maqueta (`.sidebar`, `.brand`, `.nav`).
 .menu {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 1px;
   min-height: 100%;
-  padding: 16px 12px;
+  padding: 18px var(--espacio-medio) 14px;
   box-sizing: border-box;
   background: var(--sidebar);
   color: var(--side-text);
@@ -12,71 +15,155 @@
 .menu__marca {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 4px 8px 16px;
+  gap: 11px;
+  margin-bottom: 6px;
+  padding: 0 6px 18px;
+  border-bottom: 1px solid var(--side-sep);
 }
 
 .menu__logo {
   display: grid;
+  flex: none;
   place-items: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
+  width: var(--altura-toque);
+  height: var(--altura-toque);
+  border-radius: var(--radio-tarjeta);
   background: var(--gold);
   color: var(--sidebar);
-  font-weight: 700;
+  font: 700 var(--letra-seccion) var(--font-d);
 }
 
 .menu__nombre {
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  color: #ffffff;
+  font: 700 var(--letra-seccion) / 1 var(--font-d);
+  letter-spacing: 0.02em;
+  color: var(--texto-sobre-color);
 }
 
 .menu__planta {
-  font-size: 0.75rem;
+  margin-top: 3px;
+  font-size: var(--letra-nota);
   color: var(--side-muted);
 }
 
 .menu__accion {
-  margin: 0 4px 12px;
   height: var(--altura-toque);
+  margin: var(--espacio-chico) 0 var(--espacio-minimo);
 }
 
 .menu__seccion {
-  padding: 12px 12px 4px;
-  font-size: 0.7rem;
+  padding: var(--espacio-normal) var(--espacio-medio) 6px;
+  font-size: var(--letra-nota);
   font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--side-muted);
 }
 
 .menu__lista {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .menu__enlace {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: var(--altura-toque);
-  padding: 0 12px;
-  border-radius: 10px;
+  gap: 11px;
+  min-height: 38px;
+  padding: 0 var(--espacio-medio);
+  border-radius: var(--radio-control);
   color: var(--side-text);
-  text-decoration: none;
+  font-size: var(--letra-base);
   font-weight: 500;
+  text-decoration: none;
 
-  &:hover,
-  &:focus-visible {
+  mat-icon {
+    color: var(--side-muted);
+  }
+
+  &:hover {
     background: var(--side-hover);
-    outline: none;
+    color: var(--texto-sobre-color);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: -2px;
   }
 }
 
+// La entrada de la pantalla abierta: fondo dorado suave, filete a la izquierda e ícono dorado.
 .menu__enlace--activo {
-  background: rgba(228, 168, 68, 0.16);
+  background: var(--accent-tint);
   color: var(--gold);
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    bottom: 7px;
+    left: 0;
+    width: 3px;
+    border-radius: 0 var(--radio-chico) var(--radio-chico) 0;
+    background: var(--gold);
+  }
+
+  mat-icon {
+    color: var(--gold);
+  }
+}
+
+// Riel de íconos: el menú fijo al lado, hasta 1100 px de ancho. Los textos se ocultan a la vista,
+// pero no al lector de pantalla, y el título del enlace los muestra al pasar el puntero.
+@include barra-compacta {
+  .menu--fijo {
+    align-items: center;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+
+  .menu--fijo .menu__marca {
+    padding: 0 0 14px;
+  }
+
+  .menu--fijo .menu__textos-de-la-marca,
+  .menu--fijo .menu__seccion {
+    display: none;
+  }
+
+  .menu--fijo .menu__lista {
+    width: 100%;
+  }
+
+  .menu--fijo .menu__enlace {
+    justify-content: center;
+    min-height: var(--altura-toque);
+    padding: 0;
+  }
+
+  .menu--fijo .menu__accion {
+    width: var(--altura-toque);
+    min-width: 0;
+    padding: 0;
+
+    mat-icon {
+      margin: 0;
+    }
+  }
+
+  .menu--fijo .menu__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+// En el teléfono el menú flota sobre la pantalla y se toca con el dedo.
+@include telefono {
+  .menu__enlace {
+    min-height: var(--altura-toque);
+  }
 }

@@ -89,10 +89,10 @@ Acciones condicionadas dentro de las pantallas:
 
 | Pieza | Comportamiento |
 |---|---|
-| Barra lateral | Escritorio: fija, oscura (`--sidebar`). Teléfono: oculta, se abre con el botón de menú. Entradas según §2 |
-| Barra inferior | Solo en teléfono: Inicio, Ingresos, **Registrar** (central), Trazabilidad, Consulta |
-| Cabecera | Título y migas de pan de la página · búsqueda · campana con contador · menú del usuario (nombre, rol, cambiar contraseña, cerrar sesión) |
-| Aviso de conexión | Franja visible cuando `navigator.onLine` es `false` o una petición falla por red; en el registro indica que el borrador está a salvo |
+| Barra lateral | Oscura (`--sidebar`), con las entradas según §2. Escritorio (más de 1100 px): fija y completa. Tableta (761 a 1100 px): fija, como riel de íconos; el nombre de cada entrada queda para el lector de pantalla y aparece al pasar el puntero. Teléfono (hasta 760 px): oculta, se abre completa con el botón de menú (D-F55) |
+| Barra inferior | Solo en teléfono: Inicio, Ingresos, **Registrar** (central, botón dorado), Trazabilidad, Consulta |
+| Cabecera | Título del sistema (solo en escritorio) · búsqueda · campana con contador · menú del usuario (nombre, rol, cambiar contraseña, cerrar sesión). En el teléfono es oscura con filete dorado, y la búsqueda se reduce a un acceso a la consulta |
+| Aviso de conexión | Franja visible cuando `navigator.onLine` es `false`. Una petición que falla por red, o que no responde en 30 s (D-F54), se avisa con su texto; en el registro se indica que el borrador está a salvo |
 | Avisos | Snackbar para los `mensaje` de éxito; los errores de campo van en el campo, no en el snackbar |
 
 ## 4. Pantallas por feature

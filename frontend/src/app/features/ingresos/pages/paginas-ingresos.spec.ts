@@ -42,9 +42,9 @@ describe('Páginas de ingresos', () => {
   beforeEach(() => {
     api = jasmine.createSpyObj<IngresosApiService>('IngresosApiService', [...metodosApi]);
     notificacion = jasmine.createSpyObj<NotificacionService>('NotificacionService', [
-      'exito',
-      'error',
-      'rechazo',
+      'mostrarExito',
+      'mostrarError',
+      'mostrarRechazo',
     ]);
     TestBed.configureTestingModule({
       providers: [
@@ -60,7 +60,7 @@ describe('Páginas de ingresos', () => {
   function iniciarSesionYRouter(): void {
     router = TestBed.inject(Router);
     spyOn(router, 'navigate').and.resolveTo(true);
-    TestBed.inject(SesionService).iniciar(crearRespuestaLogin('ADMINISTRADOR', { id: 1 }));
+    TestBed.inject(SesionService).guardarSesionIniciada(crearRespuestaLogin('ADMINISTRADOR', { id: 1 }));
   }
 
   afterEach(() => localStorage.clear());
@@ -74,18 +74,24 @@ describe('Páginas de ingresos', () => {
 
     beforeEach(() => {
       tipos = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
-        'listarVigentes',
-        'crear',
+        'listarTodosLosVigentes',
+        'registrarNuevo',
       ]);
-      tipos.listarVigentes.and.returnValue(
+      tipos.listarTodosLosVigentes.and.returnValue(
         of([{ id: 1, codigo: 'MOA', nombre: 'Óxido', unidad_medida: 'TONELADA', activo: true }]),
       );
-      vehiculos = jasmine.createSpyObj<VehiculosApiService>('VehiculosApiService', ['listar', 'crear']);
-      transportistas = jasmine.createSpyObj<TransportistasApiService>('TransportistasApiService', [
-        'listarVigentes',
+      vehiculos = jasmine.createSpyObj<VehiculosApiService>('VehiculosApiService', [
+        'listarPorPagina',
+        'registrarNuevo',
       ]);
-      transportistas.listarVigentes.and.returnValue(of([]));
-      dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', ['abrir', 'confirmar']);
+      transportistas = jasmine.createSpyObj<TransportistasApiService>('TransportistasApiService', [
+        'listarTodosLosVigentes',
+      ]);
+      transportistas.listarTodosLosVigentes.and.returnValue(of([]));
+      dialogos = jasmine.createSpyObj<DialogosService>('DialogosService', [
+        'abrirDialogo',
+        'pedirConfirmacion',
+      ]);
       local = jasmine.createSpyObj<BorradorLocalService>('BorradorLocalService', [
         'leer',
         'guardar',
@@ -194,25 +200,28 @@ describe('Páginas de ingresos', () => {
 
     it('el alta del vehículo se abre en un diálogo y el registro continúa con la placa nueva', () => {
       const nuevo = crearVehiculo({ placa: 'ZZ3-901', tara_tn: null, pendiente_destare: true });
-      dialogos.abrir.and.returnValue(of(nuevo));
+      dialogos.abrirDialogo.and.returnValue(of(nuevo));
       const { pagina } = montar();
 
       pagina.registrarVehiculo('zz3-901');
 
-      expect(transportistas.listarVigentes).toHaveBeenCalled();
-      const datos = dialogos.abrir.calls.mostRecent().args[1] as { placaSugerida: string; vehiculo: unknown };
+      expect(transportistas.listarTodosLosVigentes).toHaveBeenCalled();
+      const datos = dialogos.abrirDialogo.calls.mostRecent().args[1] as {
+        placaSugerida: string;
+        vehiculo: unknown;
+      };
       expect(datos.placaSugerida).toBe('zz3-901');
       expect(datos.vehiculo).toBeNull();
       expect(pagina.store.consultaVehiculo()?.vehiculo).toBe(nuevo);
       expect(pagina.formulario.controls.placa.value).toBe('ZZ3-901');
-      expect(notificacion.exito).toHaveBeenCalledWith('Vehículo registrado');
+      expect(notificacion.mostrarExito).toHaveBeenCalledWith('Vehículo registrado');
     });
 
     it('si el diálogo se cancela, no cambia nada', () => {
-      dialogos.abrir.and.returnValue(of(undefined));
+      dialogos.abrirDialogo.and.returnValue(of(undefined));
       const { pagina } = montar();
       pagina.registrarVehiculo('ZZ3-901');
-      expect(notificacion.exito).not.toHaveBeenCalled();
+      expect(notificacion.mostrarExito).not.toHaveBeenCalled();
     });
 
     it('el tipo de mineral nuevo queda elegido en el ingreso (CA14)', () => {
@@ -223,20 +232,24 @@ describe('Páginas de ingresos', () => {
         unidad_medida: 'TONELADA' as const,
         activo: true,
       };
-      dialogos.abrir.and.returnValue(of(nuevo));
+      dialogos.abrirDialogo.and.returnValue(of(nuevo));
       const { pagina } = montar();
 
       pagina.agregarTipoMineral();
 
       expect(pagina.formulario.controls.tipo_mineral.value).toBe(9);
-      expect(tipos.listarVigentes).toHaveBeenCalledTimes(2);
-      const datos = dialogos.abrir.calls.mostRecent().args[1] as {
+      expect(tipos.listarTodosLosVigentes).toHaveBeenCalledTimes(2);
+      const datos = dialogos.abrirDialogo.calls.mostRecent().args[1] as {
         desdeRegistro: boolean;
         guardar(v: { codigo: string; nombre: string }): unknown;
       };
-      tipos.crear.and.returnValue(of(nuevo));
+      tipos.registrarNuevo.and.returnValue(of(nuevo));
       datos.guardar({ codigo: '', nombre: 'Nuevo' });
-      expect(tipos.crear).toHaveBeenCalledWith({ codigo: '', nombre: 'Nuevo', desde_registro: true });
+      expect(tipos.registrarNuevo).toHaveBeenCalledWith({
+        codigo: '',
+        nombre: 'Nuevo',
+        desde_registro: true,
+      });
       expect(datos.desdeRegistro).toBeTrue();
     });
 
@@ -390,7 +403,7 @@ describe('Páginas de ingresos', () => {
       instancia['anular']({ motivo: 'Ticket duplicado', justificaciones: {} });
 
       expect(api.anular).toHaveBeenCalledWith(331, 'Ticket duplicado');
-      expect(notificacion.exito).toHaveBeenCalledWith('Ingreso ING-2026-00331 anulado');
+      expect(notificacion.mostrarExito).toHaveBeenCalledWith('Ingreso ING-2026-00331 anulado');
       expect(router.navigate).toHaveBeenCalledWith(['/consulta/ingresos', '331']);
     });
 
@@ -417,7 +430,9 @@ describe('Páginas de ingresos', () => {
         correccion: 55,
         justificaciones: {},
       });
-      expect(notificacion.exito).toHaveBeenCalledWith('Corrección revertida en el ingreso ING-2026-00331');
+      expect(notificacion.mostrarExito).toHaveBeenCalledWith(
+        'Corrección revertida en el ingreso ING-2026-00331',
+      );
     });
 
     it('revertir: sin corrección vigente no envía nada', () => {
@@ -429,9 +444,9 @@ describe('Páginas de ingresos', () => {
 
     it('corregir: envía solo los cambios con su motivo y carga los tipos de mineral', () => {
       const tipos = jasmine.createSpyObj<TiposMineralApiService>('TiposMineralApiService', [
-        'listarVigentes',
+        'listarTodosLosVigentes',
       ]);
-      tipos.listarVigentes.and.returnValue(of([]));
+      tipos.listarTodosLosVigentes.and.returnValue(of([]));
       TestBed.overrideProvider(TiposMineralApiService, { useValue: tipos });
       api.corregir.and.returnValue(of({ ...crearIngreso(), mensaje: 'Ingreso ING-2026-00331 actualizado' }));
       const { instancia } = montar(CorregirIngresoPage);
@@ -442,13 +457,13 @@ describe('Páginas de ingresos', () => {
         justificaciones: {},
       });
 
-      expect(tipos.listarVigentes).toHaveBeenCalled();
+      expect(tipos.listarTodosLosVigentes).toHaveBeenCalled();
       expect(api.corregir).toHaveBeenCalledWith(331, {
         peso_bruto_tn: '26.50',
         motivo: 'Mal transcrito',
         justificaciones: {},
       });
-      expect(notificacion.exito).toHaveBeenCalledWith('Ingreso ING-2026-00331 actualizado');
+      expect(notificacion.mostrarExito).toHaveBeenCalledWith('Ingreso ING-2026-00331 actualizado');
     });
 
     it('si el ingreso no existe, muestra el error y no el formulario', () => {

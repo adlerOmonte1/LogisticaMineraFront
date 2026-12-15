@@ -23,41 +23,45 @@ describe('Guards de sesión', () => {
 
   afterEach(() => localStorage.clear());
 
-  function ejecutar(guard: CanActivateFn): boolean | string {
+  /** Ejecuta el guard y devuelve `true` si deja pasar, o la ruta a la que redirige. */
+  function preguntarAlGuard(guard: CanActivateFn): boolean | string {
     const resultado = TestBed.runInInjectionContext(() =>
       guard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot),
     ) as boolean | UrlTree;
-    return resultado instanceof UrlTree ? TestBed.inject(Router).serializeUrl(resultado) : resultado;
+    if (resultado instanceof UrlTree) {
+      return TestBed.inject(Router).serializeUrl(resultado); // la redirección, como texto: '/login'
+    }
+    return resultado;
   }
 
   function entrarComo(rol: Rol, debeCambiarClave = false): void {
-    sesion.iniciar(crearRespuestaLogin(rol, { debe_cambiar_clave: debeCambiarClave }));
+    sesion.guardarSesionIniciada(crearRespuestaLogin(rol, { debe_cambiar_clave: debeCambiarClave }));
   }
 
   it('sin sesión, lleva al inicio de sesión', () => {
-    expect(ejecutar(sesionGuard)).toBe('/login');
+    expect(preguntarAlGuard(sesionGuard)).toBe('/login');
     entrarComo('SUPERVISOR');
-    expect(ejecutar(sesionGuard)).toBeTrue();
+    expect(preguntarAlGuard(sesionGuard)).toBeTrue();
   });
 
   it('con sesión, el inicio de sesión lleva a la pantalla de entrada', () => {
-    expect(ejecutar(invitadoGuard)).toBeTrue();
+    expect(preguntarAlGuard(invitadoGuard)).toBeTrue();
     entrarComo('SUPERVISOR');
-    expect(ejecutar(invitadoGuard)).toBe('/inicio');
+    expect(preguntarAlGuard(invitadoGuard)).toBe('/inicio');
   });
 
   it('con la contraseña temporal pendiente, solo se puede cambiarla', () => {
     entrarComo('SUPERVISOR', true);
-    expect(ejecutar(invitadoGuard)).toBe('/cuenta/clave');
-    expect(ejecutar(claveTemporalGuard)).toBe('/cuenta/clave');
+    expect(preguntarAlGuard(invitadoGuard)).toBe('/cuenta/clave');
+    expect(preguntarAlGuard(claveTemporalGuard)).toBe('/cuenta/clave');
     entrarComo('SUPERVISOR');
-    expect(ejecutar(claveTemporalGuard)).toBeTrue();
+    expect(preguntarAlGuard(claveTemporalGuard)).toBeTrue();
   });
 
   it('una ruta fuera del rol lleva a «Acción no autorizada» (HU-M01-03 CA02)', () => {
     entrarComo('SUPERVISOR');
-    expect(ejecutar(permisoGuard('GESTIONAR_CATALOGO'))).toBe('/acceso-denegado');
+    expect(preguntarAlGuard(permisoGuard('GESTIONAR_CATALOGO'))).toBe('/acceso-denegado');
     entrarComo('ADMINISTRATIVO');
-    expect(ejecutar(permisoGuard('GESTIONAR_CATALOGO'))).toBeTrue();
+    expect(preguntarAlGuard(permisoGuard('GESTIONAR_CATALOGO'))).toBeTrue();
   });
 });

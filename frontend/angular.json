@@ -146,7 +146,7 @@
               "src/**/*.ts",
               "src/**/*.html"
             ],
-            "maxWarnings": 929
+            "maxWarnings": 869
           }
         }
       }

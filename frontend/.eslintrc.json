@@ -331,8 +331,7 @@
       "files": [
         "src/app/features/consulta/pages/calendario/**/*.ts",
         "src/app/features/consulta/data-access/consulta-api.service.ts",
-        "src/app/shared/utils/textos.ts",
-        "src/app/shared/utils/fecha-hora.ts"
+        "src/app/shared/**/*.ts"
       ],
       "rules": {
         "id-denylist": [
@@ -401,8 +400,7 @@
     },
     {
       "files": [
-        "src/app/shared/utils/textos.ts",
-        "src/app/shared/utils/fecha-hora.ts"
+        "src/app/shared/**/*.ts"
       ],
       "rules": {
         "@typescript-eslint/no-restricted-imports": [
@@ -418,6 +416,15 @@
             ]
           }
         ]
+      }
+    },
+    {
+      "files": [
+        "src/app/**/*.spec.ts"
+      ],
+      "rules": {
+        "max-lines-per-function": "off",
+        "@angular-eslint/component-max-inline-declarations": "off"
       }
     }
   ]

@@ -780,7 +780,7 @@ En R11, R12 y R13 se agrega un teléfono real, como exige el plan para FB3 y FB8
 | R4 Núcleo | Componentes del armazón en sus archivos, con tokens; riel de íconos hasta 1100 px y barra inferior en el teléfono, como la maqueta; nombres descriptivos en sesión, catálogo, diálogos, avisos y descargas, también en quienes los llaman; corte a los 30 s (DR-7, D-F54), que corrige DEF-F002; `core/` en el trinquete (tope de avisos 747); `src/app/LEEME.md` y carpetas vacías borradas (D-F55). Falta su PR | 593 | — |
 | R5 Consolidación y auditoría | Componentes en sus archivos, con tokens; nombres descriptivos en servicios, páginas y piezas; el periodo y el texto de la URL en `ngOnChanges`; consolidación con `crearPedidoAlServidor` (corrige DEF-F003); auditoría con la barra de filtros de la maqueta; tabla con fila de total legible en el teléfono (corrige DEF-F004); «Sin sesión» y la operación del evento en `shared/`; un archivo de prueba por archivo de código; ambos módulos en el trinquete (tope de avisos 689) (D-F56). Pantalla = XLSX = calendario y filtros por usuario y acción recorridos con el backend real. Falta su PR | 611 | — |
 | R6 Catálogo | Pendiente | | |
-| R7 Autenticación | Pendiente | | |
+| R7 Autenticación | Plantillas y estilos separados, nueve ternarios retirados, bloqueo y permisos por rol cubiertos. Edición con cancelación (DEF-F005). Tope de 646 avisos. Pendiente el recorrido con servidor real. | 614 | #96 (seguimiento) |
 | R8 Consulta | Pendiente | | |
 | R9 Trazabilidad A | Pendiente | | |
 | R10 Trazabilidad B | Pendiente | | |

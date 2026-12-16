@@ -5,14 +5,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { EMPTY, Observable, filter, switchMap } from 'rxjs';
+import { Observable, filter, switchMap } from 'rxjs';
 
 import { DialogosService } from '@core/dialogos/dialogos.service';
 import { NotificacionService } from '@core/notificacion/notificacion.service';
 import { ETIQUETA_ROL, ROLES, Rol } from '@models/rol.model';
 import { ClaveTemporal, FiltroUsuarios, UsuarioDetalle, UsuarioResumen } from '@models/usuario.model';
+import { AvisoErrorComponent } from '@shared/components/aviso-error/aviso-error.component';
 import { MarcoListadoComponent } from '@shared/components/marco-listado/marco-listado.component';
 import { crearListadoPaginado } from '@shared/listados/listado-paginado';
+import { crearPedidoAlServidor } from '@shared/listados/pedido-al-servidor';
 import { cambiosRespectoDe } from '@shared/utils/cambios';
 import { UsuariosApiService } from '../../data-access/usuarios-api.service';
 import { DialogoClaveTemporalComponent } from '../../ui/dialogo-clave-temporal.component';
@@ -31,6 +33,7 @@ import { TablaUsuariosComponent } from '../../ui/tabla-usuarios/tabla-usuarios.c
     MatIconModule,
     MatSelectModule,
     MatSlideToggleModule,
+    AvisoErrorComponent,
     MarcoListadoComponent,
     TablaUsuariosComponent,
   ],
@@ -38,14 +41,15 @@ import { TablaUsuariosComponent } from '../../ui/tabla-usuarios/tabla-usuarios.c
   templateUrl: './usuarios.page.html',
 })
 export class UsuariosPage implements OnInit {
-  private readonly api = inject(UsuariosApiService);
+  private readonly usuariosApi = inject(UsuariosApiService);
   private readonly dialogos = inject(DialogosService);
   private readonly notificacion = inject(NotificacionService);
 
+  protected readonly detalleParaEditar = crearPedidoAlServidor<UsuarioDetalle>();
   protected readonly roles = ROLES;
   protected readonly etiquetaRol = ETIQUETA_ROL;
   protected readonly listado = crearListadoPaginado<UsuarioResumen, FiltroUsuarios>(
-    (filtro, pagina) => this.api.listar(filtro, pagina),
+    (filtro, pagina) => this.usuariosApi.listar(filtro, pagina),
     { rol: null, incluir_inactivos: false },
   );
 
@@ -62,19 +66,23 @@ export class UsuariosPage implements OnInit {
   }
 
   crear(): void {
+    this.detalleParaEditar.cancelar();
+    this.detalleParaEditar.error.set(null);
     this.abrirFormulario({
       titulo: 'Nuevo usuario',
       usuario: null,
-      guardar: ({ password, ...datos }) => this.api.crear({ ...datos, password: password ?? '' }),
+      guardar: ({ password, ...camposUsuario }) =>
+        this.usuariosApi.crear({ ...camposUsuario, password: password ?? '' }),
     });
   }
 
   editar({ id }: UsuarioResumen): void {
-    this.api.obtener(id).subscribe((usuario) =>
+    this.detalleParaEditar.pedir(this.usuariosApi.obtener(id), (usuario) =>
       this.abrirFormulario({
         titulo: `Editar a ${usuario.username}`,
         usuario,
-        guardar: (valor) => this.api.editar(id, cambiosRespectoDe<ValorFormularioUsuario>(usuario, valor)),
+        guardar: (valor) =>
+          this.usuariosApi.editar(id, cambiosRespectoDe<ValorFormularioUsuario>(usuario, valor)),
       }),
     );
   }
@@ -84,7 +92,7 @@ export class UsuariosPage implements OnInit {
       `¿Desactivar a ${usuario.username}?`,
       'No podrá iniciar sesión. Sus registros y su historial se conservan.',
       'Desactivar',
-      () => this.api.desactivar(usuario.id),
+      () => this.usuariosApi.desactivar(usuario.id),
     );
   }
 
@@ -93,7 +101,7 @@ export class UsuariosPage implements OnInit {
       `¿Reactivar a ${usuario.username}?`,
       'Recupera el acceso con su mismo rol.',
       'Reactivar',
-      () => this.api.reactivar(usuario.id),
+      () => this.usuariosApi.reactivar(usuario.id),
     );
   }
 
@@ -107,7 +115,7 @@ export class UsuariosPage implements OnInit {
       })
       .pipe(
         filter(Boolean),
-        switchMap(() => this.api.restablecerClave(usuario.id)),
+        switchMap(() => this.usuariosApi.restablecerClave(usuario.id)),
         switchMap((clave) =>
           this.dialogos.abrirDialogo<DialogoClaveTemporalComponent, ClaveTemporal, void>(
             DialogoClaveTemporalComponent,
@@ -118,11 +126,11 @@ export class UsuariosPage implements OnInit {
       .subscribe({ error: (error: unknown) => this.notificacion.mostrarRechazo(error) });
   }
 
-  private abrirFormulario(datos: DatosDialogoUsuario): void {
+  private abrirFormulario(configuracion: DatosDialogoUsuario): void {
     this.dialogos
       .abrirDialogo<DialogoUsuarioComponent, DatosDialogoUsuario, UsuarioDetalle>(
         DialogoUsuarioComponent,
-        datos,
+        configuracion,
       )
       .pipe(filter(Boolean))
       .subscribe(() => this.listado.pedirPaginaAlServidor());
@@ -136,7 +144,10 @@ export class UsuariosPage implements OnInit {
   ): void {
     this.dialogos
       .pedirConfirmacion({ titulo, mensaje, textoConfirmar, advertencia: true })
-      .pipe(switchMap((confirmado) => (confirmado ? accion() : EMPTY)))
+      .pipe(
+        filter(Boolean),
+        switchMap(() => accion()),
+      )
       .subscribe({
         next: (respuesta) => {
           if (respuesta.mensaje) {

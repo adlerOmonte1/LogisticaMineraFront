@@ -8,6 +8,7 @@ export const CONSOLIDACION_ROUTES: Routes = [
   {
     path: '',
     title: 'Consolidación',
-    loadComponent: () => import('./pages/consolidacion/consolidacion.page').then((m) => m.ConsolidacionPage),
+    loadComponent: () =>
+      import('./pages/consolidacion/consolidacion.page').then((modulo) => modulo.ConsolidacionPage),
   },
 ];

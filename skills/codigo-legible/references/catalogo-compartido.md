@@ -65,7 +65,9 @@ Pantallas que ya tienen un atajo de esta función: `escribirCantidadDeIngresos(n
 
 Otros textos de presentación (`shared/utils/presentacion-evento.ts`):
 `textoValor(valor)`, `etiquetaCampo('peso_bruto_tn')` → `'Peso bruto (t)'`,
-`textoRegistro(evento)` → `'Ingreso · ING-2027-00001'` y `tonoDeAccion(accion)`.
+`textoRegistro(evento)` → `'Ingreso · ING-2027-00001'`, `tonoDeAccion(accion)`,
+`escribirUsuarioDelEvento(evento)` → `'admin.prueba'`, o `'Sin sesión'` si no tiene usuario, y
+`escribirOperacionDelEvento(evento)` → `'Corrección'`, o `null` si no tiene operación.
 Estados de lote (`shared/utils/presentacion-lote.ts`): `presentarEstadoLote(estado)` y
 `presentarEstadoDetalle(lote)`.
 
@@ -143,7 +145,8 @@ Cómo encajan con las páginas, con un pedido de punta a punta: `docs/flujo-de-l
 ## 8. Estilos: `frontend/src/styles/`
 
 Colores, escala de letra, íconos, espacios, radios, sombras, los mixins de puntos de corte y las
-clases comunes (`.tarjeta`, `.tabla`, `.banda`, `.dato`, `.entrada`, diálogos y panel lateral). La
+clases comunes (`.tarjeta`, `.tabla`, `.banda`, `.dato`, `.entrada`, diálogos y panel lateral). En el
+teléfono, `.tabla` presenta cada fila como tarjeta, también la fila de total al pie (DEF-F004). La
 tabla de cada token, con su tamaño y su uso en la maqueta, está en
 [`sistema-visual.md`](sistema-visual.md). Un token nuevo se agrega allí y en su parcial.
 
@@ -163,12 +166,15 @@ Nombres que quedan para la etapa de su módulo (detectados en R4, 15/12/2026):
 | El servicio inyectado se llama `api` | Páginas del catálogo, inicio, listado de ingresos y otras de cada módulo | La de cada módulo (R5 a R12) |
 | `confirmarYEjecutar` usa `Parameters<DialogosService['pedirConfirmacion']>[0]` en lugar de `DatosConfirmacion` | `features/catalogo/pages/pagina-catalogo.base.ts` | R6 |
 | Letra suelta `i` en el `for` de `estabilizar` | `testing/estabilizar.ts` | R13 |
+| `textoValor`, `etiquetaCampo` y `textoRegistro` no empiezan con `escribir…` (detectado en R5) | `shared/utils/presentacion-evento.ts`; los usan la auditoría y el historial del ingreso | R8, junto al historial |
+| `?.` y `??` en la plantilla (`resultado()?.mensaje ?? 'Sin resultados'`) | Listado de ingresos | R8 |
+| Cifras del mes como tarjetas (`kpi` de la maqueta): la consolidación las mostraría con `app-cifra-inicio`, que hoy es de `consulta` | Consolidación | R8, al llevar `cifra-inicio` a `shared/` |
 
 Estilos que quedan para la etapa de su módulo (detectados en el recorrido de R2, 14/12/2026):
 
 | Qué | Dónde está hoy | Etapa |
 |---|---|---|
-| Barra de filtros antigua con campos de Material (`.filtros` + `mat-form-field`), en vez de `app-barra-filtros` con `.entrada` (DR-11) | Auditoría, vehículos y usuarios | R5, R6 y R7 |
+| Barra de filtros antigua con campos de Material (`.filtros` + `mat-form-field`), en vez de `app-barra-filtros` con `.entrada` (DR-11). La auditoría ya la cambió (R5) | Vehículos y usuarios | R6 y R7 |
 | Botones segmentados (30–32 px) y «Limpiar filtros» (34 px) por debajo de 44 px en el teléfono | `app-control-segmentado` y `app-barra-filtros` | R3 dejó sus estilos con tokens; la zona táctil queda como falla a corregir con su prueba (R8, junto al listado de ingresos) |
 | Estilos dentro del `.ts` (`styles:`), que el validador no lee: tamaños con `rem` o `font: 600 16px …` | 47 componentes, según el inventario | La de cada módulo, al separar los archivos |
 

@@ -15,14 +15,24 @@ import { Consolidado, Periodo } from '@models/consolidacion.model';
 export class ConsolidacionApiService {
   private readonly http = inject(HttpClient);
   private readonly descarga = inject(DescargaService);
-  private readonly base = `${inject(API_URL)}/consolidacion/mensual/`;
+  private readonly direccionDeLaConsolidacion = `${inject(API_URL)}/consolidacion/mensual/`;
 
-  mensual({ anio, mes }: Periodo): Observable<Consolidado> {
-    return this.http.get<Consolidado>(this.base, { params: crearParametros({ anio, mes }) });
+  /**
+   * El total del mes por tipo de mineral (HU-M08-01).
+   * `{ anio: 2026, mes: 11 }` → `GET consolidacion/mensual/?anio=2026&mes=11`.
+   */
+  obtenerConsolidadoDelMes({ anio, mes }: Periodo): Observable<Consolidado> {
+    return this.http.get<Consolidado>(this.direccionDeLaConsolidacion, {
+      params: crearParametros({ anio, mes }),
+    });
   }
 
-  /** XLSX con el nombre que pone el servidor; un mes vacío vuelve como error dentro del Blob. */
-  exportar({ anio, mes }: Periodo): Observable<ArchivoDescargado> {
-    return this.descarga.obtenerArchivo(`${this.base}exportar/`, crearParametros({ anio, mes }));
+  /**
+   * El mismo total en un XLSX, con el nombre que pone el servidor (HU-M08-02): por ejemplo
+   * `consolidado_2026_11.xlsx`. Un mes vacío vuelve como error dentro del Blob.
+   */
+  exportarConsolidadoEnXlsx({ anio, mes }: Periodo): Observable<ArchivoDescargado> {
+    const direccionDelArchivo = `${this.direccionDeLaConsolidacion}exportar/`;
+    return this.descarga.obtenerArchivo(direccionDelArchivo, crearParametros({ anio, mes }));
   }
 }

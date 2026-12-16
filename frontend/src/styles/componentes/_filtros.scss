@@ -1,8 +1,8 @@
 @use 'puntos-de-corte' as *;
 
 // Barra de filtros antigua, con campos de Material, sobre una lista (`marco-listado`). La usan
-// todavía usuarios, vehículos y auditoría; al pasar a `app-barra-filtros` con `.entrada` (etapas
-// R5 a R7), la regla de `.mat-mdc-form-field` se retira.
+// todavía usuarios y vehículos (la auditoría la dejó en R5); al pasar a `app-barra-filtros` con
+// `.entrada` (etapas R6 y R7), la regla de `.mat-mdc-form-field` se retira.
 .filtros {
   display: flex;
   flex-wrap: wrap;

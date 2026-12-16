@@ -12,6 +12,6 @@ export const AUDITORIA_ROUTES: Routes = [
     path: '',
     title: 'Auditoría',
     canActivate: [permisoGuard('CONSULTAR_AUDITORIA')],
-    loadComponent: () => import('./pages/auditoria/auditoria.page').then((m) => m.AuditoriaPage),
+    loadComponent: () => import('./pages/auditoria/auditoria.page').then((modulo) => modulo.AuditoriaPage),
   },
 ];

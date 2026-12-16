@@ -9,10 +9,7 @@ import { Pestana, PestanasRutaComponent } from '@shared/components/pestanas-ruta
   standalone: true,
   imports: [EncabezadoPaginaComponent, PestanasRutaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <app-encabezado-pagina titulo="Administración" subtitulo="Usuarios, roles y auditoría del sistema" />
-    <app-pestanas-ruta [pestanas]="pestanas" etiqueta="Secciones de administración" />
-  `,
+  templateUrl: './administracion.page.html',
 })
 export class AdministracionPage {
   protected readonly pestanas: readonly Pestana[] = [

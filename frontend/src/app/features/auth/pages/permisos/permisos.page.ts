@@ -14,42 +14,8 @@ import { ETIQUETA_ROL, ROLES } from '@models/rol.model';
   standalone: true,
   imports: [MatTableModule, MatIconModule],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <p class="texto-secundario">
-      Lo que cada rol puede hacer. La autorización la aplica el servidor en cada operación; esta tabla es su
-      lectura.
-    </p>
-    <section class="tarjeta tarjeta--plana">
-      <table mat-table [dataSource]="permisos" class="tabla">
-        <ng-container matColumnDef="funcion">
-          <th mat-header-cell *matHeaderCellDef>Función</th>
-          <td mat-cell *matCellDef="let fila">{{ fila.descripcion }}</td>
-        </ng-container>
-        @for (rol of roles; track rol) {
-          <ng-container [matColumnDef]="rol">
-            <th mat-header-cell *matHeaderCellDef>{{ etiquetaRol[rol] }}</th>
-            <td mat-cell *matCellDef="let fila" [attr.data-etiqueta]="etiquetaRol[rol]">
-              @if (fila.roles.includes(rol)) {
-                <mat-icon class="permitido" aria-hidden="false" aria-label="Permitido">check_circle</mat-icon>
-              } @else {
-                <mat-icon class="denegado" aria-hidden="false" aria-label="No permitido">remove</mat-icon>
-              }
-            </td>
-          </ng-container>
-        }
-        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-        <tr mat-row *matRowDef="let fila; columns: columnas"></tr>
-      </table>
-    </section>
-  `,
-  styles: `
-    .permitido {
-      color: var(--green);
-    }
-    .denegado {
-      color: var(--label-3);
-    }
-  `,
+  templateUrl: './permisos.page.html',
+  styleUrl: './permisos.page.scss',
 })
 export class PermisosPage {
   protected readonly permisos = DEFINICION_PERMISOS;

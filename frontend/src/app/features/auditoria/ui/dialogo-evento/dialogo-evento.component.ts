@@ -3,11 +3,16 @@ import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { RouterLink } from '@angular/router';
 
-import { ETIQUETA_OPERACION, Evento } from '@models/evento.model';
+import { Evento } from '@models/evento.model';
 import { CambiosEventoComponent } from '@shared/components/cambios-evento/cambios-evento.component';
 import { InsigniaEstadoComponent } from '@shared/components/insignia-estado/insignia-estado.component';
 import { FechaLimaPipe } from '@shared/pipes/fecha-lima.pipe';
-import { textoRegistro, tonoDeAccion } from '@shared/utils/presentacion-evento';
+import {
+  escribirOperacionDelEvento,
+  escribirUsuarioDelEvento,
+  textoRegistro,
+  tonoDeAccion,
+} from '@shared/utils/presentacion-evento';
 
 /**
  * Un evento completo: quién, cuándo, desde dónde, el motivo y, por campo, el antes y el después
@@ -26,99 +31,42 @@ import { textoRegistro, tonoDeAccion } from '@shared/utils/presentacion-evento';
     FechaLimaPipe,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h2 mat-dialog-title>Evento {{ evento.id }}</h2>
-    <mat-dialog-content>
-      <dl class="datos">
-        <dt>Fecha y hora</dt>
-        <dd data-prueba="fecha">{{ evento.fecha_hora | fechaLima }}</dd>
-        <dt>Usuario</dt>
-        <dd data-prueba="usuario">{{ evento.usuario ?? 'Sin sesión' }}</dd>
-        <dt>Acción</dt>
-        <dd>
-          <app-insignia-estado [texto]="evento.accion_texto" [tono]="tono()" />
-          @if (operacion(); as texto) {
-            <span class="texto-secundario" data-prueba="operacion"> {{ texto }}</span>
-          }
-        </dd>
-        <dt>Registro afectado</dt>
-        <dd data-prueba="registro">{{ registro() }}</dd>
-        @if (evento.direccion_ip) {
-          <dt>Dirección IP</dt>
-          <dd class="monoespaciado" data-prueba="ip">{{ evento.direccion_ip }}</dd>
-        }
-        @if (evento.motivo) {
-          <dt>Motivo</dt>
-          <dd data-prueba="motivo">{{ evento.motivo }}</dd>
-        }
-      </dl>
-
-      @if (evento.cambios.length > 0) {
-        <h3 class="subtitulo">Cambios</h3>
-        <app-cambios-evento [cambios]="evento.cambios" />
-      }
-
-      @if (idIngreso() !== null || relacionados().length > 0) {
-        <h3 class="subtitulo">Ir a</h3>
-        <div class="enlaces">
-          @if (idIngreso(); as id) {
-            <a mat-stroked-button [routerLink]="['/consulta/ingresos', id]" data-prueba="enlace-ingreso">
-              Ingreso {{ evento.referencia ?? '#' + id }}
-            </a>
-          }
-          @for (id of relacionados(); track id) {
-            <a mat-stroked-button [routerLink]="['/consulta/ingresos', id]" data-prueba="enlace-relacionado">
-              Ingreso #{{ id }}
-            </a>
-          }
-        </div>
-      }
-    </mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-flat-button color="primary" type="button" mat-dialog-close>Cerrar</button>
-    </mat-dialog-actions>
-  `,
-  styles: `
-    .datos {
-      display: grid;
-      grid-template-columns: max-content 1fr;
-      gap: 6px 16px;
-      margin: 0;
-    }
-    .datos dt {
-      color: var(--label-3);
-    }
-    .datos dd {
-      margin: 0;
-      overflow-wrap: anywhere;
-    }
-    .subtitulo {
-      margin: 16px 0 8px;
-      font-size: 1rem;
-    }
-    .enlaces {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-  `,
+  templateUrl: './dialogo-evento.component.html',
+  styleUrl: './dialogo-evento.component.scss',
 })
 export class DialogoEventoComponent {
+  /** El evento que eligió el usuario en la tabla, tal como llegó del servidor. */
   protected readonly evento = inject<Evento>(MAT_DIALOG_DATA);
 
-  protected readonly tono = computed(() => tonoDeAccion(this.evento.accion));
-  protected readonly registro = computed(() => textoRegistro(this.evento));
-  protected readonly operacion = computed(() =>
-    this.evento.operacion ? ETIQUETA_OPERACION[this.evento.operacion] : null,
-  );
+  // 2. Valores calculados a partir del evento
+  protected readonly tonoDeLaAccion = computed(() => tonoDeAccion(this.evento.accion));
+  protected readonly autorDelEvento = computed(() => escribirUsuarioDelEvento(this.evento)); // null → 'Sin sesión'
+  protected readonly operacionDelEvento = computed(() => escribirOperacionDelEvento(this.evento)); // 'Corrección'
+  protected readonly registroAfectado = computed(() => textoRegistro(this.evento)); // 'Ingreso · ING-2026-00331'
 
-  /** El evento de un ingreso enlaza al ingreso. */
-  protected readonly idIngreso = computed(() =>
-    this.evento.entidad === 'Ingreso' ? this.evento.id_entidad : null,
-  );
+  /** El evento de un ingreso enlaza al ingreso: su id (331); de otra entidad, `null`. */
+  protected readonly idDelIngreso = computed(() => {
+    if (this.evento.entidad !== 'Ingreso') {
+      return null;
+    }
+    return this.evento.id_entidad;
+  });
+
+  /** «ING-2026-00331»; si el servidor no resolvió la referencia, «#331». */
+  protected readonly nombreDelIngreso = computed(() => {
+    if (this.evento.referencia !== null) {
+      return this.evento.referencia;
+    }
+    return `#${this.idDelIngreso()}`;
+  });
 
   /** Los ingresos que un evento de lote afecta (RS-M09-13), sin repetir el del propio evento. */
-  protected readonly relacionados = computed(() =>
-    this.evento.ingresos_relacionados.filter((id) => id !== this.idIngreso()),
+  protected readonly ingresosRelacionados = computed(() =>
+    this.evento.ingresos_relacionados.filter((idRelacionado) => idRelacionado !== this.idDelIngreso()),
+  );
+
+  /** Hay a dónde ir si el evento es de un ingreso o afecta a otros ingresos. */
+  protected readonly hayIngresosParaAbrir = computed(
+    () => this.idDelIngreso() !== null || this.ingresosRelacionados().length > 0,
   );
 }

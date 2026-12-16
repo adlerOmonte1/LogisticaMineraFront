@@ -1,4 +1,4 @@
-import { AccionEvento, Evento } from '@models/evento.model';
+import { AccionEvento, ETIQUETA_OPERACION, Evento } from '@models/evento.model';
 import type { TonoInsignia } from '../components/insignia-estado/insignia-estado.component';
 import { escribirFechaEnLima } from './formatos';
 
@@ -63,6 +63,28 @@ export function etiquetaCampo(campo: string): string {
 export function textoRegistro(evento: Pick<Evento, 'entidad' | 'referencia' | 'id_entidad'>): string {
   const detalle = evento.referencia ?? (evento.id_entidad === null ? null : `#${evento.id_entidad}`);
   return detalle ? `${evento.entidad} · ${detalle}` : evento.entidad;
+}
+
+/** Quién hizo el evento. Un intento sin sesión (un acceso rechazado) no tiene usuario. */
+const SIN_SESION = 'Sin sesión';
+
+/** `'admin.prueba'` → «admin.prueba»; `null` → «Sin sesión» (HU-M09-03 CA01). */
+export function escribirUsuarioDelEvento(evento: Pick<Evento, 'usuario'>): string {
+  if (evento.usuario === null) {
+    return SIN_SESION;
+  }
+  return evento.usuario;
+}
+
+/**
+ * La operación que distingue una modificación (corrección, reversión, destare, paso del lote).
+ * `'CORRECCION'` → «Corrección»; sin operación → `null`, y la vista no muestra nada.
+ */
+export function escribirOperacionDelEvento(evento: Pick<Evento, 'operacion'>): string | null {
+  if (evento.operacion === null) {
+    return null;
+  }
+  return ETIQUETA_OPERACION[evento.operacion];
 }
 
 const TONO_POR_ACCION: Readonly<Record<AccionEvento, TonoInsignia>> = {

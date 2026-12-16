@@ -30,7 +30,53 @@ describe('Estilos globales según el ancho de la pantalla', () => {
     expect(entrada.getBoundingClientRect().height).toBe(40);
     expect(leerEstiloCalculado(marco, entrada).fontSize).toBe('15px');
   });
+
+  it('en el teléfono, una tabla con fila de total presenta cada fila como tarjeta a todo el ancho (DEF-F004)', async () => {
+    marco = await abrirMarcoConLosEstilosGlobales(360);
+
+    const tabla = agregarTablaConFilaDeTotal(marco);
+    const filaDeMineral = tabla.querySelector('tr.mat-mdc-row');
+    const filaDeTotal = tabla.querySelector('tr.mat-mdc-footer-row');
+    const celdaDeToneladas = tabla.querySelector('td.numero');
+
+    expect(filaDeMineral?.getBoundingClientRect().width).toBe(tabla.getBoundingClientRect().width);
+    expect(filaDeTotal?.getBoundingClientRect().width).toBe(tabla.getBoundingClientRect().width);
+    expect(celdaDeToneladas === null ? '' : leerEstiloCalculado(marco, celdaDeToneladas).textAlign).toBe(
+      'left',
+    );
+  });
 });
+
+/**
+ * Pone en el marco una tabla como la de la consolidación: una fila de un mineral y la fila de
+ * total al pie, con las clases que les pone Angular Material. Devuelve la tabla.
+ */
+function agregarTablaConFilaDeTotal(marcoAbierto: HTMLIFrameElement): HTMLTableElement {
+  const documentoDelMarco = obtenerDocumentoDelMarco(marcoAbierto);
+  // La regla propia de la tabla de la consolidación: en el escritorio, las cifras a la derecha.
+  const estiloDelComponente = documentoDelMarco.createElement('style');
+  estiloDelComponente.textContent = '.numero[_ngcontent-prueba] { text-align: right; }';
+  documentoDelMarco.head.appendChild(estiloDelComponente);
+  const tabla = documentoDelMarco.createElement('table');
+  tabla.className = 'tabla';
+  tabla.style.borderSpacing = '0'; // lo pone Material en sus tablas
+  tabla.innerHTML = `
+    <thead><tr class="mat-mdc-header-row"><th class="mat-mdc-header-cell">Tipo de mineral</th></tr></thead>
+    <tbody>
+      <tr class="mat-mdc-row">
+        <td class="mat-mdc-cell">OXIDO</td>
+        <td class="mat-mdc-cell numero" _ngcontent-prueba data-etiqueta="Toneladas">11.74 t</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr class="mat-mdc-footer-row">
+        <td class="mat-mdc-footer-cell">Total</td>
+        <td class="mat-mdc-footer-cell numero" _ngcontent-prueba data-etiqueta="Toneladas">11.74 t</td>
+      </tr>
+    </tfoot>`;
+  documentoDelMarco.body.appendChild(tabla);
+  return tabla;
+}
 
 /** Abre un marco del ancho pedido (360 → teléfono) con una copia de los estilos de la página. */
 async function abrirMarcoConLosEstilosGlobales(anchoEnPixeles: number): Promise<HTMLIFrameElement> {

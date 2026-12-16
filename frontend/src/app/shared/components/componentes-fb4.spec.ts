@@ -2,7 +2,14 @@ import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { ACCIONES_EVENTO, Evento } from '@models/evento.model';
-import { etiquetaCampo, textoRegistro, textoValor, tonoDeAccion } from '@shared/utils/presentacion-evento';
+import {
+  escribirOperacionDelEvento,
+  escribirUsuarioDelEvento,
+  etiquetaCampo,
+  textoRegistro,
+  textoValor,
+  tonoDeAccion,
+} from '@shared/utils/presentacion-evento';
 import { estabilizar } from '../../testing/estabilizar';
 import { crearEvento, crearEventoCorreccion } from '../../testing/fabricas';
 import { CambiosEventoComponent } from './cambios-evento/cambios-evento.component';
@@ -38,6 +45,17 @@ describe('presentación de un evento', () => {
     );
     expect(textoRegistro({ entidad: 'Lote', referencia: null, id_entidad: 12 })).toBe('Lote · #12');
     expect(textoRegistro({ entidad: 'Usuario', referencia: null, id_entidad: null })).toBe('Usuario');
+  });
+
+  it('el autor de un evento sin sesión se lee «Sin sesión» (HU-M09-03 CA01)', () => {
+    expect(escribirUsuarioDelEvento({ usuario: 'admin.prueba' })).toBe('admin.prueba');
+    expect(escribirUsuarioDelEvento({ usuario: null })).toBe('Sin sesión');
+  });
+
+  it('la operación de un evento se lee con su etiqueta, y sin operación no hay texto', () => {
+    expect(escribirOperacionDelEvento({ operacion: 'CORRECCION' })).toBe('Corrección');
+    expect(escribirOperacionDelEvento({ operacion: 'DESTARE' })).toBe('Destare');
+    expect(escribirOperacionDelEvento({ operacion: null })).toBeNull();
   });
 
   it('cada una de las nueve acciones tiene un tono; el rechazo y la anulación se ven como error', () => {

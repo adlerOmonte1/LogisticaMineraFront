@@ -164,13 +164,13 @@ presenta como hoja lateral sobre el detalle. Al terminar vuelven al detalle (§5
 
 | Pantalla | Contenido | HU | Endpoints | Maqueta |
 |---|---|---|---|---|
-| Consolidación | Selector de mes y año (sin futuro); tabla por tipo de mineral con ingresos, toneladas y participación; total; avisos de En proceso, anulados excluidos y «al corte»; exportar XLSX | HU-M08-01, HU-M08-02 | `consolidacion/mensual/`, `…/exportar/` | `pConsolidacion` |
+| Consolidación | Selector de mes y año (sin futuro); tabla por tipo de mineral con ingresos, toneladas y participación, que en el teléfono se lee en tarjetas; total; banda de En proceso con sus códigos, anulados excluidos y «al corte»; exportar XLSX. El periodo va en la URL (`?anio=&mes=`) | HU-M08-01, HU-M08-02 | `consolidacion/mensual/`, `…/exportar/` | `pConsolidacion` |
 
 ### 4.7 `auditoria` — M09
 
 | Pantalla | Contenido | HU | Endpoints | Maqueta |
 |---|---|---|---|---|
-| Auditoría del sistema | Filtros de usuario, acción y texto; tabla del más reciente al más antiguo; detalle del evento con antes/después y enlace al ingreso o al lote | HU-M09-03 | `auditoria/` | `pAdmin('auditoria')` |
+| Auditoría del sistema | Barra de filtros de la maqueta (`app-barra-filtros`): usuario, acción y texto, que se combinan y se aplican al cambiarlos, con «Limpiar filtros»; tabla del más reciente al más antiguo; detalle del evento con antes/después y enlace al ingreso o a los ingresos del lote. `?texto=` llega del historial de un ingreso | HU-M09-03 | `auditoria/` | `pAdmin('auditoria')` |
 
 La pestaña **Historial** del detalle es de `consulta` (el dato llega en el detalle, D-F32); su
 componente de presentación de eventos vive en `shared/components/linea-eventos/`, y el antes y

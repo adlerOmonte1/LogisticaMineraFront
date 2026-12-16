@@ -1,0 +1,10 @@
+// En pantallas angostas la tabla se desplaza dentro de su tarjeta, no la página entera.
+:host {
+  display: block;
+  overflow-x: auto;
+}
+
+// Cifras alineadas a la derecha, como la clase `.r` de la tabla de la maqueta.
+.numero {
+  text-align: right;
+}

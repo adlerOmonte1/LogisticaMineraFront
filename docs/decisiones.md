@@ -878,3 +878,33 @@ falla que se corrige).
 **Si se revierte:** en la tableta volvería el menú tras un botón, que esconde la navegación justo en
 el ancho del supervisor con tableta; y los servicios del núcleo volverían a llamarse `crear`,
 `editar` o `exito`, sin decir qué hacen.
+
+## D-F56. Consolidación y auditoría: el periodo y el texto de la URL se leen en `ngOnChanges`
+
+**Fecha:** 2026-12-15 · **Fase:** FR (etapa R5) · Aplica D-F49 y DR-11 · Corrige DEF-F003 y DEF-F004
+
+- **Lo que llega de la URL** (`?anio=&mes=` en la consolidación, `?texto=` en la auditoría) se lee en
+  `ngOnChanges`, como el `id` de una ruta (Regla 6 de `codigo-legible`), en lugar de un `effect` con
+  `untracked`. El router entrega siempre esos `input()`, también vacíos, así que `ngOnChanges` corre
+  al abrir la pantalla y cada vez que la URL cambia con la pantalla abierta. Una prueba con
+  `RouterTestingHarness` lo comprueba en cada página.
+- **Consolidación:** el total del mes usa `crearPedidoAlServidor`, que cancela el pedido anterior y el
+  que siga en curso al cerrar la pantalla. Antes, al cambiar de mes dos veces seguidas, una respuesta
+  lenta del mes anterior podía llegar al final y quedar en pantalla (DEF-F003). Mientras llega el mes
+  nuevo no se muestra el total del anterior, como antes del cambio. El aviso de En proceso usa la banda
+  global `.banda--aviso`, como `bn('orange')` de la maqueta.
+- **Auditoría:** los filtros pasan a la barra de la maqueta (`app-barra-filtros` con `.entrada`,
+  DR-11): usuario y texto se aplican al pulsar Enter o salir del campo, y la acción al elegirla, como en
+  el listado de ingresos; «Limpiar filtros» dice cuántos hay activos. Desaparece el botón «Buscar».
+  El listado ya cancelaba la consulta anterior (`crearListadoPaginado`, R3); una prueba lo deja fijado.
+- **Tablas en el teléfono:** la fila de total (al pie) también se presenta como tarjeta, y las cifras
+  se leen desde la izquierda. Antes, la tabla de la consolidación conservaba sus columnas y la tarjeta
+  de cada mineral quedaba encogida en la primera, con toneladas y participación cortadas (DEF-F004).
+- **Nombres:** `obtenerConsolidadoDelMes`, `exportarConsolidadoEnXlsx` y `listarEventosDeAuditoria` en
+  los servicios; «Sin sesión» y la operación de un evento salen de `shared/utils/presentacion-evento.ts`
+  (`escribirUsuarioDelEvento`, `escribirOperacionDelEvento`), que también usa la línea de eventos del
+  historial.
+
+**Si se revierte:** volvería la carrera de la consolidación (un total de otro mes bajo el mes
+elegido, justo el dato de I5), la auditoría tendría otra barra de filtros que el resto de los listados
+y la tabla del total sería ilegible en el teléfono.

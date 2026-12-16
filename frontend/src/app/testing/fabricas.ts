@@ -9,6 +9,7 @@ import {
 } from '@models/consulta.model';
 import { Evento } from '@models/evento.model';
 import { Lote, LoteFila, ResumenLote } from '@models/lote.model';
+import { Pagina } from '@models/pagina.model';
 import { Rol } from '@models/rol.model';
 import { TrazabilidadIngreso } from '@models/trazabilidad.model';
 import { RespuestaLogin, UsuarioSesion } from '@models/usuario.model';
@@ -265,6 +266,14 @@ export function crearEvento(cambios: Partial<Evento> = {}): Evento {
     ingresos_relacionados: [],
     ...cambios,
   };
+}
+
+/**
+ * Una sola página de un listado con estas filas. Con `mensaje`, el texto que manda el servidor
+ * cuando no hay resultados: `crearPagina([], 'No hay eventos con estos filtros')`.
+ */
+export function crearPagina<T>(filas: T[], mensaje: string | null = null): Pagina<T> {
+  return { count: filas.length, next: null, previous: null, results: filas, mensaje };
 }
 
 /** Una corrección con su antes y después y el motivo (HU-M09-02 CA02). */

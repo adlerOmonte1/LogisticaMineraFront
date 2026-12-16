@@ -5,7 +5,7 @@
     type="button"
     data-prueba="exportar"
     [disabled]="exportando()"
-    (click)="exportar()"
+    (click)="descargarConsolidadoEnXlsx()"
   >
     <mat-icon>download</mat-icon>
     Exportar XLSX
@@ -13,29 +13,33 @@
 </app-encabezado-pagina>
 
 <section class="tarjeta periodo">
-  <app-selector-periodo [periodo]="periodo()" [limite]="limite" (cambio)="cambiarPeriodo($event)" />
-  @if (datos()?.al_corte; as corte) {
-    <p class="al-corte" data-prueba="al-corte">
+  <app-selector-periodo
+    [periodo]="periodoElegido()"
+    [limite]="mesEnCurso"
+    (cambio)="mostrarPeriodo($event)"
+  />
+  @if (textoAlCorte(); as alCorte) {
+    <p class="periodo__al-corte" data-prueba="al-corte">
       <mat-icon aria-hidden="true">schedule</mat-icon>
-      {{ corte }}
+      {{ alCorte }}
     </p>
   }
 </section>
 
-<app-aviso-error [error]="error()" />
-@if (cargando()) {
+<app-aviso-error [error]="consolidadoDelMes.error()" />
+@if (consolidadoDelMes.cargando()) {
   <mat-progress-bar mode="indeterminate" />
 }
 
-@if (datos(); as consolidado) {
-  @if (consolidado.en_proceso_mensaje; as aviso) {
-    <div class="aviso aviso--proceso" role="status" data-prueba="en-proceso">
+@if (consolidadoDelMes.respuesta(); as consolidado) {
+  @if (consolidado.en_proceso_mensaje; as avisoEnProceso) {
+    <div class="banda banda--aviso en-proceso" role="status" data-prueba="en-proceso">
       <mat-icon aria-hidden="true">hourglass_top</mat-icon>
       <div>
-        <p class="aviso__texto">{{ aviso }}</p>
+        <p class="en-proceso__texto">{{ avisoEnProceso }}</p>
         @if (consolidado.en_proceso.codigos.length > 0) {
-          <p class="aviso__detalle monoespaciado" data-prueba="en-proceso-codigos">
-            {{ consolidado.en_proceso.codigos.join(', ') }}
+          <p class="en-proceso__codigos monoespaciado" data-prueba="en-proceso-codigos">
+            {{ escribirCodigosEnProceso(consolidado) }}
           </p>
         }
       </div>
@@ -43,8 +47,8 @@
   }
 
   <section class="tarjeta tarjeta--plana">
-    @if (consolidado.mensaje; as mensaje) {
-      <app-estado-vacio icono="bar_chart" [mensaje]="mensaje" />
+    @if (consolidado.mensaje; as mensajeSinIngresos) {
+      <app-estado-vacio icono="bar_chart" [mensaje]="mensajeSinIngresos" />
     } @else {
       <app-tabla-consolidado [consolidado]="consolidado" />
     }

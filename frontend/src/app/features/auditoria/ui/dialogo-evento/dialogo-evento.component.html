@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>Evento {{ evento.id }}</h2>
+<mat-dialog-content>
+  <dl class="ficha">
+    <dt>Fecha y hora</dt>
+    <dd data-prueba="fecha">{{ evento.fecha_hora | fechaLima }}</dd>
+    <dt>Usuario</dt>
+    <dd data-prueba="usuario">{{ autorDelEvento() }}</dd>
+    <dt>Acción</dt>
+    <dd>
+      <app-insignia-estado [texto]="evento.accion_texto" [tono]="tonoDeLaAccion()" />
+      @if (operacionDelEvento(); as operacion) {
+        <span class="texto-secundario" data-prueba="operacion"> {{ operacion }}</span>
+      }
+    </dd>
+    <dt>Registro afectado</dt>
+    <dd data-prueba="registro">{{ registroAfectado() }}</dd>
+    @if (evento.direccion_ip) {
+      <dt>Dirección IP</dt>
+      <dd class="monoespaciado" data-prueba="ip">{{ evento.direccion_ip }}</dd>
+    }
+    @if (evento.motivo) {
+      <dt>Motivo</dt>
+      <dd data-prueba="motivo">{{ evento.motivo }}</dd>
+    }
+  </dl>
+
+  @if (evento.cambios.length > 0) {
+    <h3 class="subtitulo">Cambios</h3>
+    <app-cambios-evento [cambios]="evento.cambios" />
+  }
+
+  @if (hayIngresosParaAbrir()) {
+    <h3 class="subtitulo">Ir a</h3>
+    <div class="enlaces">
+      @if (idDelIngreso(); as idIngreso) {
+        <a mat-stroked-button [routerLink]="['/consulta/ingresos', idIngreso]" data-prueba="enlace-ingreso">
+          Ingreso {{ nombreDelIngreso() }}
+        </a>
+      }
+      @for (idRelacionado of ingresosRelacionados(); track idRelacionado) {
+        <a
+          mat-stroked-button
+          [routerLink]="['/consulta/ingresos', idRelacionado]"
+          data-prueba="enlace-relacionado"
+        >
+          Ingreso #{{ idRelacionado }}
+        </a>
+      }
+    </div>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="primary" type="button" mat-dialog-close>Cerrar</button>
+</mat-dialog-actions>

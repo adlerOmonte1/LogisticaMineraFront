@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -38,6 +38,9 @@ export class CambiarClavePage {
   private readonly autenticacion = inject(AutenticacionService);
 
   protected readonly obligatorio = inject(SesionService).debeCambiarClave;
+  protected readonly titulo = computed(() =>
+    this.obligatorio() ? 'Cambie su contraseña temporal' : 'Cambiar contraseña',
+  );
   protected readonly envio = new EnvioFormulario();
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
     password_actual: ['', Validators.required],

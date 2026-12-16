@@ -89,6 +89,20 @@ describe('LoginPage', () => {
     expect(fixture.nativeElement.querySelector('mat-error')?.textContent?.trim() ?? '').toBe('');
   });
 
+  it('conserva el mensaje literal del bloqueo sin señalar un campo', () => {
+    const mensaje = 'Cuenta bloqueada temporalmente. Intente nuevamente en 15 minutos';
+    autenticacion.iniciarSesion.and.returnValue(
+      throwError(() => new ErrorApi(423, 'CUENTA_BLOQUEADA', mensaje)),
+    );
+    const fixture = montar();
+    const elemento: HTMLElement = fixture.nativeElement;
+    escribir(elemento, 'usuario', 'x');
+    escribir(elemento, 'clave', 'y');
+    fixture.componentInstance.ingresar();
+    fixture.detectChanges();
+    expect(elemento.querySelector('[role=alert]')?.textContent).toContain(mensaje);
+    expect(elemento.querySelector('mat-error')).toBeNull();
+  });
   it('muestra por qué terminó la sesión anterior', () => {
     motivo.set('Su sesión ha expirado. Ingrese nuevamente');
     const fixture = montar();

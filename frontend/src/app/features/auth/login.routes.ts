@@ -8,6 +8,6 @@ export const LOGIN_ROUTES: Routes = [
     path: '',
     title: 'Inicia sesión',
     providers: provideInterfaz(),
-    loadComponent: () => import('./pages/login/login.page').then((m) => m.LoginPage),
+    loadComponent: () => import('./pages/login/login.page').then((modulo) => modulo.LoginPage),
   },
 ];

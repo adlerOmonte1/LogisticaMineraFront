@@ -34,7 +34,7 @@
       <mat-icon matPrefix>lock</mat-icon>
       <input
         matInput
-        [type]="claveVisible() ? 'text' : 'password'"
+        [type]="tipoDeClave()"
         formControlName="password"
         autocomplete="current-password"
         data-prueba="clave"
@@ -43,10 +43,10 @@
         mat-icon-button
         matSuffix
         type="button"
-        [attr.aria-label]="claveVisible() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+        [attr.aria-label]="etiquetaVisibilidad()"
         (click)="alternarClave()"
       >
-        <mat-icon>{{ claveVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        <mat-icon>{{ iconoVisibilidad() }}</mat-icon>
       </button>
       <mat-error>{{ formulario.controls.password | errorCampo }}</mat-error>
     </mat-form-field>

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -41,6 +41,13 @@ export class LoginPage {
   protected readonly envio = new EnvioFormulario();
   protected readonly motivoCierre = this.autenticacion.motivoCierre;
   protected readonly claveVisible = signal(false);
+  protected readonly tipoDeClave = computed(() => (this.claveVisible() ? 'text' : 'password'));
+  protected readonly etiquetaVisibilidad = computed(() =>
+    this.claveVisible() ? 'Ocultar contraseña' : 'Mostrar contraseña',
+  );
+  protected readonly iconoVisibilidad = computed(() =>
+    this.claveVisible() ? 'visibility_off' : 'visibility',
+  );
 
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
     username: ['', Validators.required],

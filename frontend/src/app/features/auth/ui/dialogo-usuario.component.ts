@@ -17,18 +17,7 @@ export interface DatosDialogoUsuario extends DatosDialogoEnvio<ValorFormularioUs
   standalone: true,
   imports: [MatDialogModule, FormularioUsuarioComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    <h2 mat-dialog-title>{{ titulo }}</h2>
-    <mat-dialog-content>
-      <app-formulario-usuario
-        [usuario]="datosDelDialogo.usuario"
-        [error]="envio.error()"
-        [enviando]="envio.enviando()"
-        (enviar)="guardar($event)"
-        (cancelar)="cerrar()"
-      />
-    </mat-dialog-content>
-  `,
+  templateUrl: './dialogo-usuario.component.html',
 })
 export class DialogoUsuarioComponent extends DialogoEnvioBase<
   ValorFormularioUsuario,

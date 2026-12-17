@@ -1,10 +1,15 @@
+// La marca mide 44 px en la maqueta del login.
+$tamano-logo: 44px;
+
 .login {
   display: grid;
   justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
   align-content: center;
-  gap: 24px;
+  gap: var(--espacio-grande);
   min-height: 100vh;
-  padding: 24px 16px;
+  padding: var(--espacio-grande) var(--espacio-normal);
   box-sizing: border-box;
   background: var(--bg);
 }
@@ -12,23 +17,23 @@
 .login__marca {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: var(--espacio-medio);
 }
 
 .login__logo {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: $tamano-logo;
+  height: $tamano-logo;
+  border-radius: var(--radio-tarjeta);
   background: var(--gold);
   color: var(--sidebar);
-  font-size: 1.4rem;
+  font-size: var(--letra-titulo);
   font-weight: 700;
 }
 
 .login__nombre {
-  font-size: 1.4rem;
+  font-size: var(--letra-titulo);
   font-weight: 700;
   letter-spacing: 0.12em;
 }
@@ -40,25 +45,25 @@
 
 .login__tarjeta {
   display: grid;
-  gap: 8px;
+  gap: var(--espacio-chico);
   width: 100%;
   max-width: 400px;
-  padding: 24px;
+  padding: var(--espacio-grande);
   box-sizing: border-box;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radio-tarjeta);
 }
 
 .login__titulo {
-  margin: 0 0 8px;
-  font-size: 1.5rem;
+  margin: 0 0 var(--espacio-chico);
+  font-size: var(--letra-titulo);
 }
 
 .login__motivo {
   margin: 0;
-  padding: 10px 12px;
-  border-radius: 10px;
+  padding: var(--espacio-chico) var(--espacio-medio);
+  border-radius: var(--radio-control);
   background: color-mix(in srgb, var(--blue-b) 12%, transparent);
   color: var(--blue);
   font-weight: 500;
@@ -70,10 +75,11 @@
 
 .login__ayuda {
   justify-self: center;
+  min-height: var(--altura-toque);
 }
 
 .login__planta {
   margin: 0;
   color: var(--label-3);
-  font-size: 0.85rem;
+  font-size: var(--letra-secundaria);
 }

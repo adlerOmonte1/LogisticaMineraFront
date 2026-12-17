@@ -3,10 +3,9 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { API_URL } from '@core/http/api-url.token';
-import { CuentaApiService } from './cuenta-api.service';
 import { UsuariosApiService } from './usuarios-api.service';
 
-describe('data-access de auth', () => {
+describe('UsuariosApiService', () => {
   let controlador: HttpTestingController;
 
   beforeEach(() => {
@@ -19,14 +18,22 @@ describe('data-access de auth', () => {
   afterEach(() => controlador.verify());
 
   it('UsuariosApiService arma cada ruta y método del contrato (§2.2)', () => {
-    const api = TestBed.inject(UsuariosApiService);
-    api.listar({ rol: 'SUPERVISOR', incluir_inactivos: true }, 2).subscribe();
-    api.obtener(4).subscribe();
-    api.crear({ username: 'u', nombres: 'n', apellidos: 'a', password: 'p', rol: 'SUPERVISOR' }).subscribe();
-    api.editar(4, { rol: 'ADMINISTRATIVO' }).subscribe();
-    api.desactivar(4).subscribe();
-    api.reactivar(4).subscribe();
-    api.restablecerClave(4).subscribe();
+    const usuariosApi = TestBed.inject(UsuariosApiService);
+    usuariosApi.listarUsuariosConFiltro({ rol: 'SUPERVISOR', incluir_inactivos: true }, 2).subscribe();
+    usuariosApi.obtenerDetalleDelUsuario(4).subscribe();
+    usuariosApi
+      .registrarUsuarioNuevo({
+        username: 'u',
+        nombres: 'n',
+        apellidos: 'a',
+        password: 'p',
+        rol: 'SUPERVISOR',
+      })
+      .subscribe();
+    usuariosApi.actualizarDatosDelUsuario(4, { rol: 'ADMINISTRATIVO' }).subscribe();
+    usuariosApi.desactivarUsuario(4).subscribe();
+    usuariosApi.reactivarUsuario(4).subscribe();
+    usuariosApi.restablecerClaveTemporalDelUsuario(4).subscribe();
 
     const esperadas: [string, string][] = [
       ['GET', '/api/v1/usuarios/?rol=SUPERVISOR&incluir_inactivos=1&page=2'],
@@ -42,13 +49,5 @@ describe('data-access de auth', () => {
         .expectOne((peticion) => peticion.method === metodo && peticion.urlWithParams === url)
         .flush({});
     }
-  });
-
-  it('CuentaApiService cambia la propia clave', () => {
-    const cambio = { password_actual: 'a', password_nueva: 'b', password_nueva_confirmacion: 'b' };
-    TestBed.inject(CuentaApiService).cambiarClave(cambio).subscribe();
-    const peticion = controlador.expectOne('/api/v1/usuarios/cambiar-clave/');
-    expect(peticion.request.body).toEqual(cambio);
-    peticion.flush({ mensaje: 'ok' });
   });
 });

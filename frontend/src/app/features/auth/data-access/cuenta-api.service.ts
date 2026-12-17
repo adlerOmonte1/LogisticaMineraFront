@@ -10,9 +10,10 @@ import { CambioClave } from '@models/usuario.model';
 @Injectable({ providedIn: 'root' })
 export class CuentaApiService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${inject(API_URL)}/usuarios`;
+  private readonly urlUsuarios = `${inject(API_URL)}/usuarios`;
 
-  cambiarClave(cambio: CambioClave): Observable<SoloMensaje> {
-    return this.http.post<SoloMensaje>(`${this.base}/cambiar-clave/`, cambio);
+  /** Envía la clave actual y la nueva con la confirmación de la nueva. */
+  actualizarLaPropiaClave(cambio: CambioClave): Observable<SoloMensaje> {
+    return this.http.post<SoloMensaje>(`${this.urlUsuarios}/cambiar-clave/`, cambio);
   }
 }

@@ -1,3 +1,4 @@
+<app-aviso-error [error]="detalleParaEditar.error()" />
 <app-marco-listado
   [cargando]="listado.cargando()"
   [vacio]="listado.vacio()"
@@ -20,21 +21,21 @@
     </mat-form-field>
     <mat-slide-toggle
       [ngModel]="listado.filtro().incluir_inactivos"
-      (ngModelChange)="mostrarInactivos($event)"
+      (ngModelChange)="mostrarUsuariosInactivos($event)"
     >
       Mostrar inactivos
     </mat-slide-toggle>
     <span class="filtros__espacio"></span>
-    <button mat-flat-button color="primary" type="button" (click)="crear()">
+    <button mat-flat-button color="primary" type="button" (click)="abrirDialogoDeUsuarioNuevo()">
       <mat-icon>person_add</mat-icon>
       Nuevo usuario
     </button>
   </ng-container>
   <app-tabla-usuarios
     [usuarios]="listado.filas()"
-    (editar)="editar($event)"
-    (desactivar)="desactivar($event)"
-    (reactivar)="reactivar($event)"
-    (restablecerClave)="restablecerClave($event)"
+    (editar)="abrirDialogoDeEdicionDelUsuario($event)"
+    (desactivar)="pedirConfirmacionYDesactivarUsuario($event)"
+    (reactivar)="pedirConfirmacionYReactivarUsuario($event)"
+    (restablecerClave)="pedirConfirmacionYRestablecerClaveDelUsuario($event)"
   />
 </app-marco-listado>

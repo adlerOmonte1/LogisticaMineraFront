@@ -101,7 +101,7 @@ para una vista previa.
 
 | Qué | Dónde | Para qué |
 |---|---|---|
-| `crearPedidoAlServidor<T>()` | `shared/listados/pedido-al-servidor.ts` | Un pedido simple de la pantalla: `pedir(observable)`, `respuesta()`, `cargando()`, `error()`. Cancela el pedido anterior y el que esté en curso al cerrar la pantalla |
+| `crearPedidoAlServidor<T>()` | `shared/listados/pedido-al-servidor.ts` | Un pedido simple de la pantalla: `pedir(observable)`, `respuesta()`, `cargando()`, `error()`. Cancela el pedido anterior y el que esté en curso al cerrar la pantalla. En M01 evita abrir una ficha anterior al editar usuarios |
 | `crearListadoPaginado(...)` | `shared/listados/listado-paginado.ts` | Listado paginado con filtros: `filtrar(cambios)`, `irAPagina(n)`, `pedirPaginaAlServidor()`, `filas()`, `paginaRecibida()`. Cancela la consulta anterior |
 | `crearParametros(objeto)` | `core/http/parametros-http.ts` | Objeto → `?clave=valor`, sin lo vacío. `{ anio: 2026, dia: null }` → `?anio=2026` |
 | `pedirTodasLasPaginas(http, url)` | `core/http/paginacion.ts` | Todas las páginas de un listado, juntas. Página 1 → [A, B], página 2 → [C] → [A, B, C] |

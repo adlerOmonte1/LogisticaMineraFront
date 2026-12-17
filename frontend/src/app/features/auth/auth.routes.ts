@@ -10,18 +10,18 @@ export function rutasAdministracion(pestanasDeOtrosFeatures: readonly Route[] = 
     {
       path: '',
       loadComponent: () =>
-        import('./pages/administracion/administracion.page').then((m) => m.AdministracionPage),
+        import('./pages/administracion/administracion.page').then((modulo) => modulo.AdministracionPage),
       children: [
         { path: '', pathMatch: 'full', redirectTo: 'usuarios' },
         {
           path: 'usuarios',
           title: 'Usuarios',
-          loadComponent: () => import('./pages/usuarios/usuarios.page').then((m) => m.UsuariosPage),
+          loadComponent: () => import('./pages/usuarios/usuarios.page').then((modulo) => modulo.UsuariosPage),
         },
         {
           path: 'permisos',
           title: 'Permisos',
-          loadComponent: () => import('./pages/permisos/permisos.page').then((m) => m.PermisosPage),
+          loadComponent: () => import('./pages/permisos/permisos.page').then((modulo) => modulo.PermisosPage),
         },
         ...pestanasDeOtrosFeatures,
       ],

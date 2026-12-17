@@ -908,3 +908,15 @@ el ancho del supervisor con tableta; y los servicios del núcleo volverían a ll
 **Si se revierte:** volvería la carrera de la consolidación (un total de otro mes bajo el mes
 elegido, justo el dato de I5), la auditoría tendría otra barra de filtros que el resto de los listados
 y la tabla del total sería ilegible en el teléfono.
+
+## D-F57 · La edición abre la última ficha solicitada
+
+**Fecha:** 2026-12-16 · **Fase:** FR (R7, M01) · Aplica D-F49 · Corrige DEF-F005
+
+Si se elige a una segunda persona mientras se carga la primera, solo debe abrirse la segunda ficha.
+Usuarios usa `crearPedidoAlServidor` para cancelar la consulta anterior al elegir otra ficha o cerrar
+la pantalla. Al iniciar un alta también cancela la lectura pendiente. La prueba de Usuarios entrega
+las respuestas en orden inverso y comprueba qué persona aparece en el único diálogo abierto.
+
+El cambio afecta a la consulta del detalle. Las operaciones de escritura conservan sus confirmaciones
+y los mensajes del servidor. La matriz de permisos sigue leyendo `DEFINICION_PERMISOS`.

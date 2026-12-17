@@ -24,7 +24,7 @@ qué orden. Esto es el **avance real**, que diverge del plan por definición.
 | Fase | Contenido | Estado | Puerta | Nota |
 |---|---|---|---|---|
 | FB0 | Realineación y núcleo | 🟩 | Técnica pasada | Falta 0.14 (esquema OpenAPI del backend, D-F09): es un cambio en el otro repositorio |
-| FB1 | M01 Autenticación y roles | 🟩 | Técnica pasada | Login, cambio de clave, menú por rol, usuarios y permisos |
+| FB1 | M01 Autenticación y roles | 🟩 | Técnica pasada | Login, cambio de clave, menú por rol, usuarios y permisos. R7 cubre el bloqueo literal y la matriz por rol. Falta el recorrido de R7 con servidor real |
 | FB2 | M02 Catálogo | 🟩 | Técnica pasada | Vehículos (con tara), tipos de mineral y transportistas |
 | FB3 | M03 + M04 + M05 Registro | 🟩 | Técnica pasada | Registro en 3 pasos, sin foto, destare, detalle (4 pestañas), corrección, reversión y anulación. Pendiente: T01 y T02 cronometradas en teléfono real |
 | FB4 | M09 Auditoría | 🟩 | Técnica pasada, con recorrido en vivo | Pestaña Historial del detalle y Auditoría del sistema. Filtros de usuario y de acción recorridos con el backend real en R5 (D-F56). Falta recorrer los eventos de acceso rechazado |

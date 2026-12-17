@@ -106,7 +106,7 @@ Columnas: **HU** que cubre, **endpoints** (base `/api/v1/`), **maqueta** (funci�
 |---|---|---|---|---|
 | Inicio de sesión | Usuario, contraseña (campos ≥ 44 px, RNF-M01-05), «¿Olvidó su contraseña?» con el texto de HU-M01-01 CA08 en un diálogo, errores literales | HU-M01-01 | `auth/login/` | `pLogin` |
 | Cambiar contraseña | Actual, nueva, repetición; modo forzado sin menú | HU-M01-01 CA09, HU-M01-02 CA05–CA07, CA11 | `usuarios/cambiar-clave/` | — |
-| Usuarios | Tabla con filtro por rol y «mostrar inactivos»; alta y edición en panel; desactivar/reactivar con confirmación; restablecer clave con diálogo de una sola vez | HU-M01-02, HU-M01-03 | `usuarios/…` | `pAdmin('usuarios')` |
+| Usuarios | Tabla con filtro por rol y «mostrar inactivos»; alta y edición en diálogo (solo se abre la última ficha solicitada); desactivar/reactivar con confirmación; restablecer clave con diálogo de una sola vez | HU-M01-02, HU-M01-03 | `usuarios/…` | `pAdmin('usuarios')` |
 | Permisos | Matriz de solo lectura «función × rol», con los textos de las funciones de la maqueta (`FUNCS`). Sin endpoint: se dibuja con la misma tabla de permisos de `SesionService`, que es la lectura de `permissions.py`. Los roles no se editan desde la interfaz | HU-M01-03 | — | `pAdmin('permisos')` |
 
 ### 4.2 `catalogo` — M02

@@ -49,7 +49,7 @@
   <div class="acciones-formulario">
     <button mat-button type="button" (click)="cancelar.emit()">Cancelar</button>
     <button mat-flat-button color="primary" type="submit" [disabled]="enviando()">
-      {{ esAlta() ? 'Crear usuario' : 'Guardar cambios' }}
+      {{ textoGuardar() }}
     </button>
   </div>
 </form>

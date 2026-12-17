@@ -1,3 +1,6 @@
+// La marca mide 44 px en la maqueta del login.
+$tamano-logo: 44px;
+
 .login {
   display: grid;
   justify-items: center;
@@ -20,8 +23,8 @@
 .login__logo {
   display: grid;
   place-items: center;
-  width: var(--altura-toque);
-  height: var(--altura-toque);
+  width: $tamano-logo;
+  height: $tamano-logo;
   border-radius: var(--radio-tarjeta);
   background: var(--gold);
   color: var(--sidebar);

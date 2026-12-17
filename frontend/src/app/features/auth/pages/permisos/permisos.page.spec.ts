@@ -23,4 +23,18 @@ describe('PermisosPage', () => {
       });
     });
   });
+  it('solo muestra permiso al Administrador para anular un ingreso', () => {
+    const fixture = TestBed.createComponent(PermisosPage);
+    fixture.detectChanges();
+    const elemento: HTMLElement = fixture.nativeElement;
+    const filas = Array.from(elemento.querySelectorAll<HTMLTableRowElement>('tr.mat-mdc-row'));
+
+    const fila = filas.find(
+      (filaDePermiso) => filaDePermiso.cells[0].textContent?.trim() === 'Anular un ingreso',
+    );
+
+    expect(fila).toBeDefined();
+    expect(fila?.querySelectorAll('[aria-label="Permitido"]').length).toBe(1);
+    expect(fila?.querySelector('.mat-column-ADMINISTRADOR [aria-label="Permitido"]')).toBeTruthy();
+  });
 });

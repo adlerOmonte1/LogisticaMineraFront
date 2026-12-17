@@ -19,11 +19,10 @@
   <ng-container matColumnDef="estado">
     <th mat-header-cell *matHeaderCellDef>Estado</th>
     <td mat-cell *matCellDef="let usuario">
-      @if (usuario.is_active) {
-        <app-insignia-estado texto="Activo" tono="exito" />
-      } @else {
-        <app-insignia-estado texto="Inactivo" tono="neutro" />
-      }
+      <app-insignia-estado
+        [texto]="escribirEstadoDelUsuario(usuario)"
+        [tono]="elegirTonoDelEstado(usuario)"
+      />
     </td>
   </ng-container>
 

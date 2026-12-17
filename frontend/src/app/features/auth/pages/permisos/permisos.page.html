@@ -10,9 +10,9 @@
     </ng-container>
     @for (rol of roles; track rol) {
       <ng-container [matColumnDef]="rol">
-        <th mat-header-cell *matHeaderCellDef>{{ etiquetaRol[rol] }}</th>
-        <td mat-cell *matCellDef="let fila" [attr.data-etiqueta]="etiquetaRol[rol]">
-          @if (fila.roles.includes(rol)) {
+        <th mat-header-cell *matHeaderCellDef>{{ escribirEtiquetaDelRol(rol) }}</th>
+        <td mat-cell *matCellDef="let fila" [attr.data-etiqueta]="escribirEtiquetaDelRol(rol)">
+          @if (tieneElRolEstaFuncion(fila, rol)) {
             <mat-icon class="permitido" aria-hidden="false" aria-label="Permitido">check_circle</mat-icon>
           } @else {
             <mat-icon class="denegado" aria-hidden="false" aria-label="No permitido">remove</mat-icon>

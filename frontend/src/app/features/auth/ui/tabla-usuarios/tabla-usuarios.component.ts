@@ -6,7 +6,10 @@ import {
   AccionExtra,
   AccionesRegistroComponent,
 } from '@shared/components/acciones-registro/acciones-registro.component';
-import { InsigniaEstadoComponent } from '@shared/components/insignia-estado/insignia-estado.component';
+import {
+  InsigniaEstadoComponent,
+  TonoInsignia,
+} from '@shared/components/insignia-estado/insignia-estado.component';
 import { EtiquetaRolPipe } from '@shared/pipes/etiqueta-rol.pipe';
 
 const RESTABLECER_CLAVE = 'restablecer-clave';
@@ -34,6 +37,22 @@ export class TablaUsuariosComponent {
   protected readonly extras: readonly AccionExtra[] = [
     { id: RESTABLECER_CLAVE, etiqueta: 'Restablecer contraseña', icono: 'key', soloActivo: true },
   ];
+
+  /** Un usuario con is_active=false se muestra como «Inactivo». */
+  protected escribirEstadoDelUsuario(usuario: UsuarioResumen): string {
+    if (usuario.is_active) {
+      return 'Activo';
+    }
+    return 'Inactivo';
+  }
+
+  /** Un usuario con is_active=true lleva la insignia de éxito. */
+  protected elegirTonoDelEstado(usuario: UsuarioResumen): TonoInsignia {
+    if (usuario.is_active) {
+      return 'exito';
+    }
+    return 'neutro';
+  }
 
   protected alElegirExtra(accion: string, usuario: UsuarioResumen): void {
     if (accion === RESTABLECER_CLAVE) {

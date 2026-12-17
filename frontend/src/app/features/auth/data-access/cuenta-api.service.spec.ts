@@ -17,9 +17,9 @@ describe('CuentaApiService', () => {
 
   afterEach(() => controlador.verify());
 
-  it('CuentaApiService cambia la propia clave', () => {
+  it('envía la clave actual y la nueva al cambiar la propia clave', () => {
     const cambio = { password_actual: 'a', password_nueva: 'b', password_nueva_confirmacion: 'b' };
-    TestBed.inject(CuentaApiService).cambiarClave(cambio).subscribe();
+    TestBed.inject(CuentaApiService).actualizarLaPropiaClave(cambio).subscribe();
     const peticion = controlador.expectOne('/api/v1/usuarios/cambiar-clave/');
     expect(peticion.request.body).toEqual(cambio);
     peticion.flush({ mensaje: 'ok' });

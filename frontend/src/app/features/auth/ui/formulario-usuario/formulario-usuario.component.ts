@@ -56,6 +56,7 @@ export class FormularioUsuarioComponent implements OnInit {
   protected readonly roles = ROLES;
   protected readonly etiquetaRol = ETIQUETA_ROL;
   protected readonly esAlta = computed(() => this.usuario() === null);
+  /** Con usuario=null, el botón dice «Crear usuario». */
   protected readonly textoGuardar = computed(() => (this.esAlta() ? 'Crear usuario' : 'Guardar cambios'));
 
   protected readonly formulario = inject(FormBuilder).nonNullable.group({

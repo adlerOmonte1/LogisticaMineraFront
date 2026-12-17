@@ -45,67 +45,80 @@ export class UsuariosPage implements OnInit {
   private readonly dialogos = inject(DialogosService);
   private readonly notificacion = inject(NotificacionService);
 
+  // 1. Datos que muestra la pantalla
   protected readonly detalleParaEditar = crearPedidoAlServidor<UsuarioDetalle>();
   protected readonly roles = ROLES;
   protected readonly etiquetaRol = ETIQUETA_ROL;
   protected readonly listado = crearListadoPaginado<UsuarioResumen, FiltroUsuarios>(
-    (filtro, pagina) => this.usuariosApi.listar(filtro, pagina),
+    (filtro, pagina) => this.usuariosApi.listarUsuariosConFiltro(filtro, pagina),
     { rol: null, incluir_inactivos: false },
   );
 
+  // 3. Al abrir la pantalla
   ngOnInit(): void {
     this.listado.pedirPaginaAlServidor();
   }
 
+  // 4. Acciones del usuario
   filtrarPorRol(rol: Rol | null): void {
     this.listado.filtrar({ rol });
   }
 
-  mostrarInactivos(incluir: boolean): void {
+  /** Al activar el control, incluye también las cuentas inactivas. */
+  mostrarUsuariosInactivos(incluir: boolean): void {
     this.listado.filtrar({ incluir_inactivos: incluir });
   }
 
-  crear(): void {
+  /** Si la ficha de jcondor sigue cargando, la cancela al abrir Nuevo usuario. */
+  abrirDialogoDeUsuarioNuevo(): void {
     this.detalleParaEditar.cancelar();
     this.detalleParaEditar.error.set(null);
-    this.abrirFormulario({
+    // 6. Diálogos y comunicación con el servidor
+    this.abrirDialogoDelFormularioDeUsuario({
       titulo: 'Nuevo usuario',
       usuario: null,
       guardar: ({ password, ...camposUsuario }) =>
-        this.usuariosApi.crear({ ...camposUsuario, password: password ?? '' }),
+        this.usuariosApi.registrarUsuarioNuevo({ ...camposUsuario, password: password ?? '' }),
     });
   }
 
-  editar({ id }: UsuarioResumen): void {
-    this.detalleParaEditar.pedir(this.usuariosApi.obtener(id), (usuario) =>
-      this.abrirFormulario({
+  /** Para el usuario 9, abre el diálogo cuando llega su ficha. */
+  abrirDialogoDeEdicionDelUsuario({ id }: UsuarioResumen): void {
+    this.detalleParaEditar.pedir(this.usuariosApi.obtenerDetalleDelUsuario(id), (usuario) =>
+      this.abrirDialogoDelFormularioDeUsuario({
         titulo: `Editar a ${usuario.username}`,
         usuario,
-        guardar: (valor) =>
-          this.usuariosApi.editar(id, cambiosRespectoDe<ValorFormularioUsuario>(usuario, valor)),
+        guardar: (camposEditados) =>
+          this.usuariosApi.actualizarDatosDelUsuario(
+            id,
+            cambiosRespectoDe<ValorFormularioUsuario>(usuario, camposEditados),
+          ),
       }),
     );
   }
 
-  desactivar(usuario: UsuarioResumen): void {
-    this.confirmarYEjecutar(
+  /** Para jcondor, pide confirmación antes de desactivar su cuenta. */
+  pedirConfirmacionYDesactivarUsuario(usuario: UsuarioResumen): void {
+    this.confirmarYEnviarAccionAlServidor(
       `¿Desactivar a ${usuario.username}?`,
       'No podrá iniciar sesión. Sus registros y su historial se conservan.',
       'Desactivar',
-      () => this.usuariosApi.desactivar(usuario.id),
+      () => this.usuariosApi.desactivarUsuario(usuario.id),
     );
   }
 
-  reactivar(usuario: UsuarioResumen): void {
-    this.confirmarYEjecutar(
+  /** Para jcondor, pide confirmación antes de recuperar el acceso. */
+  pedirConfirmacionYReactivarUsuario(usuario: UsuarioResumen): void {
+    this.confirmarYEnviarAccionAlServidor(
       `¿Reactivar a ${usuario.username}?`,
       'Recupera el acceso con su mismo rol.',
       'Reactivar',
-      () => this.usuariosApi.reactivar(usuario.id),
+      () => this.usuariosApi.reactivarUsuario(usuario.id),
     );
   }
 
-  restablecerClave(usuario: UsuarioResumen): void {
+  /** Para jcondor, muestra la clave temporal cuando el servidor la devuelve. */
+  pedirConfirmacionYRestablecerClaveDelUsuario(usuario: UsuarioResumen): void {
     this.dialogos
       .pedirConfirmacion({
         titulo: `¿Restablecer la contraseña de ${usuario.username}?`,
@@ -115,7 +128,7 @@ export class UsuariosPage implements OnInit {
       })
       .pipe(
         filter(Boolean),
-        switchMap(() => this.usuariosApi.restablecerClave(usuario.id)),
+        switchMap(() => this.usuariosApi.restablecerClaveTemporalDelUsuario(usuario.id)),
         switchMap((clave) =>
           this.dialogos.abrirDialogo<DialogoClaveTemporalComponent, ClaveTemporal, void>(
             DialogoClaveTemporalComponent,
@@ -126,27 +139,29 @@ export class UsuariosPage implements OnInit {
       .subscribe({ error: (error: unknown) => this.notificacion.mostrarRechazo(error) });
   }
 
-  private abrirFormulario(configuracion: DatosDialogoUsuario): void {
+  /** Tras guardar a jcondor, vuelve a pedir la página actual. */
+  private abrirDialogoDelFormularioDeUsuario(datosDelDialogo: DatosDialogoUsuario): void {
     this.dialogos
       .abrirDialogo<DialogoUsuarioComponent, DatosDialogoUsuario, UsuarioDetalle>(
         DialogoUsuarioComponent,
-        configuracion,
+        datosDelDialogo,
       )
       .pipe(filter(Boolean))
       .subscribe(() => this.listado.pedirPaginaAlServidor());
   }
 
-  private confirmarYEjecutar(
+  /** Si se cancela Desactivar, omite el pedido al servidor. */
+  private confirmarYEnviarAccionAlServidor(
     titulo: string,
     mensaje: string,
     textoConfirmar: string,
-    accion: () => Observable<{ mensaje?: string | null }>,
+    enviarAccionAlServidor: () => Observable<{ mensaje?: string | null }>,
   ): void {
     this.dialogos
       .pedirConfirmacion({ titulo, mensaje, textoConfirmar, advertencia: true })
       .pipe(
         filter(Boolean),
-        switchMap(() => accion()),
+        switchMap(() => enviarAccionAlServidor()),
       )
       .subscribe({
         next: (respuesta) => {

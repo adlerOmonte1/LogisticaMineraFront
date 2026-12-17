@@ -7,7 +7,12 @@
     </div>
   </header>
 
-  <form class="login__tarjeta" [formGroup]="formulario" (ngSubmit)="ingresar()" novalidate>
+  <form
+    class="login__tarjeta"
+    [formGroup]="formulario"
+    (ngSubmit)="enviarInicioDeSesionAlServidor()"
+    novalidate
+  >
     <h1 class="login__titulo">Inicia sesión</h1>
 
     @if (motivoCierre(); as motivo) {
@@ -44,7 +49,7 @@
         matSuffix
         type="button"
         [attr.aria-label]="etiquetaVisibilidad()"
-        (click)="alternarClave()"
+        (click)="alternarVisibilidadDeLaClave()"
       >
         <mat-icon>{{ iconoVisibilidad() }}</mat-icon>
       </button>
@@ -54,7 +59,7 @@
     <button mat-flat-button color="primary" class="login__boton" type="submit" [disabled]="envio.enviando()">
       Iniciar sesión
     </button>
-    <button mat-button type="button" class="login__ayuda" (click)="mostrarAyudaClave()">
+    <button mat-button type="button" class="login__ayuda" (click)="abrirDialogoDeOlvidoDeClave()">
       ¿Olvidó su contraseña?
     </button>
   </form>

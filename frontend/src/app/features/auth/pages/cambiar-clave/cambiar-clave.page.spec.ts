@@ -8,18 +8,18 @@ import { CuentaApiService } from '../../data-access/cuenta-api.service';
 import { CambiarClavePage } from './cambiar-clave.page';
 
 describe('CambiarClavePage', () => {
-  let cuenta: jasmine.SpyObj<CuentaApiService>;
+  let cuentaApi: jasmine.SpyObj<CuentaApiService>;
   let autenticacion: jasmine.SpyObj<AutenticacionService>;
 
   beforeEach(() => {
-    cuenta = jasmine.createSpyObj<CuentaApiService>('CuentaApiService', ['cambiarClave']);
+    cuentaApi = jasmine.createSpyObj<CuentaApiService>('CuentaApiService', ['actualizarLaPropiaClave']);
     autenticacion = jasmine.createSpyObj<AutenticacionService>('AutenticacionService', ['cerrarSesion']);
     autenticacion.cerrarSesion.and.returnValue(of(undefined));
     TestBed.configureTestingModule({
       imports: [CambiarClavePage],
       providers: [
         provideNoopAnimations(),
-        { provide: CuentaApiService, useValue: cuenta },
+        { provide: CuentaApiService, useValue: cuentaApi },
         { provide: AutenticacionService, useValue: autenticacion },
       ],
     });
@@ -38,18 +38,20 @@ describe('CambiarClavePage', () => {
   }
 
   it('tras cambiarla, cierra la sesión con el mensaje del servidor (HU-M01-02 CA05)', () => {
-    cuenta.cambiarClave.and.returnValue(of({ mensaje: 'Contraseña cambiada. Inicie sesión nuevamente' }));
+    cuentaApi.actualizarLaPropiaClave.and.returnValue(
+      of({ mensaje: 'Contraseña cambiada. Inicie sesión nuevamente' }),
+    );
     const fixture = montarConValores();
-    fixture.componentInstance.cambiar();
+    fixture.componentInstance.enviarCambioDeClaveAlServidor();
     expect(autenticacion.cerrarSesion).toHaveBeenCalledWith('Contraseña cambiada. Inicie sesión nuevamente');
   });
 
   it('muestra el rechazo literal: el cliente no adelanta la regla (CA11)', () => {
-    cuenta.cambiarClave.and.returnValue(
+    cuentaApi.actualizarLaPropiaClave.and.returnValue(
       throwError(() => new ErrorApi(400, 'PASSWORDS_NO_COINCIDEN', 'Las contraseñas no coinciden')),
     );
     const fixture = montarConValores();
-    fixture.componentInstance.cambiar();
+    fixture.componentInstance.enviarCambioDeClaveAlServidor();
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).toContain('Las contraseñas no coinciden');
     expect(autenticacion.cerrarSesion).not.toHaveBeenCalled();
@@ -58,7 +60,7 @@ describe('CambiarClavePage', () => {
   it('no envía si falta un campo', () => {
     const fixture = TestBed.createComponent(CambiarClavePage);
     fixture.detectChanges();
-    fixture.componentInstance.cambiar();
-    expect(cuenta.cambiarClave).not.toHaveBeenCalled();
+    fixture.componentInstance.enviarCambioDeClaveAlServidor();
+    expect(cuentaApi.actualizarLaPropiaClave).not.toHaveBeenCalled();
   });
 });

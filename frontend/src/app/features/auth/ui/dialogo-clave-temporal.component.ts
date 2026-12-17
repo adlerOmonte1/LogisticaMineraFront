@@ -22,7 +22,9 @@ export class DialogoClaveTemporalComponent {
   protected readonly claveTemporal = inject<ClaveTemporal>(MAT_DIALOG_DATA);
   private readonly portapapeles = inject(Clipboard);
   protected readonly copiada = signal(false);
+  /** Cuando se confirma la copia, se muestra check. */
   protected readonly iconoCopia = computed(() => (this.copiada() ? 'check' : 'content_copy'));
+  /** Si falla la copia, el botón sigue diciendo «Copiar». */
   protected readonly textoCopia = computed(() => (this.copiada() ? 'Copiada' : 'Copiar'));
 
   copiar(): void {

@@ -19,15 +19,21 @@ describe('UsuariosApiService', () => {
 
   it('UsuariosApiService arma cada ruta y método del contrato (§2.2)', () => {
     const usuariosApi = TestBed.inject(UsuariosApiService);
-    usuariosApi.listar({ rol: 'SUPERVISOR', incluir_inactivos: true }, 2).subscribe();
-    usuariosApi.obtener(4).subscribe();
+    usuariosApi.listarUsuariosConFiltro({ rol: 'SUPERVISOR', incluir_inactivos: true }, 2).subscribe();
+    usuariosApi.obtenerDetalleDelUsuario(4).subscribe();
     usuariosApi
-      .crear({ username: 'u', nombres: 'n', apellidos: 'a', password: 'p', rol: 'SUPERVISOR' })
+      .registrarUsuarioNuevo({
+        username: 'u',
+        nombres: 'n',
+        apellidos: 'a',
+        password: 'p',
+        rol: 'SUPERVISOR',
+      })
       .subscribe();
-    usuariosApi.editar(4, { rol: 'ADMINISTRATIVO' }).subscribe();
-    usuariosApi.desactivar(4).subscribe();
-    usuariosApi.reactivar(4).subscribe();
-    usuariosApi.restablecerClave(4).subscribe();
+    usuariosApi.actualizarDatosDelUsuario(4, { rol: 'ADMINISTRATIVO' }).subscribe();
+    usuariosApi.desactivarUsuario(4).subscribe();
+    usuariosApi.reactivarUsuario(4).subscribe();
+    usuariosApi.restablecerClaveTemporalDelUsuario(4).subscribe();
 
     const esperadas: [string, string][] = [
       ['GET', '/api/v1/usuarios/?rol=SUPERVISOR&incluir_inactivos=1&page=2'],

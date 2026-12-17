@@ -14,7 +14,7 @@ import { ErrorCampoPipe } from '@shared/pipes/error-campo.pipe';
 import { CuentaApiService } from '../../data-access/cuenta-api.service';
 
 /**
- * Cambio de la propia contraseña (HU-M01-02 CA05 a CA07 y CA11) y cambio obligatorio de la
+ * Cambio de la propia contraseña (HU-M01-02 CA05 a CA07 y CA11) y cambio debeCambiarLaClaveTemporal de la
  * temporal (HU-M01-01 CA09). La longitud mínima y la coincidencia las valida el servidor con
  * sus mensajes literales: el cliente no las adelanta para no reemplazarlos.
  */
@@ -34,13 +34,11 @@ import { CuentaApiService } from '../../data-access/cuenta-api.service';
   templateUrl: './cambiar-clave.page.html',
 })
 export class CambiarClavePage {
-  private readonly cuenta = inject(CuentaApiService);
+  private readonly cuentaApi = inject(CuentaApiService);
   private readonly autenticacion = inject(AutenticacionService);
 
-  protected readonly obligatorio = inject(SesionService).debeCambiarClave;
-  protected readonly titulo = computed(() =>
-    this.obligatorio() ? 'Cambie su contraseña temporal' : 'Cambiar contraseña',
-  );
+  // 1. Datos que muestra la pantalla
+  protected readonly debeCambiarLaClaveTemporal = inject(SesionService).debeCambiarClave;
   protected readonly envio = new EnvioFormulario();
   protected readonly formulario = inject(FormBuilder).nonNullable.group({
     password_actual: ['', Validators.required],
@@ -48,15 +46,22 @@ export class CambiarClavePage {
     password_nueva_confirmacion: ['', Validators.required],
   });
 
+  // 2. Valores calculados
+  /** Con clave temporal, el título es «Cambie su contraseña temporal». */
+  protected readonly tituloDeLaPagina = computed(() =>
+    this.debeCambiarLaClaveTemporal() ? 'Cambie su contraseña temporal' : 'Cambiar contraseña',
+  );
+
+  // 4. Acciones del usuario
   /** Tras cambiarla, el servidor pide iniciar sesión otra vez: se cierra con su mensaje. */
-  cambiar(): void {
+  enviarCambioDeClaveAlServidor(): void {
     if (this.formulario.invalid) {
       this.formulario.markAllAsTouched();
       return;
     }
-    const operacion = this.cuenta
-      .cambiarClave(this.formulario.getRawValue())
+    const cambioDeClaveYCierreDeSesion = this.cuentaApi
+      .actualizarLaPropiaClave(this.formulario.getRawValue())
       .pipe(switchMap(({ mensaje }) => this.autenticacion.cerrarSesion(mensaje)));
-    this.envio.ejecutar(operacion, () => undefined, this.formulario);
+    this.envio.ejecutar(cambioDeClaveYCierreDeSesion, () => undefined, this.formulario);
   }
 }

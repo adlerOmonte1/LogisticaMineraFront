@@ -1,6 +1,11 @@
-<app-encabezado-pagina [titulo]="titulo()" subtitulo="Use al menos ocho caracteres." />
+<app-encabezado-pagina [titulo]="tituloDeLaPagina()" subtitulo="Use al menos ocho caracteres." />
 
-<form class="tarjeta formulario-clave" [formGroup]="formulario" (ngSubmit)="cambiar()" novalidate>
+<form
+  class="tarjeta formulario-clave"
+  [formGroup]="formulario"
+  (ngSubmit)="enviarCambioDeClaveAlServidor()"
+  novalidate
+>
   <app-aviso-error [error]="envio.error()" />
 
   <mat-form-field>

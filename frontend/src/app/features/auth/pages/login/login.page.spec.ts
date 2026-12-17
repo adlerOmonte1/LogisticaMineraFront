@@ -51,7 +51,7 @@ describe('LoginPage', () => {
 
   it('no envía un formulario incompleto', () => {
     const fixture = montar();
-    fixture.componentInstance.ingresar();
+    fixture.componentInstance.enviarInicioDeSesionAlServidor();
     expect(autenticacion.iniciarSesion).not.toHaveBeenCalled();
   });
 
@@ -64,7 +64,7 @@ describe('LoginPage', () => {
 
     escribir(fixture.nativeElement, 'usuario', 'admin.prueba');
     escribir(fixture.nativeElement, 'clave', 'secreta');
-    fixture.componentInstance.ingresar();
+    fixture.componentInstance.enviarInicioDeSesionAlServidor();
 
     expect(autenticacion.iniciarSesion).toHaveBeenCalledWith({
       username: 'admin.prueba',
@@ -78,9 +78,9 @@ describe('LoginPage', () => {
       throwError(() => new ErrorApi(401, 'CREDENCIALES_INVALIDAS', 'Usuario o contraseña incorrectos')),
     );
     const fixture = montar();
-    escribir(fixture.nativeElement, 'usuario', 'x');
-    escribir(fixture.nativeElement, 'clave', 'y');
-    fixture.componentInstance.ingresar();
+    escribir(fixture.nativeElement, 'usuario', 'jcondor');
+    escribir(fixture.nativeElement, 'clave', 'clave-de-prueba');
+    fixture.componentInstance.enviarInicioDeSesionAlServidor();
     fixture.detectChanges();
 
     expect(fixture.nativeElement.querySelector('[role=alert]').textContent).toContain(
@@ -89,17 +89,19 @@ describe('LoginPage', () => {
     expect(fixture.nativeElement.querySelector('mat-error')?.textContent?.trim() ?? '').toBe('');
   });
 
-  it('conserva el mensaje literal del bloqueo sin señalar un campo', () => {
+  it('conserva el mensaje literal del bloqueo sin señalar un campo (RD-13)', () => {
     const mensaje = 'Cuenta bloqueada temporalmente. Intente nuevamente en 15 minutos';
     autenticacion.iniciarSesion.and.returnValue(
       throwError(() => new ErrorApi(423, 'CUENTA_BLOQUEADA', mensaje)),
     );
     const fixture = montar();
     const elemento: HTMLElement = fixture.nativeElement;
-    escribir(elemento, 'usuario', 'x');
-    escribir(elemento, 'clave', 'y');
-    fixture.componentInstance.ingresar();
+    escribir(elemento, 'usuario', 'jcondor');
+    escribir(elemento, 'clave', 'clave-de-prueba');
+
+    fixture.componentInstance.enviarInicioDeSesionAlServidor();
     fixture.detectChanges();
+
     expect(elemento.querySelector('[role=alert]')?.textContent).toContain(mensaje);
     expect(elemento.querySelector('mat-error')).toBeNull();
   });
@@ -112,14 +114,14 @@ describe('LoginPage', () => {
 
   it('«¿Olvidó su contraseña?» abre la ayuda sin consultar al servidor (HU-M01-01 CA08)', () => {
     const fixture = montar();
-    fixture.componentInstance.mostrarAyudaClave();
+    fixture.componentInstance.abrirDialogoDeOlvidoDeClave();
     expect(dialogos.abrirDialogo).toHaveBeenCalledWith(DialogoOlvidoClaveComponent, null);
     expect(autenticacion.iniciarSesion).not.toHaveBeenCalled();
   });
 
   it('alterna la visibilidad de la contraseña', () => {
     const fixture = montar();
-    fixture.componentInstance.alternarClave();
+    fixture.componentInstance.alternarVisibilidadDeLaClave();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-prueba="clave"]').type).toBe('text');
   });
